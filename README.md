@@ -6,7 +6,7 @@
 
 <p align="center">
   <a href="https://hacs.xyz"><img src="https://img.shields.io/badge/HACS-custom-orange.svg" alt="HACS"></a>
-  <a href="https://github.com/jayjojayson/HA-Style-Hub/releases"><img src="https://img.shields.io/badge/version-1.6.1-blue.svg" alt="Version"></a>
+  <a href="https://github.com/jayjojayson/HA-Style-Hub/releases"><img src="https://img.shields.io/badge/version-1.6.2-blue.svg" alt="Version"></a>
   <a href="https://github.com/jayjojayson/HA-Style-Hub/actions/workflows/validate.yml"><img src="https://github.com/jayjojayson/HA-Style-Hub/actions/workflows/validate.yml/badge.svg" alt="Validate"></a>
   <a href="https://github.com/jayjojayson/HA-Style-Hub/releases"><img src="https://img.shields.io/github/downloads/jayjojayson/HA-Style-Hub/total.svg" alt="Downloads"></a>
   <a href="https://github.com/jayjojayson/HA-Style-Hub/blob/main/LICENSE"><img src="https://img.shields.io/github/license/jayjojayson/HA-Style-Hub.svg" alt="License"></a>
@@ -56,13 +56,17 @@ through a real theme built in the same panel.
 | 📐 **Borders per side** | border width per side and corner radius per corner |
 | 🔔 **Notification drawer** | optionally styled to match the sidebar |
 | 🌓 **Theme editor** | builds a real Home Assistant theme with 309 variables, dark and light - including the dashboard background (color, gradient or image) and the state colors per device type - with an anchored live preview, YAML export and import of existing themes |
-| 🧭 **Dashboard header** | colours, gradient, opacity and blur, height, border, corners, a border around each button and tab, icon and title size, tab colours, the four buttons on the right, an own drop-down menu on the far right, the bar at the top or at the bottom - and a switch that hides the bar completely |
+| 🧭 **Dashboard header** | colours, gradient, opacity and blur, height, border, corners, a border around each button and tab, icon and title size, tab colours, the style of the selected tab (line, pill, outlined, text only), the four buttons on the right, an own drop-down menu on the far right, the bar at the top or at the bottom - and a switch that hides the bar completely |
 | 🏠 **HA-Settings** | settings for Home Assistant itself: the menu entries of the Settings page as rounded boxes with your own colors and sizes, Devices & services (and optionally Apps) as a slim list instead of a grid with its own row shadow and hover, own colors and fonts for the group headers of the tables, striped rows, and the Settings page itself: order, hidden entries, own names, subtitles and icon colors per entry, columns, tiles, a favourites bar, a system monitor with own entities, the last backup with *Create backup now* and an overview with counters - the profile page and the page of an integration follow along |
 | 🎨 **Choose a palette** | pick a main color and both theme modes are worked out from it - with text that stays readable |
 | 🕘 **History** | the last 10 saved states with what changed and who saved; one click loads an earlier state back into the page |
 | 🎚️ **Switch entities** | hiding the header and hiding the sidebar are real `switch` entities, so they can be put on a dashboard or used in an automation |
 | 🙈 **Hide the sidebar** | the whole sidebar can disappear; the panel stays reachable at `/ha-style-hub` |
-| 🖌️ **Theme templates** | ten finished looks - Glass, Contrast, Flat, Warm, Nord, Solarized, Catppuccin, Gruvbox, Dracula and OLED - that fill both modes with one click, then stay editable |
+| 🖌️ **Theme templates** | twelve finished looks - Glass, Contrast, Flat, Warm, Nord, Solarized, Catppuccin, Gruvbox, Dracula, Paper, OLED and myOwn (the author's own theme) - that fill both modes with one click, then stay editable |
+| 🔷 **Shapes with one click** | soft, round, crisp or square corners for cards and controls, pill, soft or crisp buttons (1.6.2) |
+| 🖼️ **Floating frame** | on wide screens Home Assistant sits in a frame with round corners, a little inside the window (1.6.2) |
+| 📱 **This device** | enlarge the dashboards on one tablet, no bouncing, no text selection - only for that browser (1.6.2) |
+| 🩺 **Diagnosis** | versions, what HA Style Hub finds on the page and other tools that change the sidebar - to copy into an issue (1.6.2) |
 | 🌊 **Animated backgrounds** | drifting colour patches, a wandering gradient or a slow colour change behind the dashboard (1.6.0) |
 | 🫧 **Bubble Card and Mushroom** | bound to the theme with one tick each - accent, corners and font sizes follow your theme (1.6.0) |
 | 🧩 **Sidebar templates** | rows or tiles, each calm or bold - grid and look of the sidebar with one click, in the colours of your theme |
@@ -220,7 +224,36 @@ chosen part is outlined and labelled (*"Cards · selected"*).
   Style Hub active** (off: the integration no longer changes the sidebar, the
   header and the HA-Settings pages; a registered theme stays), *Write debug
   output to the browser console*, *Hide all hints in the settings columns*
-  (1.5.7, only this browser) and **Reset everything**.
+  (1.5.7, only this browser), **This device**, **Diagnosis** (both 1.6.2) and
+  **Reset everything**. Since 1.6.2 the page opens with the **cog** at the top
+  right (*Settings & info*): the welcome text spans the full width and folds
+  away with a click on its title (the browser remembers it), below it the
+  cards stand in up to three columns. The card **Basic settings** gathers
+  *HA Style Hub active*, *Do not change the sidebar*, *Hide the sidebar
+  completely* and *Hide the header completely* (both kiosk mode) - the same
+  switches as on the pages Sidebar and Header, a change shows on both.
+
+**This device** (1.6.2): settings for the browser you are using right now,
+kept there and not in Home Assistant - handy for a wall tablet. *Enlarge
+dashboards* (80 to 160 %) zooms the view of every dashboard on this device
+(the header stays as it is, the edit mode is not zoomed). *No bouncing when
+scrolling past the end* and *No text selection by long press* stop the page
+from bouncing and the blue selection that a long press makes on a touch
+screen; input fields can still be selected.
+
+**Diagnosis** (1.6.2): *Show* lists what HA Style Hub finds in this browser -
+the version in the browser and on the server, the Home Assistant version, the
+page and its width, whether the sidebar and the header were found (and which
+structure of the sidebar), the switches *Do not change the sidebar* and
+kiosk-mode, whether the theme is in use, the settings of this device and other
+tools that change the sidebar or the header too (Browser Mod, card-mod,
+custom-sidebar and kiosk-mode, recognised by their loaded files). The header
+only exists on dashboards: on the page of the panel (or in the settings) the
+report says so and names the dashboard where it was found last, together with
+*hidden* and the position. *Copy* puts
+the text on the clipboard for an issue or a forum post. If the version in the
+browser differs from the one on the server, a note says so: usually an old file
+is still in the cache of the browser or the Companion app.
 
 **Hints in the field columns** (1.5.7): the explanations next to the fields of
 *Sidebar*, *Theme*, *Header* and *HA-Settings* are shown by default, each with a
@@ -256,7 +289,22 @@ you rename it, the entry shows the host name (`home-assistant.io`) and the
 special characters are accepted, up to 500 characters. The header and the
 favourites bar stay inside Home Assistant. After that the link is a normal entry: name, icon, colours,
 position, column span, hiding and groups work as for every other
-entry, and the bin removes it again. Links into the settings are only shown to
+entry, and the bin removes it again. Since 1.6.2 the target can be changed
+afterwards: under *Address* in the entry pick a page from the same list as in
+the dialog *Group, Link, Popup* or type a page or web address (it takes effect
+when you leave the field or press Enter). Colours, group, users and position
+stay; a name or icon you set yourself stays as well, the automatic ones follow
+the new page. The same works for the links of a popup and for the links of
+the header, its drop-down menu and the favourites bar (header and favourites:
+pages of Home Assistant only; there the address is the last line of a link,
+below name, icon and colour); an invalid or duplicate address is refused and
+the old one comes back. **Icons are picked, not typed:** every icon field
+(sidebar entries, popup links, header links and its menu, favourites, the
+entries of the Settings page) offers Home Assistant's icon picker. If that
+cannot be loaded, a click into the field opens a list of common icons - a
+click or tap takes one over, typing searches all icons Home Assistant brings
+along (English names such as *light*, *door* or *star*), *Default* empties the
+field. Typing `mdi:…` by hand still works. Links into the settings are only shown to
 administrators. Ctrl-click or the middle mouse button open the page in a new
 tab; since 1.5.5 a right-click offers *Open link in new tab* as well, like on
 the entries of Home Assistant. While the sidebar is collapsed, links, popups and the restart entry show
@@ -413,6 +461,13 @@ colouring the tabs. The theme has only one variable for this
 (`--app-header-text-color`, *Text and icons* under *Theme colors of the
 header*); it applies to the whole header.
 
+**Style of the selected tab (1.6.2):** in the group *Tabs* the buttons
+*Selected tab* choose how the tab of the open view stands out: *Line* (Home
+Assistant's own style), *Pill* (a filled pill), *Outlined* (a pill with a
+ring) or *Text only* (no line, bold). Pill and outlined take the colour of
+*Line under the selected tab*, without one the text colour of the header; the
+bar keeps its height. The preview shows the chosen style.
+
 **Drop-down menu in the header (1.6.1):** the group *Drop-down menu* on the
 **Header** page puts a button on the far right of the header, after Home
 Assistant's buttons (*Icon of the button*, default `mdi:menu`). A click opens
@@ -492,6 +547,27 @@ as a real Home Assistant theme, exactly like a theme from `configuration.yaml`.
 * **Card border and radius** can be set per side and per corner, exactly like
   the sidebar entries on the appearance tab - e.g. only the top left and the
   bottom right corner rounded
+* **Shapes with one click** (1.6.2): at the top of *Cards* two rows of buttons.
+  *Shape of cards and controls* - soft, round, crisp or square - sets the
+  corners of the cards (`--ha-card-border-radius`) and the radius steps Home
+  Assistant uses for its controls and dialogs (`--ha-border-radius-sm` to
+  `-6xl`). *Buttons, chips and badges* - pill, soft or crisp - sets
+  `--ha-border-radius-pill`. Both apply to light and dark mode, the button of
+  the current shape is highlighted, every value stays editable and Ctrl Z
+  takes a click back.
+* **Floating frame around the app** (1.6.2, group *Dashboard background*): on wide
+  screens (from 1024 px) Home Assistant moves in from the window edge and sits
+  in a frame with round corners. Home Assistant knows safe margins for the
+  notch and the round corners of a phone (`--app-safe-area-inset-*`) - HA
+  Style Hub makes them bigger by the distance, so the header, the sidebar, the
+  pages and the dialogs move in by themselves and nothing is cut off. A fixed
+  area that lets every click through paints the frame: an opening with round
+  corners, a thin line and the area around it. Distance (0 to 48 px, default
+  16), corners (0 to 64 px, default 24), the colour around the frame (default
+  the second background) and the line (default the divider colour) can be set
+  per mode. Like the animated background it works while this theme is the
+  theme of Home Assistant. With a hidden sidebar (kiosk-mode) the view moves
+  in on the left too.
 * **Two-coloured card border** (1.6.1): *Two-coloured border* below the
   corners gives the border a second colour. Colour 1 is the field *Border
   color*, colour 2 goes to the right and bottom side, to the left and right
@@ -544,12 +620,15 @@ as a real Home Assistant theme, exactly like a theme from `configuration.yaml`.
 
   **Where the image goes.** PNG, JPEG, GIF or WebP up to 8 MB (the content is
   checked, not the file name; SVG is refused because it can carry scripts). The
-  file is stored as `www/ha_style_hub/background-<hash>.<ext>` in the Home
-  Assistant configuration folder and is served by the integration itself at
-  `/ha_style_hub-media/...` - deliberately not under `/local`, which only exists
-  when `www` was already there at start. Like everything in `www` it can be
-  fetched without logging in if someone knows the address, so do not use a
-  private photo. Only admins can upload. Files that no saved state (current or
+  file is stored as `ha_style_hub_media/background-<hash>.<ext>` in the Home
+  Assistant configuration folder - since 1.6.2 no longer below `www`, because
+  Home Assistant serves everything there at `/local/` without any login. The
+  integration hands the image only to logged in users
+  (`/api/ha_style_hub/media/...`, a request without login gets 401). The
+  theme does not contain an address but a variable per image
+  (`--ha-style-hub-bg-<hash>`); the frontend module loads the picture with the
+  login of the user and fills the variable. Images from 1.6.1 and older are
+  moved out of `www/ha_style_hub` at the next start. Only admins can upload. Files that no saved state (current or
   history) refers to any more are deleted on the next save or upload; files
   younger than ten minutes are kept; files in that folder that this integration
   did not create are never touched. Removing the integration deletes its images.

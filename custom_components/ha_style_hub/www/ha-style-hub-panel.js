@@ -1,6 +1,6 @@
 /*
  * HA Style Hub - ha-style-hub-panel.js
- * Version: 1.6.1
+ * Version: 1.6.2
  *
  * Configuration panel for the sidebar. Registered by the Python part of the
  * integration through panel_custom, so Home Assistant sets the properties
@@ -22,7 +22,7 @@
 (() => {
   "use strict";
 
-  const VERSION = "1.6.1";
+  const VERSION = "1.6.2";
   // Das Logo liegt neben dieser Datei im Ordner www (siehe URL_BASE in const.py).
   const LOGO_URL = `/ha_style_hub-static/ha-style-hub-logo.png?v=${VERSION}`;
   const EVENT_PREVIEW = "ha-style-hub-preview";
@@ -305,6 +305,8 @@
     element_border_tabs: true,
     tab_hover_background: "",
     tab_hover_opacity: 100,
+    // 1.6.2: Stil des aktiven Reiters ("", pill, outline, text)
+    tab_style: "",
     show_restart: false,
     links: [],
     show_system: false,
@@ -991,10 +993,84 @@
     themePreset("dracula", "Dracula", "Dracula", "Lila Nacht mit bunten Akzenten", "Purple night, vivid accents",
       { bg: "#282a36", bg2: "#21222c", card: "#343746", border: "#44475a", outline: "#6272a4", text: "#f8f8f2", text2: "#bfc0d0", muted: "#6272a4", primary: "#bd93f9", primaryLight: "#d6bcfb", primaryDark: "#9566e6", accent: "#ff79c6", onPrimary: "#282a36", error: "#ff5555", warning: "#ffb86c", success: "#50fa7b", info: "#8be9fd", radius: 14 },
       { bg: "#f4f4f8", bg2: "#e9e9f0", card: "#ffffff", border: "#dcdce6", outline: "#c6c7d6", text: "#282a36", text2: "#5d6182", muted: "#9a9cb5", primary: "#7c5ccf", primaryLight: "#9d83dd", primaryDark: "#5e3fb2", accent: "#d6409f", onPrimary: "#ffffff", error: "#d82c2c", warning: "#b8701f", success: "#1f9d55", info: "#1f8ea8", radius: 14 }),
+    // 1.6.2: Seite und Karten in einer Farbe, die Karten schliesst ein
+    // deutlicher Rand (mind. 3 : 1 zur Seite) - fuer E-Paper und ruhige Wande.
+    themePreset("paper", "Papier", "Paper", "Wie bedrucktes Papier: Karten mit klarem Rand", "Like a printed page: cards closed by a clear edge",
+      { bg: "#121212", bg2: "#121212", card: "#121212", border: "#6e6e69", outline: "#6e6e69", text: "#ededea", text2: "#b4b4ae", muted: "#85857f", primary: "#e0a03a", primaryLight: "#ecbd6d", primaryDark: "#b87a19", accent: "#e0a03a", onPrimary: "#121212", error: "#ff6b5e", warning: "#e0a03a", success: "#5fc27a", info: "#6cb4ee", header: "#121212", radius: 12 },
+      { bg: "#ffffff", bg2: "#ffffff", card: "#ffffff", border: "#8c8c86", outline: "#8c8c86", text: "#1b1b19", text2: "#4f4f4b", muted: "#8c8c86", primary: "#9a5b00", primaryLight: "#c27a10", primaryDark: "#6f4100", accent: "#9a5b00", onPrimary: "#ffffff", error: "#c4251a", warning: "#9a5b00", success: "#1f7a3a", info: "#1f5f9e", header: "#ffffff", radius: 12 }),
     themePreset("oled", "OLED", "OLED", "Echtes Schwarz für Wandtablets", "True black for wall tablets",
       { bg: "#000000", bg2: "#0a0a0a", card: "#0d0d0d", border: "#1f1f1f", outline: "#2a2a2a", text: "#f2f2f2", text2: "#a0a0a0", muted: "#5c5c5c", primary: "#3ea6ff", primaryLight: "#7cc2ff", primaryDark: "#0a7bd6", accent: "#3ea6ff", onPrimary: "#000000", error: "#ff453a", warning: "#ff9f0a", success: "#30d158", info: "#64d2ff", header: "#000000", radius: 14 },
       { bg: "#ffffff", bg2: "#f2f2f2", card: "#ffffff", border: "#e3e3e3", outline: "#d0d0d0", text: "#111111", text2: "#5c5c5c", muted: "#a0a0a0", primary: "#0a7bd6", primaryLight: "#3ea6ff", primaryDark: "#075a9e", accent: "#0a7bd6", onPrimary: "#ffffff", error: "#d70015", warning: "#c93400", success: "#248a3d", info: "#0071a4", header: "#ffffff", radius: 14 })
   );
+  // 1.6.2: "myOwn" - das Theme des Autors, so wie HA Style Hub es exportiert.
+  // Wie eine importierte Datei: "base" gilt fuer beide Modi, "dark" und
+  // "light" ergaenzen bzw. ueberschreiben. Die Skala ha-color-primary-*
+  // rechnet das Panel selbst aus der Primaerfarbe.
+  THEME_PRESETS.push({
+    id: "myown",
+    de: "myOwn",
+    en: "myOwn",
+    de_hint: "Dunkles Blaugrau mit goldgelben Akzenten",
+    en_hint: "Dark blue grey with golden accents",
+    base: {
+      "card-background-color": "#181e2a",
+      "ha-card-background": "rgba(22,22,22, 0.3)",
+      "sidebar-background-color": "#181e2a",
+    },
+    dark: {
+      "primary-color": "#ffe084",
+      "accent-color": "steelblue",
+      "primary-background-color": "#20293a",
+      "card-background-color": "#181e2a",
+      "ha-card-background": "rgba(22,22,22, 0.3)",
+      "primary-text-color": "#e1e1e1",
+      "secondary-text-color": "#949494",
+      "text-primary-color": "#949494",
+      "app-header-background-color": "#181e2a",
+      "app-header-text-color": "#919398",
+      "sidebar-background-color": "#181e2a",
+      "sidebar-text-color": "#c9c9c9",
+      "sidebar-icon-color": "var(--icon-primary-color)",
+      "sidebar-selected-icon-color": "var(--light-primary-color)",
+      "sidebar-menu-button-background-color": "#181e2a69",
+      "ha-card-border-color": "#242424",
+      "ha-card-box-shadow": "rgba(0, 0, 0, 0.4) 0px 2px 4px, rgba(0, 0, 0, 0.3) 0px 7px 13px -3px, rgba(0, 0, 0, 0.2) 0px -3px 0px inset",
+      "state-climate-fan_only-color": "#488ba8",
+      "state-climate-auto-color": "#ffe084",
+      "table-row-background-color": "#283245",
+      "table-row-alternative-background-color": "#2f384c",
+      "data-table-background-color": "#20293a",
+      "code-editor-background-color": "#283245",
+      "scrollbar-thumb-color": "#445e88",
+      "slider-color": "#445e88",
+      "slider-track-color": "#808080",
+      "chip-background-color": "#30384a",
+      "energy-grid-consumption-color": "#e1a003",
+      "energy-grid-return-color": "#9f2310",
+      "energy-solar-color": "#14a401",
+      "energy-battery-out-color": "#0dabf4",
+      "energy-battery-in-color": "#488ba8",
+      "ha-color-border-neutral-normal": "#808080",
+      "ha-color-fill-primary-quiet-resting": "#488ba8",
+      "ha-color-fill-primary-loud-resting": "#445e88",
+      "ha-switch-checked-background-color": "#2f384c",
+      "ha-switch-checked-border-color": "#808080",
+      "ha-switch-checked-thumb-background-color": "#f5d984",
+      "ha-switch-background-color": "#2c333f",
+      "ha-switch-border-color": "#4f4f4f",
+      "ha-switch-thumb-background-color": "#4f4f4f",
+      "ha-card-border-width": "0px 0px 1px 1px",
+      "ha-card-border-radius": "8px 8px 35px 8px",
+    },
+    light: {
+      "card-background-color": "#181e2a",
+      "ha-card-background": "rgba(22,22,22, 0.3)",
+      "sidebar-background-color": "#181e2a",
+      "sidebar-text-color": "#808080",
+      "sidebar-icon-color": "#808080",
+      "sidebar-selected-icon-color": "#ffe084",
+    },
+  });
 
   /**
    * Every variable of the theme page, grouped exactly as it is shown.
@@ -2040,6 +2116,12 @@
     card_border_two: false,
     card_border_color2: "",
     card_border_two_sides: "",
+    // 1.6.2: schwebender App-Rahmen (siehe buildFrameCss im Injector)
+    app_frame: false,
+    app_frame_gap: "",
+    app_frame_radius: "",
+    app_frame_color: "",
+    app_frame_line: "",
     // Dashboard background: gradient and uploaded image (see backgroundValue).
     dash_gradient: false,
     dash_color2: "",
@@ -2093,6 +2175,29 @@
    * theme.py. --ha-card-border-color steht in ha-card.ts in border-color, dort
    * sind vier Farben gueltig (oben rechts unten links). Je Seite 1 = Farbe 2.
    */
+  /**
+   * 1.6.2: Formen mit einem Klick. Ecken: Karten (ha-card-border-radius) und
+   * die Stufen, die Home Assistant fuer Bedienelemente und Dialoge nutzt.
+   * Knoepfe: die "Pille" (Knoepfe, Chips, Badges, Reiter in Dialogen).
+   */
+  const SHAPES = {
+    corners: {
+      soft: { "ha-card-border-radius": "16", "ha-border-radius-sm": "6px", "ha-border-radius-md": "10px", "ha-border-radius-lg": "14px", "ha-border-radius-xl": "18px", "ha-border-radius-2xl": "22px", "ha-border-radius-3xl": "26px", "ha-border-radius-4xl": "30px", "ha-border-radius-6xl": "38px" },
+      round: { "ha-card-border-radius": "26", "ha-border-radius-sm": "8px", "ha-border-radius-md": "14px", "ha-border-radius-lg": "20px", "ha-border-radius-xl": "24px", "ha-border-radius-2xl": "28px", "ha-border-radius-3xl": "32px", "ha-border-radius-4xl": "36px", "ha-border-radius-6xl": "44px" },
+      crisp: { "ha-card-border-radius": "8", "ha-border-radius-sm": "3px", "ha-border-radius-md": "5px", "ha-border-radius-lg": "8px", "ha-border-radius-xl": "10px", "ha-border-radius-2xl": "12px", "ha-border-radius-3xl": "14px", "ha-border-radius-4xl": "16px", "ha-border-radius-6xl": "20px" },
+      square: { "ha-card-border-radius": "0", "ha-border-radius-sm": "0px", "ha-border-radius-md": "0px", "ha-border-radius-lg": "0px", "ha-border-radius-xl": "0px", "ha-border-radius-2xl": "0px", "ha-border-radius-3xl": "0px", "ha-border-radius-4xl": "0px", "ha-border-radius-6xl": "0px" },
+    },
+    buttons: {
+      pill: { "ha-border-radius-pill": "9999px" },
+      soft: { "ha-border-radius-pill": "12px" },
+      crisp: { "ha-border-radius-pill": "6px" },
+    },
+  };
+  /** 1.6.2: Einstellungen nur fuer dieses Geraet - wie DEVICE_KEY im Injector. */
+  const DEVICE_KEY = "ha-style-hub-device";
+  /** 1.6.2: Willkommenstext auf der Info-Seite eingeklappt (je Browser). */
+  const WELCOME_KEY = "ha-style-hub-welcome";
+
   const CARD_BORDER_TWO_SIDES = { "": [0, 1, 1, 0], lr: [0, 1, 0, 1], b: [0, 0, 1, 0] };
   const borderColorValue = (values, base) => {
     if (!values || !values.card_border_two) {
@@ -2134,6 +2239,10 @@
   const MEDIA_URL_RE = new RegExp(
     "^" + MEDIA_URL + "/background-[0-9a-f]{12}\\.(png|jpg|gif|webp)$"
   );
+  // 1.6.2: Die Bilder gibt es nur mit Anmeldung (nicht mehr unter /local/).
+  // Im Theme steht eine Variable je Bild - wie media_var() in const.py.
+  const MEDIA_SERVE_URL = "/api/ha_style_hub/media";
+  const mediaVar = (image) => `--ha-style-hub-bg-${image.split("/").pop().slice("background-".length, "background-".length + 12)}`;
   const DASH_DIRECTIONS = [
     "to bottom", "to top", "to right", "to left", "to bottom right",
     "to bottom left", "to top right", "to top left", "radial",
@@ -2164,7 +2273,7 @@
     if (image) {
       const size = DASH_IMAGE_LAYOUT[text("dash_image_size")] || DASH_IMAGE_LAYOUT.cover;
       const attachment = values.dash_image_scroll || inPreview ? "scroll" : "fixed";
-      layers.push(`url('${image}') ${size} ${attachment}`);
+      layers.push(`var(${mediaVar(image)}, none) ${size} ${attachment}`);
     }
     if (gradient) {
       const first = base || "var(--primary-background-color)";
@@ -2812,6 +2921,43 @@
   const LINK_PATH = /^\/(?!\/)[A-Za-z0-9_\-./?=&%#~+]*$/;
   const isLink = (key) => String(key).indexOf(LINK_PREFIX) === 0;
   const LINK_ICON = "mdi:link-variant";
+  // 1.6.2: Icon-Auswahl, wenn das Auswahlfeld von Home Assistant nicht
+  // geladen werden kann. Ohne Suchbegriff zeigt sie diese gebraeuchlichen
+  // Icons; zum Suchen laedt sie die Liste aller Icons, die das Frontend von
+  // Home Assistant mitbringt (/static/mdi/iconList.json). Fehlt die, wird
+  // in dieser Liste gesucht.
+  const ICON_PICK_URL = "/static/mdi/iconList.json";
+  const ICON_PICK_MAX = 120;
+  const ICON_PICK_COMMON = (
+    "home home-outline home-assistant view-dashboard view-dashboard-outline view-grid view-quilt " +
+    "monitor-dashboard star star-outline heart heart-outline bookmark bookmark-outline flag pin " +
+    "pin-outline tag cog cog-outline tools wrench hammer-wrench tune tune-variant puzzle " +
+    "puzzle-outline link-variant open-in-new web earth launch arrow-right arrow-left arrow-up " +
+    "arrow-down chevron-right menu dots-vertical apps lightbulb lightbulb-outline lightbulb-group " +
+    "lamp ceiling-light floor-lamp led-strip-variant light-switch power power-plug power-socket-de " +
+    "lightning-bolt flash solar-power solar-panel battery battery-charging ev-station meter-electric " +
+    "transmission-tower thermometer thermostat radiator fire snowflake air-conditioner fan heat-pump " +
+    "water-thermometer water water-outline water-percent water-pump shower bathtub toilet faucet " +
+    "washing-machine tumble-dryer dishwasher weather-sunny weather-night weather-cloudy " +
+    "weather-rainy weather-partly-cloudy weather-windy umbrella sofa bed bed-outline " +
+    "silverware-fork-knife stove fridge coffee coffee-maker microwave pot-steam door door-open " +
+    "door-closed garage garage-open window-closed window-open window-shutter blinds curtains gate " +
+    "fence lock lock-open lock-outline shield shield-home shield-check alarm-light cctv camera " +
+    "doorbell motion-sensor smoke-detector key account account-outline account-group " +
+    "account-multiple account-circle face-man face-woman human-male-female baby-face-outline dog cat " +
+    "paw car car-electric bike motorbike bus train airplane map map-marker map-marker-radius " +
+    "navigation compass television television-classic monitor laptop desktop-tower cellphone tablet " +
+    "speaker speaker-wireless headphones music play-circle youtube spotify cast radio " +
+    "router-wireless wifi lan server nas home-automation chip robot robot-vacuum printer-3d printer " +
+    "calendar calendar-month clock clock-outline timer-outline alarm bell bell-outline history " +
+    "update chart-line chart-bar chart-areaspline chart-box finance gauge counter speedometer " +
+    "information information-outline help-circle alert alert-circle check-circle close-circle bug " +
+    "file-document folder folder-outline note-text clipboard-text book-open-variant newspaper " +
+    "format-list-bulleted playlist-check email message-text chat phone bullhorn cart shopping basket " +
+    "gift cash wallet credit-card flower sprout tree leaf grass watering-can pool hot-tub " +
+    "gamepad-variant dumbbell run walk party-popper cake-variant pine-tree script-text code-braces " +
+    "console palette brush image image-outline"
+  ).split(" ");
   // Externe Adressen (1.5.7): ein Link der Seitenleiste oder eines PopUps darf
   // auf eine fremde Webseite zeigen ("link:https://example.com"). Wie im
   // Injector (EXTERNAL_URL) und in store.py (_EXTERNAL_URL).
@@ -3270,7 +3416,7 @@
 
   const STRINGS = {
     en: {
-      page_info: "Info",
+      page_info: "Settings & info",
       search_placeholder: "Search settings",
       search_none: "Nothing found.",
       nav_transfer: "Export / Import",
@@ -3396,7 +3542,7 @@
       info_settings: "<p>Styles the pages of Home Assistant itself:</p><p><strong>Settings page</strong>: the menu entries as boxes in your own colors, in columns or as tiles, in your own order and with an own name, subtitle and colors per entry - on the profile page as well. Plus a favourites bar, a system monitor with processor, memory, storage and up to six own entities, the last backup with <em>Create backup now</em> and an overview with counters.</p><p><strong>Devices &amp; services</strong>: integrations and apps as a slim list in 1 to 3 columns; the page of a single integration follows with its own row height.</p><p><strong>Tables</strong>: group headers, stripes, row background, font size and mouse hover.</p>",
       info_tip: "<strong>Tip:</strong> on the Theme page, <strong>Choose a palette</strong> builds a complete set of colors from a single main color. The clock icon at the top right opens the <strong>History</strong> of the last saved states - one click brings an earlier look back into the page.",
       info_important: "<strong>Important:</strong> two of these switches are also available as entities in Home Assistant, under the device <strong>HA Style Hub</strong>: hiding the header and hiding the sidebar (kiosk mode). That lets you put them on a dashboard as a button or use them directly in automations.",
-      info_note: "<strong>Note:</strong> every change is visible in the preview straight away – it is only stored when you click <strong>Save</strong>. <strong>Discard</strong> brings back the state that was last saved. Empty fields always mean “leave it as it is” – so you only fill in what you really want to change. If something does go wrong, <strong>Reset everything</strong> on the right of this page puts everything back to the defaults. With the <strong>Export / Import</strong> icon at the top right you back up each area on its own or everything together.",
+      info_note: "<strong>Note:</strong> every change is visible in the preview straight away – it is only stored when you click <strong>Save</strong>. <strong>Discard</strong> brings back the state that was last saved. Empty fields always mean “leave it as it is” – so you only fill in what you really want to change. If something does go wrong, <strong>Reset everything</strong> further down on this page puts everything back to the defaults. With the <strong>Export / Import</strong> icon at the top right you back up each area on its own or everything together.",
       info_by: "Developed by",
       info_issue: "Report a problem",
       info_docs: "Open the documentation",
@@ -4230,6 +4376,17 @@
       add_link_button: "Add the link",
       add_link_invalid: "Enter a path inside Home Assistant (starting with /, e.g. /config/tools/state) or a web address starting with https:// or http:// - without spaces or special characters.",
       add_link_exists: "This link is already in the list.",
+      link_address: "Address",
+      link_address_pick: "Choose a page",
+      link_address_hint: "Change the target here: pick a page from the list or type a page of Home Assistant (/…) or a web address (https://…) - typed addresses take effect when you leave the field or press Enter. Your own name, icon and the settings stay.",
+      link_address_hint_internal: "Change the target here: pick a page from the list or type a page of Home Assistant (/…) - typed addresses take effect when you leave the field or press Enter. Your own name, icon and the settings stay.",
+      link_address_bad: "Not a valid address. Allowed are pages of Home Assistant (/…) or web addresses (https://…).",
+      link_address_bad_internal: "Not a valid address. Here only pages of Home Assistant are allowed (/…).",
+      link_address_done: "Address changed.",
+      icon_pick_title: "Choose an icon - type in the field to search",
+      icon_pick_default: "Default",
+      icon_pick_none: "No icon found. Try an English word, e.g. light, door or star.",
+      icon_pick_more: "More matches - type more to narrow the list.",
       link: "Link",
       link_remove: "Remove this link",
       close: "Close",
@@ -4286,7 +4443,7 @@
       dash_override: "Replace the own background of dashboards",
       dash_override_hint: "A background set in a dashboard or a view beats the theme in Home Assistant - then your color, gradient or image from here does not show there. Ticked, the background of this theme is used on every dashboard. The motion runs either way.",
       dash_image_hint:
-        "PNG, JPEG, GIF or WebP, up to 8 MB. The integration stores the file in the folder www/ha_style_hub of your Home Assistant configuration and serves it itself - no path to type. The image is public like anything in www: do not use a private photo. It only takes effect after Save.",
+        "PNG, JPEG, GIF or WebP, up to 8 MB. The integration stores the file in the folder ha_style_hub_media of your Home Assistant configuration and only hands it to logged in users - no path to type. It only takes effect after Save.",
       dash_uploading: "Uploading\u2026",
       dash_upload_done: "Image uploaded - save to apply it",
       dash_upload_failed: "Upload failed",
@@ -4328,6 +4485,73 @@
       card_border_two_br: "Right and bottom",
       card_border_two_lr: "Left and right",
       card_border_two_b: "Bottom only",
+      tab_style: "Selected tab",
+      tab_style_ha: "Line",
+      tab_style_pill: "Pill",
+      tab_style_outline: "Outlined",
+      tab_style_text: "Text only",
+      tab_style_hint: "How the tab of the open view stands out. Line is Home Assistant's own style; pill and outlined take the colour of the line, without one the text colour of the header.",
+      shape_title: "Shape of cards and controls",
+      shape_buttons: "Buttons, chips and badges",
+      shape_soft: "Soft",
+      shape_round: "Round",
+      shape_crisp: "Crisp",
+      shape_square: "Square",
+      shape_pill: "Pill",
+      shape_hint: "One click sets the corners of the cards and the radius steps Home Assistant uses for its controls and dialogs - in light and dark mode. Ctrl Z takes it back.",
+      app_frame: "Floating frame around the app",
+      app_frame_hint: "On wide screens (from 1024 px) Home Assistant moves in from the window edge and sits in a frame with round corners - header, sidebar, pages and dialogs move along by themselves. Works while this theme is the theme of Home Assistant.",
+      app_frame_gap: "Distance to the window edge",
+      app_frame_radius: "Corners of the frame",
+      app_frame_color: "Area around the frame",
+      app_frame_color_ph: "empty = second background",
+      app_frame_line: "Thin line at the edge",
+      app_frame_line_ph: "empty = divider colour",
+      device_title: "This device",
+      device_hint: "Only for this browser - handy for a wall tablet. Nothing is saved in Home Assistant.",
+      device_zoom: "Enlarge dashboards",
+      device_no_overscroll: "No bouncing when scrolling past the end",
+      device_no_select: "No text selection by long press",
+      welcome_open: "Show the introduction",
+      welcome_close: "Fold the introduction away",
+      basics_title: "Basic settings",
+      basics_hint: "The most important switches in one place. They are the same switches as on the pages Sidebar and Header - a change here shows there too.",
+      basics_kiosk_sidebar: "Removes the sidebar on every page and every device (kiosk mode). The panel stays reachable at /ha-style-hub. Also available as a switch entity.",
+      basics_kiosk_header: "Removes the bar at the top of every dashboard (kiosk mode). Also available as a switch entity.",
+      panel_opts_title: "This panel",
+      diag_title: "Diagnosis",
+      diag_hint: "Shows what HA Style Hub finds on this page: versions, sidebar, header and other tools that change the sidebar or the header too. Copy the text into an issue or a forum post.",
+      diag_run: "Show",
+      diag_copy: "Copy",
+      diag_copied: "Diagnosis copied.",
+      diag_copy_failed: "The browser does not allow copying - the text is selected, copy it with Ctrl C.",
+      diag_no_injector: "The part of HA Style Hub that styles Home Assistant is not loaded in this browser. Reload the page (clear the cache if needed).",
+      diag_stale: "This browser runs version {browser}, the server has {server} installed. Usually the browser or the app still keeps an old file in its cache: clear it (Companion app: Settings › Companion app › Troubleshooting › Reset frontend cache). Right after an update, restart Home Assistant first.",
+      diag_browser: "browser",
+      diag_server: "server",
+      diag_language: "language",
+      diag_page: "Page",
+      diag_width: "width",
+      diag_active: "active",
+      diag_sidebar: "Sidebar",
+      diag_found: "found",
+      diag_structure: "structure",
+      diag_entries: "entries",
+      diag_sidebar_off: "do not change",
+      diag_header: "Header",
+      diag_header_none: "not on this page (only dashboards have one)",
+      diag_header_last: "last found on {page}",
+      diag_header_never: "no dashboard opened since loading",
+      diag_header_hidden: "hidden",
+      diag_header_pos: "position",
+      diag_theme_used: "in use",
+      diag_device: "This device",
+      diag_no_overscroll: "no bouncing",
+      diag_no_select: "no selection",
+      diag_others: "Other tools",
+      diag_none: "none found",
+      diag_yes: "yes",
+      diag_no: "no",
       corner_tl: "Top left (px)",
       corner_tr: "Top right (px)",
       corner_br: "Bottom right (px)",
@@ -4380,7 +4604,7 @@
       unsaved: "Unsaved changes",
     },
     de: {
-      page_info: "Info",
+      page_info: "Einstellungen & Info",
       search_placeholder: "Einstellung suchen",
       search_none: "Nichts gefunden.",
       nav_transfer: "Export / Import",
@@ -4506,7 +4730,7 @@
       info_settings: "<p>Gestaltet die Seiten von Home Assistant selbst:</p><p><strong>Einstellungsseite</strong>: die Menüpunkte als Boxen in eigenen Farben, in Spalten oder als Kacheln, in eigener Reihenfolge und mit eigenem Namen, Untertitel und Farben je Punkt – auch auf der Profilseite. Dazu eine Favoriten-Leiste, ein Systemmonitor mit Prozessor, Arbeitsspeicher, Speicher und bis zu sechs eigenen Entitäten, das letzte Backup mit <em>Backup jetzt erstellen</em> und eine Übersicht mit Zählern.</p><p><strong>Geräte &amp; Dienste</strong>: Integrationen und Apps als schmale Liste in 1 bis 3 Spalten; die Seite einer einzelnen Integration zieht mit eigener Zeilenhöhe mit.</p><p><strong>Tabellen</strong>: Gruppenköpfe, Streifen, Zeilenhintergrund, Schriftgröße und Maus-Hover.</p>",
       info_tip: "<strong>Tipp:</strong> Auf der Theme-Seite erzeugt <strong>Farbpalette wählen</strong> aus einer einzigen Hauptfarbe einen kompletten Farbsatz. Das Uhr-Symbol oben rechts öffnet den <strong>Verlauf</strong> der letzten gespeicherten Stände – mit einem Klick holst du einen früheren Stand zurück in die Seite.",
       info_important: "<strong>Wichtig:</strong> Zwei Schalter stehen dir auch als Entitäten in Home Assistant unter dem Gerät <strong>HA Style Hub</strong> zur Verfügung: das Ausblenden von Header und Sidebar (kiosk-mode). Damit kannst du diese Funktionen als Button auf ein Dashboard legen oder direkt in Automationen nutzen.",
-      info_note: "<strong>Info:</strong> Jede Änderung ist sofort in der Vorschau zu sehen – gespeichert wird sie erst mit klick auf <strong>Speichern</strong>. Mit <strong>Verwerfen</strong> holst du den zuletzt gespeicherten Stand zurück. Leere Felder bedeuten immer „Lass es, wie es ist“ – du füllst also nur aus, was du wirklich ändern willst. Sollte doch mal etwas schiefgehen, setzt <strong>Alles zurücksetzen</strong> rechts auf dieser Seite alles wieder auf den Standard zurück. Über das <strong>Export/Import-Symbol</strong> oben rechts sicherst du jeden Bereich einzeln oder alles zusammen.",
+      info_note: "<strong>Info:</strong> Jede Änderung ist sofort in der Vorschau zu sehen – gespeichert wird sie erst mit klick auf <strong>Speichern</strong>. Mit <strong>Verwerfen</strong> holst du den zuletzt gespeicherten Stand zurück. Leere Felder bedeuten immer „Lass es, wie es ist“ – du füllst also nur aus, was du wirklich ändern willst. Sollte doch mal etwas schiefgehen, setzt <strong>Alles zurücksetzen</strong> weiter unten auf dieser Seite alles wieder auf den Standard zurück. Über das <strong>Export/Import-Symbol</strong> oben rechts sicherst du jeden Bereich einzeln oder alles zusammen.",
       info_by: "Entwickelt von",
       info_issue: "Problem melden",
       info_docs: "Dokumentation öffnen",
@@ -5341,6 +5565,17 @@
       add_link_button: "Link hinzuf\u00fcgen",
       add_link_invalid: "Gib einen Pfad in Home Assistant an (mit / am Anfang, z. B. /config/tools/state) oder eine Webadresse, die mit https:// oder http:// beginnt \u2013 ohne Leer- oder Sonderzeichen.",
       add_link_exists: "Diesen Link gibt es in der Liste schon.",
+      link_address: "Adresse",
+      link_address_pick: "Seite auswählen",
+      link_address_hint: "Hier lässt sich das Ziel ändern: eine Seite aus der Liste wählen oder eine Seite von Home Assistant (/…) bzw. eine Webadresse (https://…) eintippen – Getipptes gilt beim Verlassen des Felds oder mit Enter. Eigener Name, eigenes Icon und die Einstellungen bleiben.",
+      link_address_hint_internal: "Hier lässt sich das Ziel ändern: eine Seite aus der Liste wählen oder eine Seite von Home Assistant (/…) eintippen – Getipptes gilt beim Verlassen des Felds oder mit Enter. Eigener Name, eigenes Icon und die Einstellungen bleiben.",
+      link_address_bad: "Keine gültige Adresse. Erlaubt sind Seiten von Home Assistant (/…) oder Webadressen (https://…).",
+      link_address_bad_internal: "Keine gültige Adresse. Hier sind nur Seiten von Home Assistant erlaubt (/…).",
+      link_address_done: "Adresse geändert.",
+      icon_pick_title: "Icon auswählen – zum Suchen ins Feld tippen",
+      icon_pick_default: "Standard",
+      icon_pick_none: "Kein Icon gefunden. Gesucht wird mit englischen Begriffen, z. B. light, door oder star.",
+      icon_pick_more: "Weitere Treffer – genauer tippen, um die Liste einzugrenzen.",
       link: "Link",
       link_remove: "Diesen Link entfernen",
       close: "Schlie\u00dfen",
@@ -5397,7 +5632,7 @@
       dash_override: "Eigenen Hintergrund der Dashboards ersetzen",
       dash_override_hint: "Ein Hintergrund, der in einem Dashboard oder einer Ansicht eingestellt ist, geht in Home Assistant dem Theme vor \u2013 dann ist deine Farbe, dein Verlauf oder dein Bild von hier dort nicht zu sehen. Mit Haken gilt auf allen Dashboards der Hintergrund dieses Themes. Die Bewegung läuft so oder so.",
       dash_image_hint:
-        "PNG, JPEG, GIF oder WebP, bis 8 MB. Die Integration legt die Datei im Ordner www/ha_style_hub deiner Home-Assistant-Konfiguration ab und liefert sie selbst aus - ein Pfad muss nicht eingetippt werden. Das Bild ist wie alles in www öffentlich abrufbar: kein privates Foto verwenden. Wirksam wird es erst nach dem Speichern.",
+        "PNG, JPEG, GIF oder WebP, bis 8 MB. Die Integration legt die Datei im Ordner ha_style_hub_media deiner Home-Assistant-Konfiguration ab und gibt sie nur an angemeldete Benutzer heraus - ein Pfad muss nicht eingetippt werden. Wirksam wird es erst nach dem Speichern.",
       dash_uploading: "Wird hochgeladen\u2026",
       dash_upload_done: "Bild hochgeladen - zum Übernehmen speichern",
       dash_upload_failed: "Hochladen fehlgeschlagen",
@@ -5439,6 +5674,73 @@
       card_border_two_br: "Rechts und unten",
       card_border_two_lr: "Links und rechts",
       card_border_two_b: "Nur unten",
+      tab_style: "Gew\u00e4hlter Reiter",
+      tab_style_ha: "Strich",
+      tab_style_pill: "Pille",
+      tab_style_outline: "Umrandet",
+      tab_style_text: "Nur Text",
+      tab_style_hint: "Wie sich der Reiter der offenen Ansicht abhebt. Strich ist der Stil von Home Assistant; Pille und Umrandet nehmen die Farbe des Strichs, ohne sie die Textfarbe der Kopfzeile.",
+      shape_title: "Form der Karten und Bedienelemente",
+      shape_buttons: "Kn\u00f6pfe, Chips und Badges",
+      shape_soft: "Weich",
+      shape_round: "Rund",
+      shape_crisp: "Kantig",
+      shape_square: "Eckig",
+      shape_pill: "Pille",
+      shape_hint: "Ein Klick setzt die Ecken der Karten und die Rundungsstufen, die Home Assistant f\u00fcr Bedienelemente und Dialoge nutzt \u2013 im hellen und im dunklen Modus. Strg Z nimmt es zur\u00fcck.",
+      app_frame: "Schwebender Rahmen um die App",
+      app_frame_hint: "Auf breiten Bildschirmen (ab 1024 px) r\u00fcckt Home Assistant vom Fensterrand ab und steht in einem Rahmen mit runden Ecken \u2013 Kopfzeile, Seitenleiste, Seiten und Dialoge ziehen von selbst mit. Wirkt, solange dieses Theme das Theme von Home Assistant ist.",
+      app_frame_gap: "Abstand zum Fensterrand",
+      app_frame_radius: "Ecken des Rahmens",
+      app_frame_color: "Fl\u00e4che um den Rahmen",
+      app_frame_color_ph: "leer = zweiter Hintergrund",
+      app_frame_line: "Feine Linie am Rand",
+      app_frame_line_ph: "leer = Farbe der Trennlinien",
+      device_title: "Dieses Ger\u00e4t",
+      device_hint: "Gilt nur in diesem Browser \u2013 praktisch f\u00fcr ein Wandtablet. In Home Assistant wird nichts gespeichert.",
+      device_zoom: "Dashboards vergr\u00f6\u00dfern",
+      device_no_overscroll: "Kein Nachfedern beim Scrollen \u00fcber das Ende",
+      device_no_select: "Keine Textauswahl durch langes Dr\u00fccken",
+      welcome_open: "Einführung aufklappen",
+      welcome_close: "Einführung einklappen",
+      basics_title: "Grundeinstellungen",
+      basics_hint: "Die wichtigsten Schalter an einem Ort. Es sind dieselben Schalter wie auf den Seiten Sidebar und Header – eine Änderung hier zeigt sich dort ebenso.",
+      basics_kiosk_sidebar: "Entfernt die Seitenleiste auf jeder Seite und jedem Gerät (kiosk-mode). Das Panel bleibt unter /ha-style-hub erreichbar. Auch als Schalter-Entität verfügbar.",
+      basics_kiosk_header: "Entfernt die Leiste oben auf jedem Dashboard (kiosk-mode). Auch als Schalter-Entität verfügbar.",
+      panel_opts_title: "Dieses Panel",
+      diag_title: "Diagnose",
+      diag_hint: "Zeigt, was HA Style Hub auf dieser Seite findet: Versionen, Seitenleiste, Kopfzeile und andere Werkzeuge, die Seitenleiste oder Kopfzeile ebenfalls ver\u00e4ndern. Den Text kannst du in ein Issue oder einen Forumsbeitrag kopieren.",
+      diag_run: "Anzeigen",
+      diag_copy: "Kopieren",
+      diag_copied: "Diagnose kopiert.",
+      diag_copy_failed: "Der Browser erlaubt das Kopieren nicht \u2013 der Text ist markiert, kopiere ihn mit Strg C.",
+      diag_no_injector: "Der Teil von HA Style Hub, der Home Assistant gestaltet, ist in diesem Browser nicht geladen. Lade die Seite neu (wenn n\u00f6tig mit geleertem Cache).",
+      diag_stale: "In diesem Browser l\u00e4uft Version {browser}, auf dem Server ist {server} installiert. Meist h\u00e4lt der Browser oder die App noch eine alte Datei im Cache: leere ihn (Companion-App: Einstellungen \u203a Companion App \u203a Fehlerbehebung \u203a Frontend-Cache zur\u00fccksetzen). Direkt nach einem Update vorher Home Assistant neu starten.",
+      diag_browser: "Browser",
+      diag_server: "Server",
+      diag_language: "Sprache",
+      diag_page: "Seite",
+      diag_width: "Breite",
+      diag_active: "aktiv",
+      diag_sidebar: "Seitenleiste",
+      diag_found: "gefunden",
+      diag_structure: "Aufbau",
+      diag_entries: "Eintr\u00e4ge",
+      diag_sidebar_off: "nicht anpassen",
+      diag_header: "Kopfzeile",
+      diag_header_none: "auf dieser Seite keine (nur Dashboards haben eine)",
+      diag_header_last: "zuletzt gefunden auf {page}",
+      diag_header_never: "seit dem Laden kein Dashboard geöffnet",
+      diag_header_hidden: "ausgeblendet",
+      diag_header_pos: "Position",
+      diag_theme_used: "in Benutzung",
+      diag_device: "Dieses Ger\u00e4t",
+      diag_no_overscroll: "kein Nachfedern",
+      diag_no_select: "keine Auswahl",
+      diag_others: "Andere Werkzeuge",
+      diag_none: "keine gefunden",
+      diag_yes: "ja",
+      diag_no: "nein",
       corner_tl: "Oben links (px)",
       corner_tr: "Oben rechts (px)",
       corner_br: "Unten rechts (px)",
@@ -6301,6 +6603,15 @@
     .hlinks .color-field input[type="text"] { flex: 1 1 60px; }
     .hlinks ha-icon-picker { flex: 1 1 150px; min-width: 0; }
     .hpv-tab[data-on] { border-bottom-color: currentColor; opacity: 1; }
+    /* 1.6.2: Stil des aktiven Reiters im Vorschaubild */
+    #header-preview[data-tabstyle="pill"] .hpv-tab[data-on],
+    #header-preview[data-tabstyle="outline"] .hpv-tab[data-on],
+    #header-preview[data-tabstyle="text"] .hpv-tab[data-on] { border-bottom-color: transparent !important; }
+    #header-preview[data-tabstyle="pill"] .hpv-tab,
+    #header-preview[data-tabstyle="outline"] .hpv-tab { padding: 3px 9px; border-radius: 999px; }
+    #header-preview[data-tabstyle="pill"] .hpv-tab[data-on] { background: color-mix(in srgb, var(--hpv-tab-accent) 24%, transparent); }
+    #header-preview[data-tabstyle="outline"] .hpv-tab[data-on] { box-shadow: inset 0 0 0 1.5px var(--hpv-tab-accent); }
+    #header-preview[data-tabstyle="text"] .hpv-tab[data-on] { font-weight: 600; }
     /* Favoriten: Hauptzeile wie die Links der Kopfzeile, darunter zum
        Aufklappen das Aussehen (wie bei den Zwischenueberschriften). */
     .hlinks li.hlink.fav { display: block; padding: 6px 10px; }
@@ -6847,6 +7158,17 @@
     }
     .seg button:hover { background: var(--sh-row-hover); }
     .seg button[data-active] { background: var(--sh-accent); color: var(--sh-on-accent); font-weight: 700; }
+    /* 1.6.2: Form mit einem Klick, Dieses Geraet, Diagnose */
+    .shape-box { display: flex; flex-direction: column; gap: 8px; }
+    .shape-box .cap { font-size: 13px; color: var(--sh-muted); }
+    .shape-seg button { height: 40px; }
+    .device-card .range, .device-card .check { margin-top: 10px; }
+    .device-card input[type="range"] { width: 100%; min-height: 32px; }
+    .diag-buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .diag-buttons .btn { min-height: 40px; }
+    .diag-out { margin: 12px 0 0; padding: 10px 12px; border-radius: 10px; background: var(--sh-seg);
+      font: 12px/1.55 ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre-wrap; word-break: break-word;
+      -webkit-user-select: text; user-select: text; }
     .seg.inline { display: inline-flex; background: var(--sh-card); border: 1px solid var(--sh-line); }
     .seg.inline button { flex: 0 0 auto; padding: 0 12px; color: var(--sh-muted); }
     .seg.inline button[data-active] { background: var(--sh-ink); color: var(--sh-paper); }
@@ -7631,9 +7953,30 @@
     .xfer-card { display: flex; flex-direction: column; gap: 10px; }
     .xfer-card .button-row { margin-top: auto; padding-top: 10px; }
     .xfer-foot { margin: 18px 2px 0; font-size: 13px; color: var(--sh-muted); }
-    .info-grid { display: grid; grid-template-columns: minmax(0, 1fr) 392px; gap: 22px; align-items: start; max-width: 1440px; }
-    .welcome { padding: 28px 30px 26px; }
-    .welcome h2 { font-size: 32px; margin: 0 0 14px; letter-spacing: -0.02em; }
+    /* 1.6.2: Info-Seite - Willkommen ueber die ganze Breite (einklappbar),
+       darunter die Karten in Spalten */
+    .info-page { max-width: 1440px; }
+    .welcome { padding: 22px 30px 26px; margin-bottom: 22px; }
+    .welcome[data-closed] { padding-bottom: 22px; }
+    .welcome-head {
+      all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 14px; width: 100%;
+      min-height: 48px; cursor: pointer; border-radius: 10px;
+    }
+    .welcome-head:focus-visible { outline: 2px solid var(--sh-accent); outline-offset: 4px; }
+    .welcome h2 { font-size: 32px; margin: 0; letter-spacing: -0.02em; flex: 1; }
+    .welcome-chev {
+      display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 50%;
+      background: var(--sh-row); transition: transform .2s ease; transform: rotate(180deg); --mdc-icon-size: 24px;
+    }
+    .welcome[data-closed] .welcome-chev { transform: none; }
+    .welcome-body { margin-top: 14px; }
+    .welcome .areas-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .info-cols { columns: 3 340px; column-gap: 22px; }
+    .info-cols > .card { break-inside: avoid; margin: 0 0 22px; display: block; }
+    .info-row { padding: 12px 0; border-top: 1px solid var(--sh-line); }
+    .info-row:first-of-type { border-top: 0; }
+    .info-row .hint { margin: 6px 0 0; }
+    .basics-card > .hint { margin-bottom: 4px; }
     .welcome .lead { font-size: 17px; line-height: 1.5; margin: 0 0 14px; }
     .welcome > p { line-height: 1.5; }
     .areas-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 16px 0; }
@@ -7836,7 +8179,7 @@
       .items-pane[data-view="entry"] .insp-head { display: flex; }
       .items-pane[data-view="list"] li.insp-li { display: none; }
       .items-pane[data-view="list"] li.item[data-selected] { border: 1px solid var(--sh-accent); border-radius: 9px; padding-top: 4px; }
-      .info-grid { grid-template-columns: minmax(0, 1fr); }
+      .welcome .areas-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
 
     /* ======================================= schmales Tablet (< 920) */
@@ -8049,6 +8392,26 @@
     .qc-pop { position: fixed; z-index: 80; box-sizing: border-box; padding: 8px 10px 10px; border-radius: 12px;
       background: var(--sh-card); border: 1px solid var(--sh-line-strong); box-shadow: 0 10px 30px rgba(0, 0, 0, .35); }
     .qc-pop[hidden] { display: none; }
+    /* 1.6.2: Icon-Auswahl unter den Icon-Feldern */
+    .icon-drop { position: fixed; z-index: 81; box-sizing: border-box; display: flex; flex-direction: column; max-height: min(340px, 70vh);
+      padding: 8px; border-radius: 12px; background: var(--sh-card); border: 1px solid var(--sh-line-strong);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, .35); outline: none; }
+    .icon-drop[hidden] { display: none; }
+    .idrop-head { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 2px 6px;
+      font-size: 12px; color: var(--sh-muted); }
+    .idrop-clear { flex: none; min-height: 30px; padding: 0 10px; border-radius: 8px; font: inherit; font-size: 12px; cursor: pointer;
+      color: var(--sh-text); background: transparent; border: 1px solid var(--sh-line-strong); }
+    .idrop-grid { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: grid; gap: 4px;
+      grid-template-columns: repeat(auto-fill, minmax(70px, 1fr)); }
+    .idrop-tile { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0; min-height: 58px; padding: 6px 3px;
+      border-radius: 8px; border: 1px solid transparent; background: transparent; color: var(--sh-text); cursor: pointer; font: inherit; }
+    .idrop-tile ha-icon { --mdc-icon-size: 22px; }
+    .idrop-tile span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 10px; color: var(--sh-muted); }
+    .idrop-tile:hover, .idrop-tile:focus-visible { background: color-mix(in srgb, var(--sh-accent) 14%, transparent); outline: none; }
+    .idrop-tile[aria-selected], .idrop-clear[aria-selected] { border-color: var(--sh-accent); }
+    .idrop-none { grid-column: 1 / -1; padding: 10px 4px; font-size: 13px; color: var(--sh-muted); }
+    .idrop-more { flex: none; margin: 6px 2px 0; font-size: 11px; color: var(--sh-muted); }
+    input[data-iconpick][hidden] { display: none !important; }
     .qc-cap { display: block; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--sh-muted); margin: 2px 0 6px; }
     .qc-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 4px; }
     .qc { width: 22px; height: 22px; padding: 0; border-radius: 6px; cursor: pointer;
@@ -8114,6 +8477,23 @@
     .apl-icon ha-icon, .pe-icon ha-icon { --mdc-icon-size: 20px; }
     .apl-name { flex: 1; min-width: 0; display: flex; flex-direction: column; font-size: 13px; }
     .apl-name small, .pe-path { color: var(--sh-muted); font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    /* 1.6.2: Adresse eines Links direkt aenderbar */
+    input.addr-input { font-family: var(--sh-mono); font-size: 12px; min-height: 32px; }
+    .addr-pair { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+    .addr-pair select.addr-select { width: 100%; min-height: 36px; box-sizing: border-box; }
+    .addr-pair > select, .addr-pair > input { flex: none; }
+    /* Kopfzeile, Menue, Favoriten: die Adresse als letzte Zeile, nach Name,
+       Icon und Farbe - Auswahl und Feld nebeneinander, schmal untereinander */
+    .hlinks .addr-row { flex: 1 1 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px;
+      padding-top: 6px; border-top: 1px dashed var(--sh-line); margin-top: 2px; min-width: 0; }
+    .hlinks .addr-label { flex: 1 1 100%; font-size: 12px; color: var(--sh-muted); }
+    .hlinks .addr-pair { flex: 1 1 100%; flex-direction: row; flex-wrap: wrap; }
+    .hlinks .addr-pair > select { flex: 1 1 200px; width: auto; min-width: 0; max-width: 100%; }
+    .hlinks .addr-pair > input { flex: 1 1 200px; width: auto; min-width: 0; color: var(--sh-muted); }
+    .pe-row .pe-path.addr-pair { white-space: normal; overflow: visible; }
+    .pe-row .pe-path input.addr-input { color: var(--sh-muted); min-width: 0; }
+    input.addr-input:focus { color: var(--sh-text); }
+    input.addr-input[aria-invalid="true"] { border-color: var(--sh-danger, #e5484d); }
     .apl-empty, .pe-empty { color: var(--sh-muted); font-size: 13px; padding: 4px 2px; }
     .add-popup-error, .pe-error { margin: 8px 0 0; font-size: 13px; }
     .popup-edit { margin: 4px 0 14px; padding: 12px; border: 1px solid var(--sh-line); border-radius: 12px; }
@@ -8734,6 +9114,9 @@
             this._renderLinkList("favorites");
             this._renderLinkList("hmenu");
             this._renderMenuEntries();
+            // 1.6.2: die uebrigen Icon-Felder (z. B. Icon des Menues der Kopfzeile)
+            this._upgradeIconInputs(this.shadowRoot);
+            this._hideIconDrop();
           }
         });
         this._loadFailed = false;
@@ -9739,7 +10122,7 @@
             ${icon('data-action="history" data-tb-save', "mdi:history", "&#8986;", t.history_button)}
             <span class="tb-sep"></span>
             ${icon('id="transfer-btn" data-tab="transfer"', "mdi:tray-arrow-down", "&#8645;", t.nav_transfer)}
-            ${icon('id="info-btn" data-tab="info"', "mdi:information-outline", "i", t.page_info)}
+            ${icon('id="info-btn" data-tab="info"', "mdi:cog-outline", "&#9881;", t.page_info)}
           </header>
           <main id="main-col">
             ${this._pageLayout()}
@@ -10014,7 +10397,20 @@
           <span class="cap">${escapeHtml(label)}<output data-card-out="${kind}" data-mode="${mode}"></output></span>
           <input type="range" min="${min}" max="${max}" step="1" data-card-slider="${kind}" data-mode="${mode}" />
         </label>`;
+      // 1.6.2: Form mit einem Klick - Ecken der Karten und Bedienelemente,
+      // eigene Reihe fuer die Knoepfe (Pille). Gilt fuer Hell und Dunkel.
+      const shapes = (kind, list) => `
+        <div class="seg shape-seg" data-shape-kind="${kind}" role="group">
+          ${list.map(([id, label]) => `<button type="button" data-shape="${id}">${escapeHtml(label)}</button>`).join("")}
+        </div>`;
       return `
+        <div class="sub-box shape-box">
+          <span class="cap">${escapeHtml(t.shape_title)}</span>
+          ${shapes("corners", [["soft", t.shape_soft], ["round", t.shape_round], ["crisp", t.shape_crisp], ["square", t.shape_square]])}
+          <span class="cap">${escapeHtml(t.shape_buttons)}</span>
+          ${shapes("buttons", [["pill", t.shape_pill], ["soft", t.shape_soft], ["crisp", t.shape_crisp]])}
+          <small class="field-hint">${escapeHtml(t.shape_hint)}</small>
+        </div>
         <div class="sub-box card-sliders">
           ${slider("alpha", t.card_alpha, 0, 80)}
           <small class="field-hint" data-card-alpha-note="${mode}" hidden>${escapeHtml(t.card_alpha_locked)}</small>
@@ -10173,6 +10569,7 @@
       if (!root || !this._config || !this._config.theme) {
         return;
       }
+      this._syncShapes();
       ["dark", "light"].forEach((mode) => {
         const surface = this._cardSurface(mode);
         const alpha = root.querySelector(`input[data-card-slider="alpha"][data-mode="${mode}"]`);
@@ -10207,6 +10604,189 @@
     }
 
     /** 1.6.0: Regler bewegt - schreibt in die Felder des Themes. */
+    /**
+     * 1.6.2: Form mit einem Klick. "corners" setzt die Ecken der Karten und
+     * die Stufen --ha-border-radius-* (Bedienelemente, Dialoge), "buttons"
+     * die Pille (Knoepfe, Chips, Badges). In beiden Modi; Strg Z nimmt es
+     * zurueck.
+     */
+    _applyShape(kind, id) {
+      const set = (SHAPES[kind] || {})[id];
+      if (!set) {
+        return;
+      }
+      ["dark", "light"].forEach((mode) => {
+        const values = this._config.theme[mode] || (this._config.theme[mode] = {});
+        Object.keys(set).forEach((key) => {
+          values[key] = set[key];
+        });
+        if (kind === "corners") {
+          values.card_radius_split = false;
+        }
+      });
+      this._fillInputs();
+      this._syncShapes();
+      this._touch();
+    }
+
+    /** Welche Form gerade genau eingestellt ist (Knopf hervorgehoben). */
+    _syncShapes() {
+      const root = this.shadowRoot;
+      if (!root) {
+        return;
+      }
+      const values = (this._config.theme || {})[this._mode || "dark"] || {};
+      root.querySelectorAll(".shape-seg").forEach((row) => {
+        const sets = SHAPES[row.dataset.shapeKind] || {};
+        row.querySelectorAll("button[data-shape]").forEach((button) => {
+          const set = sets[button.dataset.shape] || {};
+          const on = Object.keys(set).every((key) => String(values[key] || "") === set[key]);
+          button.toggleAttribute("data-active", on);
+          button.setAttribute("aria-pressed", on ? "true" : "false");
+        });
+      });
+    }
+
+    /** 1.6.2: Einstellungen nur fuer dieses Geraet (localStorage). */
+    _device() {
+      let raw = null;
+      try {
+        raw = JSON.parse(window.localStorage.getItem(DEVICE_KEY) || "null");
+      } catch (err) {
+        raw = null;
+      }
+      raw = raw && typeof raw === "object" ? raw : {};
+      const zoom = Math.round(Number(raw.zoom));
+      return {
+        zoom: Number.isFinite(zoom) ? Math.min(160, Math.max(80, zoom)) : 100,
+        no_overscroll: raw.no_overscroll === true,
+        no_select: raw.no_select === true,
+      };
+    }
+
+    _setDevice(key, value) {
+      const device = Object.assign(this._device(), { [key]: value });
+      try {
+        window.localStorage.setItem(DEVICE_KEY, JSON.stringify(device));
+      } catch (err) {
+        // privater Modus o. ae.: dann eben nur bis zum Neuladen nicht
+      }
+      // Der Injector im selben Fenster zieht sofort nach.
+      window.dispatchEvent(new CustomEvent("ha-style-hub-device"));
+      this._syncDevice();
+    }
+
+    _syncDevice() {
+      const root = this.shadowRoot;
+      if (!root) {
+        return;
+      }
+      const device = this._device();
+      const zoom = root.getElementById("device-zoom");
+      if (zoom && document.activeElement !== this && root.activeElement !== zoom) {
+        zoom.value = String(device.zoom);
+      }
+      const out = root.getElementById("device-zoom-out");
+      if (out) {
+        out.textContent = `${device.zoom} %`;
+      }
+      root.querySelectorAll("[data-device]").forEach((box) => {
+        if (box.type === "checkbox") {
+          box.checked = device[box.dataset.device] === true;
+        }
+      });
+    }
+
+    /** 1.6.2: Ist der Willkommenstext eingeklappt? (je Browser gemerkt) */
+    _welcomeClosed() {
+      try {
+        return window.localStorage.getItem(WELCOME_KEY) === "closed";
+      } catch (err) {
+        return false;
+      }
+    }
+
+    _toggleWelcome() {
+      const root = this.shadowRoot;
+      const card = root.querySelector(".welcome");
+      if (!card) {
+        return;
+      }
+      const close = !card.hasAttribute("data-closed");
+      card.toggleAttribute("data-closed", close);
+      root.getElementById("welcome-body").hidden = close;
+      const head = root.getElementById("welcome-toggle");
+      head.setAttribute("aria-expanded", close ? "false" : "true");
+      head.title = close ? this._t.welcome_open : this._t.welcome_close;
+      try {
+        if (close) {
+          window.localStorage.setItem(WELCOME_KEY, "closed");
+        } else {
+          window.localStorage.removeItem(WELCOME_KEY);
+        }
+      } catch (err) {
+        // privater Modus: dann gilt es nur bis zum Neuladen
+      }
+    }
+
+    /**
+     * 1.6.2: Diagnose - was der Injector auf dieser Seite sieht, als Text.
+     * Mit copy=true landet er in der Zwischenablage (fuer GitHub/Forum).
+     */
+    async _runDiagnose(copy) {
+      const t = this._t;
+      const hub = window.__sidebarHub;
+      const box = this.shadowRoot.getElementById("diag-out");
+      const warn = this.shadowRoot.getElementById("diag-warn");
+      if (!box) {
+        return;
+      }
+      if (!hub || typeof hub.diagnose !== "function") {
+        box.textContent = t.diag_no_injector;
+        box.hidden = false;
+        return;
+      }
+      const d = hub.diagnose();
+      const yes = (value) => (value ? t.diag_yes : t.diag_no);
+      const lines = [
+        `HA Style Hub: ${t.diag_browser} ${d.version} · ${t.diag_server} ${d.backend || "?"}`,
+        `Home Assistant: ${d.homeAssistant || "?"} · ${t.diag_language} ${d.language || "?"} · Admin ${yes(d.admin)}`,
+        `${t.diag_page}: ${d.page} · ${t.diag_width} ${d.width} px · ${t.diag_active} ${yes(d.enabled)}`,
+        `${t.diag_sidebar}: ${t.diag_found} ${yes(d.sidebar.found)} · ${t.diag_structure} ${d.sidebar.generation || "?"} · ${t.diag_entries} ${d.sidebar.entries} · ${t.diag_sidebar_off} ${yes(d.sidebar.off)} · Kiosk ${yes(d.sidebar.kiosk)}`,
+        // 1.6.2: Kopfzeile nur auf Dashboards - sonst sagen, wo sie zuletzt war
+        `${t.diag_header}: ${
+          d.header.found
+            ? `${t.diag_found} ${yes(true)}`
+            : `${t.diag_header_none} · ${d.header.lastSeen ? t.diag_header_last.replace("{page}", d.header.lastSeen) : t.diag_header_never}`
+        } · ${t.diag_header_hidden} ${yes(d.header.hidden)} · ${t.diag_header_pos} ${d.header.position === "bottom" ? t.header_pos_bottom : t.header_pos_top}`,
+        `Theme: ${t.diag_active} ${yes(d.theme.on)} · ${t.diag_theme_used} ${d.theme.active ? d.theme.active : t.diag_no}`,
+        `${t.diag_device}: Zoom ${d.device.zoom} % · ${t.diag_no_overscroll} ${yes(d.device.no_overscroll)} · ${t.diag_no_select} ${yes(d.device.no_select)}`,
+        `${t.diag_others}: ${d.others.length ? d.others.join(", ") : t.diag_none}`,
+      ];
+      const text = lines.join("\n");
+      box.textContent = text;
+      box.hidden = false;
+      const stale = !!(d.backend && d.backend !== d.version);
+      if (warn) {
+        warn.hidden = !stale;
+        warn.textContent = stale ? t.diag_stale.replace("{browser}", d.version).replace("{server}", d.backend) : "";
+      }
+      if (copy) {
+        try {
+          await navigator.clipboard.writeText(text);
+          this._flash(t.diag_copied);
+        } catch (err) {
+          // Ohne Zugriff auf die Zwischenablage: Text markieren zum Kopieren.
+          const range = document.createRange();
+          range.selectNodeContents(box);
+          const selection = window.getSelection();
+          selection.removeAllRanges();
+          selection.addRange(range);
+          this._flash(t.diag_copy_failed, true);
+        }
+      }
+    }
+
     _cardSliderInput(input) {
       const mode = input.dataset.mode;
       const values = this._config.theme[mode];
@@ -10303,6 +10883,15 @@
           ${this._color(p("dash_motion_color2"), t.dash_motion_color2, `${p("dash_motion")}:blobs|hue`, t.dash_motion_color_auto)}
           ${this._color(p("dash_motion_color3"), t.dash_motion_color3, `${p("dash_motion")}:hue`, t.dash_motion_color_auto)}
           <small class="field-hint">${escapeHtml(t.dash_motion_hint)}</small>
+        </div>
+        <div class="sub-box">
+          ${this._check(p("app_frame"), t.app_frame, t.app_frame_hint)}
+          <div class="stack sub" data-show-when="${p("app_frame")}">
+            ${this._range(p("app_frame_gap"), t.app_frame_gap, 0, 48, "px")}
+            ${this._range(p("app_frame_radius"), t.app_frame_radius, 0, 64, "px")}
+            ${this._color(p("app_frame_color"), t.app_frame_color, "", t.app_frame_color_ph)}
+            ${this._color(p("app_frame_line"), t.app_frame_line, "", t.app_frame_line_ph)}
+          </div>
         </div>`;
     }
 
@@ -10320,11 +10909,44 @@
         }
         const url = String(this._readPath(`theme.${mode}.dash_image`) || "");
         const valid = MEDIA_URL_RE.test(url);
-        box.querySelector("[data-dash-thumb]").style.backgroundImage = valid ? `url('${url}')` : "";
+        // 1.6.2: mit Anmeldung geladen, als blob: (auch fuer die Vorschau)
+        const blob = valid ? this._mediaBlob(url) : "";
+        box.querySelector("[data-dash-thumb]").style.backgroundImage = blob ? `url("${blob}")` : "";
         box.querySelector("[data-dash-name]").textContent = valid ? url.split("/").pop() : t.dash_image_none;
         box.querySelector("[data-dash-upload]").textContent = valid ? t.dash_image_replace : t.dash_image_choose;
         box.querySelector("[data-dash-remove]").hidden = !valid;
       });
+    }
+
+    /**
+     * 1.6.2: Ein hochgeladenes Bild mit Anmeldung laden. Gibt die blob:-Adresse
+     * zurueck, sobald es da ist (sonst "" und laedt es); setzt dazu die
+     * Variable des Bildes am Panel, damit die Vorschau es zeigt.
+     */
+    _mediaBlob(image) {
+      this._media = this._media || new Map();
+      const entry = this._media.get(image);
+      if (entry) {
+        return entry.url;
+      }
+      const fresh = { url: "" };
+      this._media.set(image, fresh);
+      this._authFetch(`${MEDIA_SERVE_URL}/${image.split("/").pop()}`, {})
+        .then((response) => {
+          if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+          }
+          return response.blob();
+        })
+        .then((blob) => {
+          fresh.url = URL.createObjectURL(blob);
+          this.style.setProperty(mediaVar(image), `url("${fresh.url}")`);
+          this._syncDashImage();
+        })
+        .catch(() => {
+          // Bild fehlt (geloescht) - Vorschau und Daumen bleiben leer
+        });
+      return "";
     }
 
     /** fetch() with the login of the logged in user. */
@@ -10497,6 +11119,12 @@
             <small class="field-hint">${escapeHtml(t.header_actions_color_hint)}</small>
             ${this._color("header.tab_hover_background", t.tab_hover_background)}
             ${this._range("header.tab_hover_opacity", t.tab_hover_opacity, 0, 100, "%")}
+            ${this._seg("header.tab_style", t.tab_style, [
+              ["", t.tab_style_ha],
+              ["pill", t.tab_style_pill],
+              ["outline", t.tab_style_outline],
+              ["text", t.tab_style_text],
+            ], t.tab_style_hint)}
           </div>`, { sec: ["header", "tabs"] }),
         this._grp("header:buttons", t.hsec_buttons, `
           <p class="hint">${escapeHtml(t.header_buttons_hint)}</p>
@@ -10519,7 +11147,7 @@
           ${this._check("header.menu", t.header_menu, t.header_menu_hint)}
           <div data-show-when="header.menu">
             <div class="stack">
-              ${this._field("header.menu_icon", t.header_menu_icon, "text", 'spellcheck="false" placeholder="mdi:menu"')}
+              ${this._field("header.menu_icon", t.header_menu_icon, "text", 'spellcheck="false" autocomplete="off" data-iconpick placeholder="mdi:menu"')}
             </div>
             <div class="card-head hlinks-head">
               <h3>${escapeHtml(t.hmenu_entries)}</h3>
@@ -11597,6 +12225,9 @@
       const reiterFarbe = String(head.tab_color || "").trim();
       const aktiv = String(head.tab_color_active || "").trim();
       const strich = String(head.tab_indicator_color || "").trim();
+      // 1.6.2: Stil des aktiven Reiters (Pille, umrandet, nur Text)
+      box.dataset.tabstyle = head.tab_style || "";
+      box.style.setProperty("--hpv-tab-accent", strich || "currentColor");
       reiter.forEach((element) => {
         const an = element.hasAttribute("data-on");
         setze(element, "color", an ? aktiv || reiterFarbe : reiterFarbe);
@@ -11766,12 +12397,12 @@
             }</span>
             <span class="row-title">
               <strong>${escapeHtml(link.entity ? t.header_link_sensor : link.group ? t.add_heading_title : t.link)}</strong>
-              <small>${escapeHtml(link.entity || (link.group ? t.hmenu_group_sub : link.path))}</small>
+              ${link.entity || link.group ? `<small>${escapeHtml(link.entity || t.hmenu_group_sub)}</small>` : ""}
             </span>
             <input type="text" data-hprop="name" value="${escapeHtml(link.name)}"
               maxlength="60" placeholder="${escapeHtml(link.entity ? this._entityName(link.entity) || t.name : t.name)}" title="${escapeHtml(t.name)}" />
-            <input type="text" data-hprop="icon" value="${escapeHtml(link.icon)}"
-              spellcheck="false" placeholder="${escapeHtml(link.entity ? t.header_sensor_icon_auto : link.group ? t.hmenu_group_icon_ph : this._linkIcon(link))}" title="${escapeHtml(t.icon)}" />
+            <input type="text" data-hprop="icon" data-iconpick value="${escapeHtml(link.icon)}"
+              spellcheck="false" autocomplete="off" placeholder="${escapeHtml(link.entity ? t.header_sensor_icon_auto : link.group ? t.hmenu_group_icon_ph : this._linkIcon(link))}" title="${escapeHtml(t.icon)}" />
             <span class="color-field" title="${escapeHtml(t.header_link_color)}">
               <input type="color" data-hcolor value="${escapeHtml(asHexColor(link.color))}" />
               <input type="text" data-hprop="color" value="${escapeHtml(link.color)}"
@@ -11785,10 +12416,28 @@
             } title="${escapeHtml(t.header_link_down)}">${glyph("mdi:arrow-down", "&#9660;")}</button>
             <button class="icon-btn warn" data-haction="remove"
               title="${escapeHtml(t.link_remove)}">${glyph("mdi:trash-can-outline", "&#10005;")}</button>
+            ${link.entity || link.group ? "" : this._linkAddressRow(kind, link.path, links)}
           </li>`
         )
         .join("");
       this._upgradeLinkIcons(kind, list);
+    }
+
+    /**
+     * 1.6.2: Adresse eines Links der Kopfzeile, ihres Menues oder der
+     * Favoriten - als letzte Zeile, nach Name, Icon und Farbe.
+     */
+    _linkAddressRow(kind, path, links) {
+      const t = this._t;
+      return `
+            <span class="addr-row">
+              <span class="addr-label">${escapeHtml(t.link_address)}</span>
+              <span class="addr-pair">
+                ${this._addressSelect(path, links.map((one) => one.path))}
+                <input type="text" class="addr-input" data-hpath value="${escapeHtml(path)}" spellcheck="false"
+                  autocomplete="off" aria-label="${escapeHtml(t.link_address)}" title="${escapeHtml(kind === "hmenu" ? t.link_address_hint : t.link_address_hint_internal)}" />
+              </span>
+            </span>`;
     }
 
     /* 1.4.4: Aussehen eines Favoriten - Farben als Zeilen, Zahlen in einer Reihe */
@@ -11827,7 +12476,6 @@
               }</span>
               <span class="row-title">
                 <strong>${escapeHtml(t.link)}</strong>
-                <small>${escapeHtml(look.path)}</small>
               </span>
               <input type="text" data-hprop="name" value="${escapeHtml(look.name)}"
                 maxlength="60" placeholder="${escapeHtml(t.name)}" title="${escapeHtml(t.name)}" />
@@ -11839,6 +12487,7 @@
                 title="${escapeHtml(t.link_remove)}">${glyph("mdi:trash-can-outline", "&#10005;")}</button>
               <button class="icon-btn" data-haction="more"${open ? " data-on" : ""}
                 title="${escapeHtml(t.favorite_look)}">${glyph("mdi:tune-variant", "&#9998;")}</button>
+              ${look.entity ? "" : this._linkAddressRow("favorites", look.path, this._linkStore("favorites").section.favorites || [])}
             </div>
             <div class="fav-extra">
               <div class="rows fav-colors">
@@ -11847,8 +12496,8 @@
                 ${color("color", t.icon_color)}
               </div>
               <label class="field fav-icon"><span>${escapeHtml(t.icon)}</span>
-                <input type="text" data-hprop="icon" value="${escapeHtml(look.icon)}"
-                  spellcheck="false" placeholder="mdi:link-variant" title="${escapeHtml(t.icon)}" />
+                <input type="text" data-hprop="icon" data-iconpick value="${escapeHtml(look.icon)}"
+                  spellcheck="false" autocomplete="off" placeholder="mdi:link-variant" title="${escapeHtml(t.icon)}" />
               </label>
               <div class="head-block">
                 <div class="grid-mini hd-nums" style="--n:${1 + (look.border_split ? 0 : 1) + (look.radius_split ? 0 : 1)}">
@@ -12007,6 +12656,16 @@
         }
       });
       list.addEventListener("change", (event) => {
+        // 1.6.2: Adresse eines Links nachtraeglich aendern - aus der Auswahl
+        // oder von Hand
+        if (event.target.matches && event.target.matches("select[data-addr-select]")) {
+          this._pickAddress(event.target);
+          return;
+        }
+        if (event.target.matches && event.target.matches("input[data-hpath]")) {
+          this._setLinkPath(kind, event.target.closest("li.hlink"), event.target);
+          return;
+        }
         const row = event.target.closest("li.hlink");
         const prop = event.target.dataset.hbool;
         if (!row || !prop) {
@@ -12151,7 +12810,7 @@
               </label>
               <label class="field mentry-icon">
                 <span>${escapeHtml(t.menu_item_icon)}</span>
-                <input type="text" data-mitem="icon" spellcheck="false" value="${escapeHtml(own.icon || "")}" placeholder="${escapeHtml(t.menu_item_icon_auto)}" />
+                <input type="text" data-mitem="icon" data-iconpick autocomplete="off" spellcheck="false" value="${escapeHtml(own.icon || "")}" placeholder="${escapeHtml(t.menu_item_icon_auto)}" />
               </label>
               <label class="check">
                 <input type="checkbox" data-mitem="hide_sub"${own.hide_sub ? " checked" : ""} />
@@ -12397,6 +13056,174 @@
       this._focusInspectorName();
     }
 
+    /**
+     * 1.6.2: Die Adresse pruefen, die in einem Adressfeld steht. Gibt den
+     * Pfad zurueck oder "" (dann steht der alte Wert wieder im Feld und eine
+     * Meldung erscheint). external: auch https://… erlaubt.
+     */
+    _checkAddress(input, old, external, taken) {
+      const t = this._t;
+      const path = this._addressOf(input.value, external);
+      const fail = (text) => {
+        input.value = old;
+        input.setAttribute("aria-invalid", "true");
+        setTimeout(() => input.removeAttribute("aria-invalid"), 1800);
+        this._flash(text, true);
+        return "";
+      };
+      if (!path) {
+        return fail(external ? t.link_address_bad : t.link_address_bad_internal);
+      }
+      if (path !== old && taken(path)) {
+        return fail(t.add_link_exists);
+      }
+      input.value = path;
+      return path === old ? "" : path;
+    }
+
+    /**
+     * 1.6.2: Ein Link der Seitenleiste zeigt woanders hin. Das Ziel steht im
+     * Schluessel ("link:<adresse>") - der Eintrag bekommt den neuen Schluessel,
+     * behaelt aber Name, Icon, Farben, Gruppe, Benutzer und seinen Platz.
+     * Name und Icon, die noch die automatischen der alten Adresse sind, ziehen
+     * mit.
+     */
+    _renameLink(oldKey, input) {
+      if (!isLink(oldKey) || !this._config.items[oldKey]) {
+        return;
+      }
+      const oldPath = oldKey.slice(LINK_PREFIX.length);
+      const path = this._checkAddress(input, oldPath, true, (one) => !!this._config.items[LINK_PREFIX + one]);
+      if (!path) {
+        return;
+      }
+      const newKey = LINK_PREFIX + path;
+      const items = {};
+      Object.keys(this._config.items).forEach((key) => {
+        items[key === oldKey ? newKey : key] = this._config.items[key];
+      });
+      const item = this._followAddress(items[newKey], oldPath, path);
+      if (!item.name) {
+        item.name = this._followAddress({ name: linkLabel(oldPath) }, oldPath, path).name;
+      }
+      if (!item.icon) {
+        item.icon = linkIcon(path);
+      }
+      items[newKey] = item;
+      this._config.items = items;
+      this._config.order = (this._config.order || []).map((key) => (key === oldKey ? newKey : key));
+      this._entries = this._entries.filter((entry) => entry.key !== oldKey);
+      this._selKey = newKey;
+      this._syncEntries(true);
+      this._touch();
+      this._flash(this._t.link_address_done);
+    }
+
+    /**
+     * 1.6.2: Name und Icon, die ein Link beim Anlegen automatisch bekommen
+     * hat (aus der Seitenauswahl oder aus der Adresse), ziehen mit der neuen
+     * Adresse mit. Selbst vergebene bleiben. Leere bleiben leer.
+     */
+    _followAddress(link, oldPath, newPath) {
+      const find = (path) => {
+        let hit = null;
+        this._pageChoices().forEach((group) => group.links.forEach((one) => {
+          if (!hit && one[0] === path) {
+            hit = one;
+          }
+        }));
+        return hit;
+      };
+      const before = find(oldPath);
+      const after = find(newPath);
+      const fallback = (path) => path.split(/[?#]/)[0].split("/").filter(Boolean).pop() || path;
+      const autoNames = [linkLabel(oldPath), fallback(oldPath)].concat(before ? [before[2]] : []);
+      const autoIcons = [LINK_ICON, EXTERNAL_ICON].concat(before ? [before[1]] : []);
+      const out = Object.assign({}, link);
+      // Ein selbst vergebener Name zeigt: der Link ist von Hand gestaltet -
+      // dann bleibt auch das Icon, selbst wenn es das der alten Seite ist.
+      const nameAuto = !out.name || autoNames.indexOf(out.name) >= 0;
+      if (out.name && nameAuto) {
+        out.name = after ? after[2] : linkLabel(newPath);
+      }
+      // Die beiden Platzhalter-Icons (Kette, Pfeil) ziehen immer mit.
+      const generic = out.icon === LINK_ICON || out.icon === EXTERNAL_ICON;
+      if (out.icon && (generic || (nameAuto && autoIcons.indexOf(out.icon) >= 0))) {
+        out.icon = after ? after[1] : linkIcon(newPath);
+      }
+      return out;
+    }
+
+    /** 1.6.2: Adresse eines Links in einem PopUp aendern. */
+    _setPopupLinkPath(row, input) {
+      const key = this._selKey;
+      if (!row || !isPopup(key)) {
+        return;
+      }
+      const cfg = this._itemConfig(key);
+      const links = cleanPopupLinks(cfg.links);
+      const index = Number(row.dataset.pindex);
+      if (!links[index]) {
+        return;
+      }
+      const old = links[index].path;
+      const path = this._checkAddress(input, old, true, (one) => links.some((link) => link.path === one));
+      if (!path) {
+        return;
+      }
+      const link = Object.assign(this._followAddress(links[index], old, path), { path });
+      if (!link.icon || link.icon === linkIcon(old)) {
+        link.icon = linkIcon(path);
+      }
+      links[index] = link;
+      cfg.links = links;
+      const glyphBox = row.querySelector(".pe-icon ha-icon");
+      if (glyphBox) {
+        glyphBox.setAttribute("icon", link.icon || linkIcon(path));
+      }
+      const name = row.querySelector('input[data-plink="name"]');
+      if (name) {
+        name.placeholder = linkLabel(path);
+      }
+      this._touch();
+      this._flash(this._t.link_address_done);
+    }
+
+    /**
+     * 1.6.2: Adresse eines Links in der Kopfzeile, im Menue der Kopfzeile oder
+     * bei den Favoriten aendern. Kopfzeile und Favoriten: nur Seiten von Home
+     * Assistant; das Menue nimmt auch Webadressen.
+     */
+    _setLinkPath(kind, row, input) {
+      if (!row) {
+        return;
+      }
+      const store = this._linkStore(kind);
+      const links = (store.section[store.key] || []).slice();
+      const index = Number(row.dataset.index);
+      if (!links[index] || links[index].entity || links[index].group) {
+        return;
+      }
+      const old = links[index].path;
+      const path = this._checkAddress(input, old, kind === "hmenu", (one) => links.some((link) => link.path === one));
+      if (!path) {
+        return;
+      }
+      const link = Object.assign(this._followAddress(links[index], old, path), { path });
+      if (!link.icon) {
+        link.icon = isExternalUrl(path) ? EXTERNAL_ICON : LINK_ICON;
+      }
+      links[index] = link;
+      store.section[store.key] = links;
+      // Ein aufgeklappter Favorit bleibt aufgeklappt
+      if (kind === "favorites" && this._favOpen && this._favOpen.delete(old)) {
+        this._favOpen.add(path);
+      }
+      this._renderLinkList(kind);
+      this._touch();
+      this._flash(this._t.link_address_done);
+    }
+
     _removeHeading(key) {
       // Die zugeordneten Eintraege werden wieder frei, sonst zeigen sie auf
       // eine Ueberschrift, die es nicht mehr gibt.
@@ -12438,10 +13265,24 @@
         if (card && card.constructor && card.constructor.getConfigElement) {
           await card.constructor.getConfigElement();
         }
-        await Promise.race([
-          customElements.whenDefined("ha-icon-picker"),
-          new Promise((resolve) => window.setTimeout(resolve, 4000)),
-        ]);
+        const wait = (name, ms) =>
+          Promise.race([customElements.whenDefined(name), new Promise((resolve) => window.setTimeout(resolve, ms))]);
+        await wait("ha-icon-picker", 1500);
+        // 1.6.2: Der Editor bringt <ha-selector> mit, das Auswahlfeld selbst
+        // laedt Home Assistant aber erst, wenn ein Icon-Selektor auf der Seite
+        // steht. Also kurz einen unsichtbaren hinstellen.
+        if (!customElements.get("ha-icon-picker") && (await wait("ha-selector", 1500), customElements.get("ha-selector"))) {
+          const holder = document.createElement("div");
+          holder.setAttribute("aria-hidden", "true");
+          holder.style.cssText = "position:absolute;width:0;height:0;overflow:hidden;visibility:hidden";
+          const selector = document.createElement("ha-selector");
+          selector.hass = this._hass;
+          selector.selector = { icon: {} };
+          holder.appendChild(selector);
+          this.shadowRoot.appendChild(holder);
+          await wait("ha-icon-picker", 4000);
+          holder.remove();
+        }
       } catch (err) {
         return false;
       }
@@ -12690,6 +13531,25 @@
           this._syncSegs(field);
           return;
         }
+        // 1.6.2: Form mit einem Klick (Card-Design)
+        const shape = target.closest(".shape-seg button[data-shape]");
+        if (shape) {
+          this._applyShape(shape.closest(".shape-seg").dataset.shapeKind, shape.dataset.shape);
+          return;
+        }
+        // 1.6.2: Dieses Geraet und Diagnose (Info-Seite)
+        if (target.closest("#welcome-toggle")) {
+          this._toggleWelcome();
+          return;
+        }
+        if (target.closest("#diag-run")) {
+          this._runDiagnose(false);
+          return;
+        }
+        if (target.closest("#diag-copy")) {
+          this._runDiagnose(true);
+          return;
+        }
         const state = target.closest("[data-sbp-state] button");
         if (state) {
           this._sbpState = state.dataset.value;
@@ -12794,6 +13654,11 @@
       root.addEventListener("change", (event) => {
         if (event.target.matches && event.target.matches("[data-hints-hide]")) {
           this._setHintsHidden(event.target.checked);
+          return;
+        }
+        // 1.6.2: Dieses Geraet
+        if (event.target.matches && event.target.matches("input[data-device]")) {
+          this._setDevice(event.target.dataset.device, event.target.checked);
           return;
         }
         const field = event.target.closest && event.target.closest(".seg-field");
@@ -12979,6 +13844,85 @@
         const input = event.target;
         if (input && input.matches && (input.matches('.color-field input[type="text"]') || input.matches('.color-field input[type="color"]'))) {
           this._rememberColor(input.value);
+        }
+      });
+      // 1.6.2: Icon-Auswahl unter den Icon-Feldern (ohne das Feld von Home Assistant)
+      root.addEventListener("focusin", (event) => {
+        const input = event.target;
+        if (input && input.matches && input.matches("input[data-iconpick]") && input !== this._iconInput) {
+          this._showIconDrop(input);
+        }
+      });
+      root.addEventListener("click", (event) => {
+        const input = event.target;
+        if (input && input.matches && input.matches("input[data-iconpick]") && input !== this._iconInput) {
+          this._showIconDrop(input);
+        }
+      });
+      root.addEventListener("input", (event) => {
+        if (event.target && event.target === this._iconInput && event.isTrusted) {
+          this._iconTyped = true;
+          this._fillIconDrop();
+        }
+      });
+      root.addEventListener("keydown", (event) => {
+        if (!this._iconInput) {
+          return;
+        }
+        const drop = root.getElementById("icon-drop");
+        const inDrop = drop && drop.contains(event.target);
+        if (event.key === "Escape" && (event.target === this._iconInput || inDrop)) {
+          const input = this._iconInput;
+          this._hideIconDrop();
+          input.focus();
+          event.stopPropagation();
+          return;
+        }
+        // Pfeiltasten: vom Feld in die Liste und darin weiter
+        if (["ArrowDown", "ArrowUp", "ArrowLeft", "ArrowRight"].indexOf(event.key) < 0 || !drop) {
+          return;
+        }
+        const tiles = [...drop.querySelectorAll("[data-pick-icon]")];
+        if (event.target === this._iconInput && event.key === "ArrowDown" && tiles.length) {
+          event.preventDefault();
+          tiles[Math.min(1, tiles.length - 1)].focus();
+          return;
+        }
+        const at = tiles.indexOf(event.target);
+        if (at < 0) {
+          return;
+        }
+        event.preventDefault();
+        const grid = drop.querySelector(".idrop-grid");
+        const tile = drop.querySelector(".idrop-tile");
+        const columns = grid && tile ? Math.max(1, Math.round(grid.clientWidth / tile.offsetWidth)) : 1;
+        const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -columns, ArrowDown: columns }[event.key];
+        const next = at + step;
+        if (next < 0) {
+          this._iconInput.focus();
+        } else if (tiles[Math.min(next, tiles.length - 1)]) {
+          tiles[Math.min(next, tiles.length - 1)].focus();
+        }
+      });
+      root.addEventListener("focusout", () => {
+        window.setTimeout(() => {
+          const drop = root.getElementById("icon-drop");
+          const active = root.activeElement;
+          if (this._iconInput && active !== this._iconInput && !(drop && active && drop.contains(active))) {
+            this._hideIconDrop();
+          }
+        }, 150);
+      });
+      on("icon-drop", "mousedown", (event) => {
+        // Den Fokus im Feld lassen - ausser beim Ziehen der Bildlaufleiste
+        if (event.target.closest && event.target.closest("[data-pick-icon]")) {
+          event.preventDefault();
+        }
+      });
+      on("icon-drop", "click", (event) => {
+        const tile = event.target.closest && event.target.closest("[data-pick-icon]");
+        if (tile) {
+          this._pickIcon(tile.dataset.pickIcon);
         }
       });
       on("qc-pop", "mousedown", (event) => event.preventDefault());
@@ -13200,6 +14144,8 @@
 
       // Link-Listen: Kopfzeile und Favoriten der Einstellungsseite
       on("add-header-link", "click", () => this._openAdd("header"));
+      // 1.6.2: Vergroesserung dieses Geraets
+      on("device-zoom", "input", (event) => this._setDevice("zoom", Number(event.target.value)));
       on("add-header-menu-link", "click", () => this._openAdd("hmenu"));
       on("add-favorite", "click", () => this._openAdd("favorites"));
       this._wireLinkList("header");
@@ -13391,6 +14337,33 @@
         const event = input.type === "checkbox" || input.tagName === "SELECT" ? "change" : "input";
         input.addEventListener(event, () => {
           this._writePath(input.dataset.bind, this._readInput(input));
+          // 1.6.2: Manche Schalter stehen zweimal im Panel (z. B. kiosk-mode
+          // auf der Info-Seite und unter Sidebar / Header) - beide gleich halten.
+          root.querySelectorAll(`[data-bind="${input.dataset.bind}"]`).forEach((twin) => {
+            if (twin !== input) {
+              if (twin.type === "checkbox") {
+                twin.checked = input.checked;
+              } else {
+                twin.value = input.value;
+              }
+            }
+          });
+          // 1.6.2: App-Rahmen eingeschaltet - die Regler zeigen die Werte,
+          // die ohne Eingabe gelten (16 px Abstand, 24 px Ecken).
+          const frame = /^theme\.(dark|light)\.app_frame$/.exec(input.dataset.bind || "");
+          if (frame && input.checked) {
+            const values = this._config.theme[frame[1]];
+            ["app_frame_gap", "16", "app_frame_radius", "24"].forEach((key, index, list) => {
+              if (index % 2 === 0 && !values[key]) {
+                values[key] = list[index + 1];
+                const range = root.querySelector(`[data-bind="theme.${frame[1]}.${key}"]`);
+                if (range) {
+                  range.value = list[index + 1];
+                }
+              }
+            });
+            this._syncRanges();
+          }
           // Zwei- und dreispaltige Liste schliessen sich aus: wer die eine
           // anhakt, nimmt den Haken der anderen weg.
           const other = LIST_COLUMN_PAIR[input.dataset.bind];
@@ -13949,6 +14922,12 @@
       });
       root.querySelectorAll("input[data-color-for]").forEach((picker) => {
         picker.value = this._pickerHex(picker.dataset.colorFor);
+      });
+      // 1.6.2: Auswahlfeld von Home Assistant vor einem Icon-Feld nachziehen
+      root.querySelectorAll("input[data-iconpick][data-picked]").forEach((input) => {
+        if (input._shPicker) {
+          input._shPicker.value = input.value || "";
+        }
       });
       this._renderCustomVars();
       this._syncCardSliders();
@@ -14590,7 +15569,7 @@
       if (!confirmed && !window.confirm(this._t.theme_preset_confirm)) {
         return;
       }
-      this._takeTheme({ base: {}, dark: preset.dark, light: preset.light });
+      this._takeTheme({ base: preset.base || {}, dark: preset.dark, light: preset.light });
       this._fillInputs();
       this._touch();
       this._flash(
@@ -15157,12 +16136,15 @@
       const t = this._t;
       const json = "application/json,.json";
       const themeTiles = THEME_PRESETS.map((preset) => {
-        const d = preset.dark || {};
+        const d = Object.assign({}, preset.base, preset.dark);
         const card = d["ha-card-background"] || d["card-background-color"] || "#2a2a2a";
         const line = d["ha-card-border-color"] || "transparent";
-        const width = d["ha-card-border-width"] ? `${parseInt(d["ha-card-border-width"], 10) || 0}px` : "1px";
-        const radius = d["ha-card-border-radius"] ? `${Math.min(14, parseInt(d["ha-card-border-radius"], 10) || 0)}px` : "10px";
-        const tile = `<i style="background:${escapeHtml(cssValue(card))};border:${escapeHtml(width)} solid ${escapeHtml(cssValue(line))};border-radius:${escapeHtml(radius)}"></i>`;
+        // 1.6.2: auch je Seite bzw. Ecke ("0px 0px 1px 1px", "8px 8px 35px 8px")
+        const sides = (raw, max) =>
+          String(raw).trim().split(/\s+/).slice(0, 4).map((one) => `${Math.min(max, parseInt(one, 10) || 0)}px`).join(" ");
+        const width = d["ha-card-border-width"] ? sides(d["ha-card-border-width"], 4) : "1px";
+        const radius = d["ha-card-border-radius"] ? sides(d["ha-card-border-radius"], 14) : "10px";
+        const tile = `<i style="background:${escapeHtml(cssValue(card))};border-style:solid;border-width:${escapeHtml(width)};border-color:${escapeHtml(cssValue(line))};border-radius:${escapeHtml(radius)}"></i>`;
         return this._presetTile("data-preset", preset.id, this._de ? preset.de : preset.en,
           this._de ? preset.de_hint : preset.en_hint,
           `<span class="sw-in" style="background:${escapeHtml(cssValue(d["primary-background-color"] || "#111"))}">${tile}${tile}</span>`);
@@ -15237,6 +16219,7 @@
           </div>
         </div>
         <div class="qc-pop" id="qc-pop" hidden></div>
+        <div class="icon-drop" id="icon-drop" tabindex="-1" hidden></div>
         <div class="modal" id="history-modal" hidden>
           <div class="modal-card" role="dialog" aria-modal="true">
             <h2>${glyph("mdi:history", "")}<span class="grow">${escapeHtml(t.history_title)}</span></h2>
@@ -16223,32 +17206,49 @@ ${[
         </div>`;
       const link = (url, icon, label, cls) =>
         `<a class="btn${cls ? ` ${cls}` : ""}" href="${url}" target="_blank" rel="noopener noreferrer">${icon ? glyph(icon, "") : ""}${escapeHtml(label)}</a>`;
-      const toggle = (key, title, hint) => `
-        <div class="card info-switch">
+      // 1.6.2: ein Schalter mit Erklaerung - ohne eigene Karte
+      const row = (bind, title, hint) => `
+        <div class="info-row">
           <label class="check strong">
-            <input type="checkbox" data-bind="${key}" />
+            <input type="checkbox" ${bind} />
             <span>${escapeHtml(title)}</span>
           </label>
-          <p class="hint">${escapeHtml(hint)}</p>
+          <p class="hint">${hint}</p>
         </div>`;
+      // 1.6.2: Der Willkommenstext laesst sich einklappen (je Browser gemerkt).
+      const welcomeClosed = this._welcomeClosed();
       return `
         <section class="page doc-page" data-page="info">
-          <div class="doc info-grid">
-            <div class="card welcome">
-              <h2>${escapeHtml(t.intro_title)}</h2>
-              <p class="lead">${escapeHtml(t.info_lead)}</p>
-              <p>${escapeHtml(t.info_areas)}</p>
-              <div class="areas-grid">
-                ${area(t.tab_sidebar, t.info_sidebar)}
-                ${area(t.tab_theme, t.info_theme.replace("{n}", THEME_VARIABLES.length).replace("{p}", PALETTE_STEPS.length))}
-                ${area(t.tab_header, t.info_header)}
-                ${area(t.tab_settings, t.info_settings)}
+          <div class="doc info-page">
+            <div class="card welcome"${welcomeClosed ? " data-closed" : ""}>
+              <button type="button" class="welcome-head" id="welcome-toggle" aria-expanded="${welcomeClosed ? "false" : "true"}"
+                title="${escapeHtml(welcomeClosed ? t.welcome_open : t.welcome_close)}">
+                <h2>${escapeHtml(t.intro_title)}</h2>
+                <span class="welcome-chev">${glyph("mdi:chevron-down", "&#9662;")}</span>
+              </button>
+              <div class="welcome-body" id="welcome-body"${welcomeClosed ? " hidden" : ""}>
+                <p class="lead">${escapeHtml(t.info_lead)}</p>
+                <p>${escapeHtml(t.info_areas)}</p>
+                <div class="areas-grid">
+                  ${area(t.tab_sidebar, t.info_sidebar)}
+                  ${area(t.tab_theme, t.info_theme.replace("{n}", THEME_VARIABLES.length).replace("{p}", PALETTE_STEPS.length))}
+                  ${area(t.tab_header, t.info_header)}
+                  ${area(t.tab_settings, t.info_settings)}
+                </div>
+                <p class="note tip">${t.info_tip}</p>
+                <p class="note important">${t.info_important}</p>
+                <p class="note">${t.info_note}</p>
               </div>
-              <p class="note tip">${t.info_tip}</p>
-              <p class="note important">${t.info_important}</p>
-              <p class="note">${t.info_note}</p>
             </div>
-            <div class="stack">
+            <div class="info-cols">
+              <div class="card info-switch basics-card">
+                <h2>${escapeHtml(t.basics_title)}</h2>
+                <p class="hint">${escapeHtml(t.basics_hint)}</p>
+                ${row('data-bind="advanced.enabled"', t.enabled, escapeHtml(t.enabled_hint))}
+                ${row('data-bind="layout.sidebar_off"', t.sidebar_off, escapeHtml(t.sidebar_off_hint))}
+                ${row('data-bind="layout.hide_sidebar"', t.hide_sidebar_full, escapeHtml(t.basics_kiosk_sidebar))}
+                ${row('data-bind="header.hidden"', t.header_hidden_full, escapeHtml(t.basics_kiosk_header))}
+              </div>
               <div class="card inverse author">
                 <div class="author-head">
                   <span class="avatar">J</span>
@@ -16267,14 +17267,36 @@ ${[
                   ${link(PROJECT_LINKS.paypal, "", "PayPal", "")}
                 </div>
               </div>
-              ${toggle("advanced.enabled", t.enabled, t.enabled_hint)}
-              ${toggle("advanced.debug", t.debug, t.debug_hint)}
               <div class="card info-switch">
-                <label class="check strong">
-                  <input type="checkbox" data-hints-hide />
-                  <span>${escapeHtml(t.hints_hide)}</span>
+                <h2>${escapeHtml(t.panel_opts_title)}</h2>
+                ${row('data-bind="advanced.debug"', t.debug, escapeHtml(t.debug_hint))}
+                ${row("data-hints-hide", t.hints_hide, escapeHtml(t.hints_hide_hint))}
+              </div>
+              <div class="card info-switch device-card">
+                <h2>${escapeHtml(t.device_title)}</h2>
+                <p class="hint">${escapeHtml(t.device_hint)}</p>
+                <label class="range">
+                  <span class="cap">${escapeHtml(t.device_zoom)}<output id="device-zoom-out"></output></span>
+                  <input type="range" id="device-zoom" min="80" max="160" step="5" />
                 </label>
-                <p class="hint">${escapeHtml(t.hints_hide_hint)}</p>
+                <label class="check">
+                  <input type="checkbox" data-device="no_overscroll" />
+                  <span>${escapeHtml(t.device_no_overscroll)}</span>
+                </label>
+                <label class="check">
+                  <input type="checkbox" data-device="no_select" />
+                  <span>${escapeHtml(t.device_no_select)}</span>
+                </label>
+              </div>
+              <div class="card info-switch diag-card">
+                <h2>${escapeHtml(t.diag_title)}</h2>
+                <p class="hint">${escapeHtml(t.diag_hint)}</p>
+                <div class="diag-buttons">
+                  <button type="button" class="btn" id="diag-run">${glyph("mdi:stethoscope", "")}${escapeHtml(t.diag_run)}</button>
+                  <button type="button" class="btn" id="diag-copy">${glyph("mdi:content-copy", "")}${escapeHtml(t.diag_copy)}</button>
+                </div>
+                <p class="note important" id="diag-warn" hidden></p>
+                <pre class="diag-out" id="diag-out" hidden></pre>
               </div>
               <div class="card danger">
                 <h2>${escapeHtml(t.reset_title)}</h2>
@@ -16428,8 +17450,8 @@ ${[
             </label>
             <label class="field">
               <span>${escapeHtml(t.icon)}</span>
-              <input type="text" data-item="${k}" data-prop="icon" value="${escapeHtml(cfg.icon)}"
-                placeholder="${escapeHtml(entry.icon || t.icon_placeholder)}" spellcheck="false" />
+              <input type="text" data-item="${k}" data-prop="icon" data-iconpick value="${escapeHtml(cfg.icon)}"
+                placeholder="${escapeHtml(entry.icon || t.icon_placeholder)}" spellcheck="false" autocomplete="off" />
             </label>
           </div>
           ${
@@ -16442,6 +17464,18 @@ ${[
           }
           <div class="ctiles">${tiles.map((one) => tile(one[0], one[1])).join("")}</div>
           ${color}
+          ${
+            entry.link
+              ? `<label class="field link-address">
+                  <span>${escapeHtml(t.link_address)}</span>
+                  <span class="addr-pair">
+                    ${this._addressSelect(entry.sub, Object.keys(this._config.items).filter(isLink).map((one) => one.slice(LINK_PREFIX.length)))}
+                    <input type="text" class="addr-input" data-link-path="${k}" value="${escapeHtml(entry.sub)}" spellcheck="false" autocomplete="off" />
+                  </span>
+                  <small class="field-hint">${escapeHtml(t.link_address_hint)}</small>
+                </label>`
+              : ""
+          }
           ${entry.popup ? this._popupEditor(key, cfg) : ""}
           ${entry.heading ? "" : this._infoField(key, cfg)}
           ${entry.heading ? "" : this._groupSelect(key, cfg)}
@@ -16471,6 +17505,7 @@ ${[
       });
       this._syncSegs(box);
       this._upgradeIconFields();
+      this._upgradeIconInputs(box);
       this._markChanges();
     }
 
@@ -16518,7 +17553,7 @@ ${[
             </div>
             <div class="fav-extra">
               <label class="field fav-icon"><span>${escapeHtml(t.icon)}</span>
-                <input type="text" data-hprop="icon" value="${escapeHtml(link.icon)}"
+                <input type="text" data-hprop="icon" data-iconpick autocomplete="off" value="${escapeHtml(link.icon)}"
                   spellcheck="false" placeholder="${escapeHtml(t.header_sensor_icon_auto)}" title="${escapeHtml(t.icon)}" />
               </label>
               <div class="rows fav-colors">
@@ -17016,6 +18051,7 @@ ${[
       root.querySelectorAll("[data-hints-hide]").forEach((box) => {
         box.checked = !!this._hintsHidden;
       });
+      this._syncDevice();
     }
 
     /** Akkordeon an oder aus (Schalter neben Einfach / Alle). */
@@ -18504,6 +19540,194 @@ ${[
       this._qcInput = null;
     }
 
+    /* ------------------------------------------ Icon-Auswahl (1.6.2) */
+    /**
+     * Auswahlliste unter einem Icon-Feld - nur, wenn das Auswahlfeld von
+     * Home Assistant (<ha-icon-picker>) nicht geladen werden konnte. Antippen
+     * oder Anklicken eines Icons traegt "mdi:<name>" ins Feld ein; Tippen im
+     * Feld sucht.
+     */
+    _showIconDrop(input) {
+      const drop = this.shadowRoot && this.shadowRoot.getElementById("icon-drop");
+      if (!drop || !input || this._iconPicker) {
+        return;
+      }
+      this._hideQuickColors();
+      this._iconInput = input;
+      // Beim Oeffnen die gebraeuchlichen Icons (das aktuelle vorne), gesucht
+      // wird erst, wenn man im Feld tippt.
+      this._iconTyped = false;
+      drop.hidden = false;
+      this._fillIconDrop();
+      this._placeIconDrop();
+      if (!this._iconDropMove) {
+        this._iconDropMove = () => this._placeIconDrop();
+        window.addEventListener("scroll", this._iconDropMove, true);
+        window.addEventListener("resize", this._iconDropMove);
+      }
+      // Fuer die Suche die ganze Liste nachladen (einmal je Seite)
+      this._loadIconNames().then(() => {
+        if (this._iconInput === input) {
+          this._fillIconDrop();
+        }
+      });
+    }
+
+    _hideIconDrop() {
+      const drop = this.shadowRoot && this.shadowRoot.getElementById("icon-drop");
+      if (drop) {
+        drop.hidden = true;
+        drop.innerHTML = "";
+      }
+      this._iconInput = null;
+      if (this._iconDropMove) {
+        window.removeEventListener("scroll", this._iconDropMove, true);
+        window.removeEventListener("resize", this._iconDropMove);
+        this._iconDropMove = null;
+      }
+    }
+
+    /** Unter das Feld, oder darueber, wenn unten kein Platz ist. */
+    _placeIconDrop() {
+      const drop = this.shadowRoot && this.shadowRoot.getElementById("icon-drop");
+      const input = this._iconInput;
+      if (!drop || !input || drop.hidden) {
+        return;
+      }
+      if (!input.isConnected) {
+        this._hideIconDrop();
+        return;
+      }
+      const r = input.getBoundingClientRect();
+      const width = Math.min(340, window.innerWidth - 16);
+      drop.style.width = `${width}px`;
+      drop.style.left = `${Math.max(8, Math.min(r.left, window.innerWidth - width - 8))}px`;
+      const below = r.bottom + 4;
+      const height = drop.offsetHeight;
+      drop.style.top = `${below + height > window.innerHeight - 8 && r.top - height - 4 > 8 ? r.top - height - 4 : below}px`;
+    }
+
+    /** Die Namen aller Icons aus dem Frontend - sonst bleibt es bei der kurzen Liste. */
+    _loadIconNames() {
+      if (!this._iconNames) {
+        this._iconNames = fetch(ICON_PICK_URL, { credentials: "same-origin" })
+          .then((response) => (response.ok ? response.json() : null))
+          .then((list) =>
+            Array.isArray(list)
+              ? list
+                  .filter((one) => one && typeof one.name === "string")
+                  .map((one) => ({ name: one.name, words: (Array.isArray(one.keywords) ? one.keywords : []).join(" ").toLowerCase() }))
+              : null
+          )
+          .catch(() => null)
+          .then((list) => {
+            this._iconAll = list && list.length ? list : null;
+          });
+      }
+      return this._iconNames;
+    }
+
+    /** Die passenden Icons zum Text im Feld. */
+    _iconMatches(raw, typed) {
+      const text = String(raw || "").trim();
+      const query = text.toLowerCase().replace(/^mdi:/, "");
+      const common = ICON_PICK_COMMON.map((name) => ({ name, words: "" }));
+      if (!query || !typed) {
+        const own = /^mdi:[a-z0-9-]+$/.test(text) && ICON_PICK_COMMON.indexOf(text.slice(4)) < 0 ? [text.slice(4)] : [];
+        return { list: own.concat(ICON_PICK_COMMON), more: false };
+      }
+      const pool = this._iconAll || common;
+      const terms = query.split(/\s+/).filter(Boolean);
+      // Treffer im Namen zuerst, dann in den Stichworten
+      const byName = [];
+      const byWord = [];
+      pool.forEach((one) => {
+        if (terms.every((term) => one.name.indexOf(term) >= 0)) {
+          byName.push(one.name);
+        } else if (terms.every((term) => one.name.indexOf(term) >= 0 || one.words.indexOf(term) >= 0)) {
+          byWord.push(one.name);
+        }
+      });
+      byName.sort((a, b) => (a.indexOf(terms[0]) === 0 ? 0 : 1) - (b.indexOf(terms[0]) === 0 ? 0 : 1) || a.length - b.length);
+      const list = byName.concat(byWord);
+      return { list: list.slice(0, ICON_PICK_MAX), more: list.length > ICON_PICK_MAX };
+    }
+
+    _fillIconDrop() {
+      const drop = this.shadowRoot && this.shadowRoot.getElementById("icon-drop");
+      const input = this._iconInput;
+      if (!drop || !input) {
+        return;
+      }
+      const t = this._t;
+      const current = String(input.value || "").trim();
+      const { list, more } = this._iconMatches(current, this._iconTyped);
+      const glyphOf = (name) => (customElements.get("ha-icon") ? `<ha-icon icon="mdi:${escapeHtml(name)}"></ha-icon>` : "");
+      const tiles = list
+        .map(
+          (name) => `<button type="button" class="idrop-tile" role="option" data-pick-icon="mdi:${escapeHtml(name)}"${
+            current === `mdi:${name}` ? ' aria-selected="true"' : ""
+          } title="mdi:${escapeHtml(name)}">${glyphOf(name)}<span>${escapeHtml(name)}</span></button>`
+        )
+        .join("");
+      drop.innerHTML = `
+        <div class="idrop-head">
+          <span>${escapeHtml(t.icon_pick_title)}</span>
+          <button type="button" class="idrop-clear" data-pick-icon=""${current ? "" : ' aria-selected="true"'}>${escapeHtml(t.icon_pick_default)}</button>
+        </div>
+        <div class="idrop-grid" role="listbox" aria-label="${escapeHtml(t.icon)}">${tiles || `<span class="idrop-none">${escapeHtml(t.icon_pick_none)}</span>`}</div>
+        ${more ? `<small class="idrop-more">${escapeHtml(t.icon_pick_more)}</small>` : ""}`;
+      this._placeIconDrop();
+      // Das gewaehlte Icon sichtbar machen
+      const chosen = drop.querySelector(".idrop-tile[aria-selected]");
+      const grid = drop.querySelector(".idrop-grid");
+      if (chosen && grid && !this._iconTyped) {
+        grid.scrollTop = Math.max(0, chosen.offsetTop - grid.offsetTop - 8);
+      }
+    }
+
+    /** Ein Icon aus der Liste uebernehmen - wie von Hand eingetippt. */
+    _pickIcon(value) {
+      const input = this._iconInput;
+      if (!input) {
+        return;
+      }
+      input.value = value;
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+      input.dispatchEvent(new Event("change", { bubbles: true }));
+      this._hideIconDrop();
+    }
+
+    /**
+     * Das Auswahlfeld von Home Assistant vor ein Icon-Feld setzen, fuer das es
+     * keine eigene Behandlung gibt (Links eines PopUps, Icon des Menues der
+     * Kopfzeile). Das Textfeld bleibt versteckt stehen und bekommt die Auswahl
+     * - so gelten dieselben Wege wie beim Tippen.
+     */
+    _upgradeIconInputs(root) {
+      if (!this._iconPicker || !root) {
+        return;
+      }
+      root.querySelectorAll("input[data-iconpick]:not([data-picked])").forEach((input) => {
+        const picker = document.createElement("ha-icon-picker");
+        picker.hass = this._hass;
+        picker.value = input.value || "";
+        picker.label = "";
+        picker.placeholder = input.placeholder;
+        picker.className = `sh-icon-picker ${input.className}`.trim();
+        picker.addEventListener("value-changed", (event) => {
+          event.stopPropagation();
+          input.value = (event.detail && event.detail.value) || "";
+          input.dispatchEvent(new Event("input", { bubbles: true }));
+          input.dispatchEvent(new Event("change", { bubbles: true }));
+        });
+        input.setAttribute("data-picked", "");
+        input.hidden = true;
+        input._shPicker = picker;
+        input.before(picker);
+      });
+    }
+
     /** Eine Farbe in die Liste "zuletzt benutzt" aufnehmen. */
     _rememberColor(raw) {
       const text = String(raw || "").trim();
@@ -19087,6 +20311,56 @@ ${[
         .join("")}</optgroup>`).join("") + `<option value="">${escapeHtml(t.add_link_custom)}</option>`;
     }
 
+    /**
+     * 1.6.2: Auswahlfeld neben dem Adressfeld eines Links - dieselben Seiten
+     * wie im Dialog "Gruppe, Link, PopUp". Die aktuelle Seite ist gewaehlt,
+     * Seiten, die die Liste schon hat, sind gesperrt; "Eigener Pfad oder
+     * Webadresse" setzt den Cursor ins Feld daneben.
+     */
+    _addressSelect(current, taken) {
+      const t = this._t;
+      const used = new Set(taken || []);
+      let found = false;
+      const groups = this._pageChoices().map((group) => `<optgroup label="${escapeHtml(group.label)}">${group.links
+        .map((link) => {
+          const on = link[0] === current;
+          found = found || on;
+          return `<option value="${escapeHtml(link[0])}"${on ? " selected" : ""}${!on && used.has(link[0]) ? " disabled" : ""}>${escapeHtml(link[2])} – ${escapeHtml(link[0])}</option>`;
+        })
+        .join("")}</optgroup>`).join("");
+      return `<select class="addr-select" data-addr-select aria-label="${escapeHtml(t.link_address_pick)}" title="${escapeHtml(t.link_address_pick)}">${groups}<option value=""${found ? "" : " selected"}>${escapeHtml(t.add_link_custom)}</option></select>`;
+    }
+
+    /**
+     * 1.6.2: Eine Seite im Auswahlfeld gewaehlt: Adresse ins Feld daneben und
+     * wie eine Eingabe uebernehmen. "Eigener Pfad" setzt nur den Cursor.
+     */
+    _pickAddress(select) {
+      const pair = select.closest(".addr-pair");
+      const input = pair && pair.querySelector("input.addr-input");
+      if (!input) {
+        return;
+      }
+      if (!select.value) {
+        input.focus();
+        input.select();
+        return;
+      }
+      input.value = select.value;
+      input.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+
+    /** 1.6.2: Nach einer Eingabe von Hand zeigt das Auswahlfeld die passende Seite. */
+    _syncAddressSelect(input) {
+      const pair = input && input.closest(".addr-pair");
+      const select = pair && pair.querySelector("select[data-addr-select]");
+      if (!select) {
+        return;
+      }
+      const option = [...select.options].find((one) => one.value && one.value === input.value);
+      select.value = option ? option.value : "";
+    }
+
     /** Erste freie Seite einer Auswahl vorwaehlen. */
     _pickFirstFree(select) {
       const free = [...select.querySelectorAll("option")].find((option) => option.value && !option.disabled);
@@ -19446,8 +20720,12 @@ ${[
             <li class="pe-row" data-pindex="${index}">
               <span class="pe-icon">${icon(link.icon || linkIcon(link.path))}</span>
               <input type="text" class="pe-name" data-plink="name" maxlength="60" value="${escapeHtml(link.name)}" placeholder="${escapeHtml(linkLabel(link.path))}" aria-label="${escapeHtml(t.name)}" title="${escapeHtml(t.name)}" />
-              <input type="text" class="pe-ic" data-plink="icon" value="${escapeHtml(link.icon)}" placeholder="${linkIcon(link.path)}" spellcheck="false" aria-label="${escapeHtml(t.icon)}" title="${escapeHtml(t.icon)}" />
-              <small class="pe-path">${escapeHtml(link.path)}</small>
+              <input type="text" class="pe-ic" data-plink="icon" data-iconpick autocomplete="off" value="${escapeHtml(link.icon)}" placeholder="${linkIcon(link.path)}" spellcheck="false" aria-label="${escapeHtml(t.icon)}" title="${escapeHtml(t.icon)}" />
+              <span class="pe-path addr-pair">
+                ${this._addressSelect(link.path, links.map((one) => one.path))}
+                <input type="text" class="addr-input" data-ppath value="${escapeHtml(link.path)}" spellcheck="false" autocomplete="off"
+                  aria-label="${escapeHtml(t.link_address)}" title="${escapeHtml(t.link_address_hint)}" />
+              </span>
               <span class="pe-btns">
                 <button type="button" class="icon-btn" data-paction="up" ${index === 0 ? "disabled" : ""} title="${escapeHtml(t.move_up)}">${glyph("mdi:arrow-up", "&#9650;")}</button>
                 <button type="button" class="icon-btn" data-paction="down" ${index === links.length - 1 ? "disabled" : ""} title="${escapeHtml(t.move_down)}">${glyph("mdi:arrow-down", "&#9660;")}</button>
@@ -19523,6 +20801,21 @@ ${[
         this._touch();
       });
       inspector.addEventListener("change", (event) => {
+        // 1.6.2: Adresse eines Links nachtraeglich aendern (PopUp-Link und
+        // Link der Seitenleiste)
+        if (event.target.matches && event.target.matches("select[data-addr-select]")) {
+          this._pickAddress(event.target);
+          return;
+        }
+        if (event.target.matches && event.target.matches("input[data-ppath]")) {
+          this._setPopupLinkPath(event.target.closest("[data-pindex]"), event.target);
+          this._syncAddressSelect(event.target);
+          return;
+        }
+        if (event.target.matches && event.target.matches("input[data-link-path]")) {
+          this._renameLink(event.target.dataset.linkPath, event.target);
+          return;
+        }
         if (event.target.matches && event.target.matches("[data-pe-select]")) {
           const path = inspector.querySelector("[data-pe-path]");
           if (path) {

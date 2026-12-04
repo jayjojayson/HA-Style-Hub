@@ -7,7 +7,85 @@ called *Sidebar Hub*), newest first. A German version is in
 Version numbers count up to `.9` and then move on to the next minor (1.2.9 →
 1.3.0 → 1.3.1 → 1.3.2 → 1.3.3 → 1.3.4 → 1.3.5 → 1.3.6 → 1.3.7 →
 1.3.8 → 1.3.9 → 1.4.0 → 1.4.1 → 1.4.2 → 1.4.3 → 1.4.4 → 1.4.5 →
-1.4.6 → 1.4.7 → 1.4.8 → 1.4.9 → 1.5.0 → 1.5.1 → 1.5.2 → 1.5.3 → 1.5.4 → 1.5.5 → 1.5.6 → 1.5.7 → 1.5.8 → 1.5.9 → 1.6.0 → 1.6.1).
+1.4.6 → 1.4.7 → 1.4.8 → 1.4.9 → 1.5.0 → 1.5.1 → 1.5.2 → 1.5.3 → 1.5.4 → 1.5.5 → 1.5.6 → 1.5.7 → 1.5.8 → 1.5.9 → 1.6.0 → 1.6.1 → 1.6.2).
+
+## 1.6.2
+
+* **Header: style of the selected tab.** In *Tabs* the new buttons *Selected
+  tab* choose between *Line* (Home Assistant), *Pill*, *Outlined* and *Text
+  only*. Pill and outlined lie on the part `base` of the tab and take the
+  colour of the line under the selected tab (otherwise the text colour of the
+  header); the line itself becomes transparent and the bar keeps its height.
+  The preview shows the style. Backend `header.tab_style`.
+* **Theme: shapes with one click.** At the top of *Cards*: *Shape of cards and
+  controls* (soft, round, crisp, square) sets `--ha-card-border-radius` and the
+  steps `--ha-border-radius-sm` to `-6xl`, *Buttons, chips and badges* (pill,
+  soft, crisp) sets `--ha-border-radius-pill` - in both modes, the current
+  shape highlighted, Ctrl Z takes it back. Large buttons for mouse and touch.
+* **Theme: floating frame around the app.** In *Dashboard background*: on screens from
+  1024 px Home Assistant moves in from the window edge and sits in a frame
+  with round corners. The safe margins of Home Assistant
+  (`--app-safe-area-inset-*`) grow by the distance, so header, sidebar, pages
+  and dialogs move in by themselves; a fixed area that lets clicks through
+  paints the opening, a thin line and the area around it. Distance, corners,
+  colour and line per mode (sliders and colour fields), active while the theme
+  is in use. With a hidden sidebar the view also moves in on the left.
+* **Theme template "Paper".** Page and cards in one colour, the cards closed
+  by a clear edge (at least 3 : 1 against the page) - for e-paper and calm wall
+  panels.
+* **Theme template "myOwn".** The author's own theme as the last template:
+  dark blue grey with golden accents, translucent cards with a line at the
+  bottom and on the left plus a large lower right corner, own colours for
+  switches, sliders, tables and the energy dashboard. It fills the fields
+  exactly as importing its theme file would. Twelve templates now.
+* **Info: This device.** *Enlarge dashboards* (80 to 160 %), *No bouncing when
+  scrolling past the end* and *No text selection by long press* - kept in the
+  browser (`localStorage`), applied at once without saving.
+* **Info: Diagnosis.** *Show* and *Copy* list the version in the browser and on
+  the server, the Home Assistant version, page and width, sidebar (found,
+  structure, entries), header, theme in use, this device and other tools that
+  change the sidebar or the header (Browser Mod, card-mod, custom-sidebar,
+  kiosk-mode). If the two versions differ a note explains the cache. The
+  header only exists on dashboards - on the panel page the report says so and
+  names the dashboard where it was found last, plus *hidden* and position.
+* **Change the address of a link.** Links no longer have to be created anew
+  when their target changes (forum request). A sidebar link has *Address* in
+  its entry; the links of a popup, of the header, of the drop-down menu and of
+  the favourites bar show their address too. Each has the page list of the
+  dialog *Group, Link, Popup* plus a field for an own path or web address
+  (takes effect when leaving the field or pressing Enter). Both come last:
+  in the header, menu and favourites as the last line of a link below name,
+  icon and colour, in a sidebar entry after name, icon and the colour tiles.
+  Colours, group, users and position stay; a name or icon set by hand stays,
+  automatic ones follow the new page. Invalid or duplicate addresses are
+  refused (header and favourites: pages of Home Assistant only).
+* **Pick icons instead of typing them.** Every icon field offers a selection
+  now - so nobody has to know names like `mdi:star`. Home Assistant's icon
+  picker is now also loaded through Home Assistant's icon selector when the
+  first way does not bring it along, and it now also sits at the links of a popup
+  and at the icon of the header menu. If it still cannot be loaded, a click
+  into an icon field opens an own list: common icons as tiles, a click or tap
+  takes one over, typing searches all icons Home Assistant brings along
+  (names and keywords, in English), *Default* empties the field. Arrow keys,
+  Enter and Escape work too. Typing `mdi:…` by hand still works.
+* **Security: background images no longer public.** Up to 1.6.1 uploaded
+  dashboard images lived in `<config>/www/ha_style_hub/` - and Home Assistant
+  serves everything below `www` at `/local/` without any login (the Spook
+  repair "files anyone can download" points at it). Now they are stored in
+  `<config>/ha_style_hub_media/` and handed out only to logged in users at
+  `/api/ha_style_hub/media/<name>`; the old public path is gone. The theme
+  carries a variable per image instead of an address, the frontend module
+  loads the picture with the login of the user and fills it. Existing images
+  move out of `www/ha_style_hub` automatically at the next start (the folder is
+  removed when nothing else is in it); saved settings stay valid.
+* **Info page rebuilt.** The page opens with a cog instead of the info icon
+  (*Settings & info*). The welcome text spans the full width and folds away
+  with a click on its title - the browser remembers it. Below it the cards
+  stand in up to three columns (one on narrow screens). New card **Basic
+  settings** with *HA Style Hub active*, *Do not change the sidebar*, *Hide the
+  sidebar completely* and *Hide the header completely* - the same switches as
+  on the pages Sidebar and Header, both stay in step. Debug output and hiding
+  the hints are gathered in the card *This panel*.
 
 ## 1.6.1
 

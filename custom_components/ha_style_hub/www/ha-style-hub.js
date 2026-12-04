@@ -1,6 +1,6 @@
 /*
  * HA Style Hub - ha-style-hub.js
- * Version: 1.6.1
+ * Version: 1.6.2
  *
  * Runtime patcher for the Home Assistant sidebar (ha-sidebar).
  *
@@ -26,7 +26,7 @@
 (() => {
   "use strict";
 
-  const VERSION = "1.6.1";
+  const VERSION = "1.6.2";
   const TAG = "[HA Style Hub]";
 
   const EVENT_UPDATED = "ha_style_hub_updated";
@@ -302,6 +302,8 @@
     element_border_tabs: true,
     tab_hover_background: "",
     tab_hover_opacity: 100,
+    // 1.6.2: Stil des aktiven Reiters ("", pill, outline, text)
+    tab_style: "",
     show_restart: false,
     links: [],
     show_system: false,
@@ -494,6 +496,9 @@
     });
     return links;
   };
+  /** 1.6.2: Stile des aktiven Reiters - wie HEADER_TAB_STYLES in const.py. */
+  const TAB_STYLES = ["", "pill", "outline", "text"];
+
   const POPUP_TEXT = {
     de: { label: "PopUp", close: "Schlie\u00dfen", empty: "Keine Links", menu: "Men\u00fc", noCard: "Keine Karte hinterlegt", cardError: "Die Karte konnte nicht angezeigt werden",
       openTab: "In neuem Tab \u00f6ffnen", noUrl: "Keine Webadresse hinterlegt",
@@ -1445,6 +1450,24 @@
     colors: isObject(mode) ? [mode.dash_motion_color1, mode.dash_motion_color2, mode.dash_motion_color3] : [],
     override: isObject(mode) && mode.dash_override === true,
   });
+  /**
+   * 1.6.2: Hochgeladene Hintergrundbilder. Im Theme steht nur noch eine
+   * Variable je Bild (--ha-style-hub-bg-<hash>); das Bild selbst gibt es nur
+   * mit Anmeldung unter MEDIA_SERVE/<datei>. Wie MEDIA_URL / media_var() in
+   * const.py.
+   */
+  const MEDIA_NAME = /^\/ha_style_hub-media\/(background-([0-9a-f]{12})\.(?:png|jpg|gif|webp))$/;
+  const MEDIA_SERVE = "/api/ha_style_hub/media";
+  const mediaVar = (name) => `--ha-style-hub-bg-${MEDIA_NAME.exec(name)[2]}`;
+
+  /** 1.6.2: der schwebende App-Rahmen eines Modus. */
+  const frameOf = (mode) => ({
+    on: isObject(mode) && mode.app_frame === true,
+    gap: isObject(mode) ? mode.app_frame_gap : "",
+    radius: isObject(mode) ? mode.app_frame_radius : "",
+    color: isObject(mode) ? mode.app_frame_color : "",
+    line: isObject(mode) ? mode.app_frame_line : "",
+  });
   const themeSummary = (raw) => {
     const theme = isObject(raw) ? raw : {};
     const count = (mode) =>
@@ -1461,6 +1484,16 @@
       motion: {
         dark: motionOf(theme.dark),
         light: motionOf(theme.light),
+      },
+      // 1.6.2: die hochgeladenen Hintergrundbilder (Namen) - der Injector
+      // laedt sie mit Anmeldung und setzt die Variablen, die im Theme stehen.
+      images: ["dark", "light"]
+        .map((mode) => (isObject(theme[mode]) ? String(theme[mode].dash_image || "") : ""))
+        .filter((name, index, list) => MEDIA_NAME.test(name) && list.indexOf(name) === index),
+      // 1.6.2: schwebender App-Rahmen je Modus
+      frame: {
+        dark: frameOf(theme.dark),
+        light: frameOf(theme.light),
       },
     };
   };
@@ -1494,6 +1527,9 @@
             ? data.header.menu_icon
             : DEFAULT_HEADER.menu_icon,
         menu_links: cleanMenuLinks(isObject(data.header) ? data.header.menu_links : null),
+        // 1.6.2: nur die bekannten Stile
+        tab_style:
+          isObject(data.header) && TAB_STYLES.indexOf(data.header.tab_style) >= 0 ? data.header.tab_style : "",
       }),
       settings: Object.assign(section(DEFAULT_SETTINGS, data.settings), {
         menu_order: cleanPaths(isObject(data.settings) ? data.settings.menu_order : null),
@@ -3064,6 +3100,99 @@
     return [override, motionCss(values.kind, values.speed, "hui-view-background", values.colors)].filter(Boolean).join("\n");
   };
 
+  /**
+   * 1.6.2: Ist das Theme von HA Style Hub gerade das Theme von Home
+   * Assistant? Dann der Modus ("dark" / "light"), sonst "".
+   */
+  const activeThemeMode = (config, hass) => {
+    const theme = config.theme || {};
+    if (!theme.enabled || !hass || !hass.themes) {
+      return "";
+    }
+    const themes = hass.themes;
+    const active = themes.theme || (hass.selectedTheme && hass.selectedTheme.theme) || "";
+    const name = String(theme.name || "").trim() || "HA Style Hub";
+    return active === name ? (themes.darkMode ? "dark" : "light") : "";
+  };
+
+  /**
+   * 1.6.2: Schwebender App-Rahmen. Home Assistant kennt sichere Raender
+   * (Notch, runde Ecken): --safe-area-inset-* am <html> kommen aus
+   * --app-safe-area-inset-*, wenn es die gibt. Hier werden sie um den Abstand
+   * groesser - Kopfzeile, Seitenleiste, Inhalt und Dialoge ruecken dann von
+   * selbst nach innen, nichts wird abgeschnitten und keine Seite scrollt
+   * doppelt. Eine feste, durchklickbare Flaeche (html::after) malt den Rand:
+   * eine Oeffnung mit runden Ecken, eine feine Linie und aussen die Flaeche
+   * als sehr breiter Schatten. Nur auf breiten Bildschirmen (ab 1024 px).
+   */
+  const buildFrameCss = (config, hass) => {
+    const mode = activeThemeMode(config, hass);
+    const frame = mode && config.theme && config.theme.frame ? config.theme.frame[mode] : null;
+    if (!frame || !frame.on) {
+      return "";
+    }
+    const gap = clamp(Math.round(number(frame.gap === "" ? 16 : frame.gap, 16)), 0, 48);
+    const radius = clamp(Math.round(number(frame.radius === "" ? 24 : frame.radius, 24)), 0, 64);
+    const color = css(frame.color) || "var(--secondary-background-color, #e5e5e5)";
+    const line = css(frame.line) || "var(--divider-color, rgba(0, 0, 0, 0.12))";
+    const sides = ["top", "right", "bottom", "left"];
+    return [
+      "@media (min-width: 1024px) {",
+      "  html {",
+      ...sides.map((side) => `    --app-safe-area-inset-${side}: calc(${gap}px + env(safe-area-inset-${side}, 0px));`),
+      "  }",
+      "  html::after {",
+      '    content: ""; position: fixed; z-index: 7; pointer-events: none;',
+      // Dieselbe Rechnung wie Home Assistant fuer --safe-area-inset-* - so
+      // steht der Rand auch dann richtig, wenn ein Theme einer Ansicht die
+      // Variablen an einer anderen Stelle neu setzt.
+      `    inset: ${sides.map((side) => `calc(${gap}px + env(safe-area-inset-${side}, 0px))`).join(" ")};`,
+      `    border-radius: ${radius}px;`,
+      `    box-shadow: 0 0 0 1px ${line}, 0 0 0 100vmax ${color};`,
+      "  }",
+      "}",
+    ].join("\n");
+  };
+
+  /**
+   * 1.6.2: Einstellungen nur fuer dieses Geraet (localStorage, das Panel
+   * schreibt sie): Dashboard vergroessern und zwei Dinge fuer Wandtablets.
+   */
+  const DEVICE_KEY = "ha-style-hub-device";
+  const readDevice = () => {
+    let raw = null;
+    try {
+      raw = JSON.parse(window.localStorage.getItem(DEVICE_KEY) || "null");
+    } catch (err) {
+      raw = null;
+    }
+    raw = isObject(raw) ? raw : {};
+    const zoom = Math.round(number(raw.zoom, 100));
+    return {
+      zoom: clamp(zoom, 80, 160),
+      no_overscroll: raw.no_overscroll === true,
+      no_select: raw.no_select === true,
+    };
+  };
+  /** Regeln fuer das ganze Dokument (Wandtablet). */
+  const buildDeviceDocCss = (device) => {
+    const out = [];
+    if (device.no_overscroll) {
+      out.push("html, body { overscroll-behavior: none !important; }");
+    }
+    if (device.no_select) {
+      // Eingabefelder bleiben bedienbar: dort waehlt der Browser trotzdem aus.
+      out.push("body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }");
+      out.push("input, textarea, [contenteditable] { -webkit-user-select: text; user-select: text; }");
+    }
+    return out.join("\n");
+  };
+  /** Regel fuer die Ansicht eines Dashboards (hui-root): CSS zoom. */
+  const buildDeviceViewCss = (device) =>
+    device.zoom !== 100
+      ? `:host > div:not(.edit-mode) #view > * { zoom: ${device.zoom / 100}; }`
+      : "";
+
   const buildHeaderCss = (config) => {
     const head = config.header || DEFAULT_HEADER;
     const out = [];
@@ -3266,6 +3395,33 @@
     if (tabRules.length) {
       push(`${scope} ha-tab-group, ${scope} ha-tabs, ${scope} sl-tab-group {`, ...tabRules, "}");
     }
+    /* --- 1.6.2: Stil des aktiven Reiters ------------------------------- */
+    // Home Assistant zeichnet unter dem aktiven Reiter einen Strich
+    // (ha-tab-group: border-block-end in --ha-tab-indicator-color). Fuer die
+    // anderen Stile wird der Strich durchsichtig; die Flaeche des Reiters ist
+    // der Teil "base" (Web Awesome: padding 1em 1.5em). Die Pille nimmt oben
+    // und unten als margin, was sie an padding abgibt - die Leiste bleibt
+    // gleich hoch. Akzent: Farbe des Strichs, sonst die Textfarbe der Leiste.
+    if (TAB_STYLES.indexOf(head.tab_style) > 0) {
+      const accent = css(head.tab_indicator_color) || "var(--app-header-text-color, #fff)";
+      push(
+        `${scope} ha-tab-group { --ha-tab-indicator-color: transparent !important; --sh-tab-accent: ${accent}; }`
+      );
+      if (head.tab_style === "text") {
+        push(`${scope} ha-tab-group-tab[active] { font-weight: 600; }`);
+      } else {
+        push(
+          `${scope} ha-tab-group-tab::part(base) {`,
+          "  padding: 0.45em 1.1em; margin: 0.55em 0.2em; border-radius: 999px;",
+          "  transition: background-color 0.2s ease, box-shadow 0.2s ease;",
+          "}",
+          head.tab_style === "pill"
+            ? `${scope} ha-tab-group-tab[active]::part(base) { background-color: color-mix(in srgb, var(--sh-tab-accent) 24%, transparent); }`
+            : `${scope} ha-tab-group-tab[active]::part(base) { box-shadow: inset 0 0 0 1.5px var(--sh-tab-accent); }`
+        );
+      }
+    }
+
     // Maus hover ueber einem Reiter. Die Farbe liegt auf dem Reiter selbst;
     // color-mix macht aus Farbe und Deckkraft eine durchscheinende Farbe,
     // ohne den eingegebenen Wert umschreiben zu muessen (wie in der Sidebar).
@@ -4411,6 +4567,9 @@
           type: "ha_style_hub/get",
         });
         this.config = normalize(result && result.config);
+        // 1.6.2: fuer die Diagnose - weicht sie von VERSION ab, laeuft im
+        // Browser noch eine alte Datei aus dem Cache.
+        this.backendVersion = result && typeof result.version === "string" ? result.version : "";
         this.fromServer = true;
         writeCachedConfig(result && result.config);
         this.log("configuration loaded", this.config);
@@ -4594,6 +4753,9 @@
 
     apply() {
       this.debugTheme();
+      // 1.6.2: App-Rahmen und Geraet - auf jeder Seite, auch ohne Seitenleiste
+      // (legt beim ersten Mal auch den Beobachter fuer Theme-Wechsel an)
+      this.applyMotion(this.huiRoot());
       if (!this.sidebar || !this.sidebar.shadowRoot) {
         return;
       }
@@ -8400,12 +8562,179 @@
         });
         this.motionObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["style", "class"] });
       }
+      // 1.6.2: App-Rahmen und Geraet gelten auch ohne Dashboard
+      this.applyDocument();
       if (!root) {
         return;
       }
       const enabled = this.config.advanced.enabled !== false;
       const css = enabled ? buildMotionCss(this.config, this.root && this.root.hass) : "";
       this.sheet(root, "motion").write(css);
+      // 1.6.2: Rahmen ohne Seitenleiste (Kiosk, "Seitenleiste immer
+      // ausblenden"): Home Assistant rueckt die Ansicht links nur auf dem
+      // Handy ein - mit Rahmen stuende sie sonst unter seinem Rand.
+      const hass = this.root && this.root.hass;
+      const bare =
+        this.config.layout.hide_sidebar === true || !!(this.main && this.main.hasAttribute("modal"));
+      const frameLeft =
+        enabled && bare && buildFrameCss(this.config, hass)
+          ? "@media (min-width: 1024px) { hui-view-container { --view-container-inset-left: var(--safe-area-inset-left) !important; padding-left: var(--safe-area-inset-left) !important; } }"
+          : "";
+      this.sheet(root, "device").write(
+        enabled ? [buildDeviceViewCss(readDevice()), frameLeft].filter(Boolean).join("\n") : ""
+      );
+    }
+
+    /**
+     * 1.6.2: Regeln fuer das ganze Dokument - der App-Rahmen (am Theme) und
+     * die Wand-Optionen dieses Geraets. Ein <style> im <head>; geschrieben
+     * wird nur, was sich geaendert hat.
+     */
+    applyDocument() {
+      const enabled = this.config.advanced.enabled !== false;
+      // Die Bilder auch, wenn HA Style Hub aus ist: das eingetragene Theme
+      // bleibt dann bestehen und zeigt sie weiter.
+      const css = [
+        this.mediaCss(),
+        ...(enabled ? [buildFrameCss(this.config, this.root && this.root.hass), buildDeviceDocCss(readDevice())] : []),
+      ]
+        .filter(Boolean)
+        .join("\n");
+      let node = document.getElementById("ha-style-hub-document");
+      if (!css) {
+        if (node) {
+          node.remove();
+        }
+        return;
+      }
+      if (!node) {
+        node = document.createElement("style");
+        node.id = "ha-style-hub-document";
+        document.head.appendChild(node);
+      }
+      if (node.textContent !== css) {
+        node.textContent = css;
+      }
+    }
+
+    /**
+     * 1.6.2: Die Variablen der Hintergrundbilder. Jedes Bild wird einmal mit
+     * der Anmeldung des Benutzers geladen (fetchWithAuth) und als blob:
+     * eingesetzt; ist es da, wird das Dokument neu geschrieben.
+     */
+    mediaCss() {
+      const images = ((this.config.theme || {}).images || []).filter((name) => MEDIA_NAME.test(name));
+      this.media = this.media || new Map();
+      // Nicht mehr benutzte Bilder freigeben
+      Array.from(this.media.keys()).forEach((name) => {
+        if (images.indexOf(name) < 0) {
+          const entry = this.media.get(name);
+          if (entry && entry.url) {
+            URL.revokeObjectURL(entry.url);
+          }
+          this.media.delete(name);
+        }
+      });
+      const lines = [];
+      images.forEach((name) => {
+        const entry = this.media.get(name);
+        if (entry && entry.url) {
+          lines.push(`  ${mediaVar(name)}: url("${entry.url}");`);
+        } else if (!entry) {
+          this.loadMedia(name);
+        }
+      });
+      return lines.length ? `html {\n${lines.join("\n")}\n}` : "";
+    }
+
+    async loadMedia(name) {
+      const hass = this.root && this.root.hass;
+      if (!hass || typeof hass.fetchWithAuth !== "function") {
+        return;
+      }
+      const entry = { url: "" };
+      this.media.set(name, entry);
+      try {
+        const response = await hass.fetchWithAuth(`${MEDIA_SERVE}/${MEDIA_NAME.exec(name)[1]}`);
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
+        const blob = await response.blob();
+        if (this.media.get(name) !== entry) {
+          return;
+        }
+        entry.url = URL.createObjectURL(blob);
+        this.applyDocument();
+      } catch (err) {
+        this.debug("theme", "background image could not be loaded", { name, error: String(err && err.message ? err.message : err) });
+      }
+    }
+
+    /**
+     * 1.6.2: Ein Bericht zum Kopieren (Info-Seite): Versionen, was HA Style
+     * Hub auf dieser Seite gefunden hat und welche anderen Werkzeuge geladen
+     * sind, die Seitenleiste oder Kopfzeile ebenfalls veraendern koennen.
+     */
+    diagnose() {
+      const hass = this.root && this.root.hass;
+      const root = this.sidebar && this.sidebar.shadowRoot;
+      const generation = root ? detectGeneration(root) : null;
+      let scripts = [];
+      try {
+        scripts = performance.getEntriesByType("resource").map((entry) => entry.name);
+      } catch (err) {
+        scripts = [];
+      }
+      Array.from(document.querySelectorAll("script[src]")).forEach((node) => scripts.push(node.src));
+      const loaded = (pattern) => scripts.some((name) => pattern.test(name));
+      const others = [];
+      if (window.browser_mod || customElements.get("browser-mod-popup") || loaded(/browser_mod/i)) {
+        others.push("Browser Mod");
+      }
+      if (customElements.get("card-mod") || loaded(/card-mod/i)) {
+        others.push("card-mod");
+      }
+      if (loaded(/custom-sidebar/i)) {
+        others.push("custom-sidebar");
+      }
+      if (loaded(/kiosk-mode/i)) {
+        others.push("kiosk-mode");
+      }
+      const huiRoot = this.huiRoot();
+      const device = readDevice();
+      const layout = this.config.layout || {};
+      return {
+        version: VERSION,
+        backend: this.backendVersion || "",
+        homeAssistant: (hass && hass.config && hass.config.version) || "",
+        language: (hass && hass.language) || "",
+        admin: !!(hass && hass.user && hass.user.is_admin),
+        page: window.location.pathname,
+        width: window.innerWidth,
+        enabled: this.config.advanced.enabled !== false,
+        sidebar: {
+          found: !!root,
+          generation: generation ? generation.gen : 0,
+          entries: root ? root.querySelectorAll("[data-sh-key]").length : 0,
+          off: layout.sidebar_off === true,
+          kiosk: layout.hide_sidebar === true,
+        },
+        // 1.6.2: Die Kopfzeile gibt es nur auf Dashboards - auf der Seite des
+        // Panels (oder den Einstellungen) gibt es keine. Dazu, wo sie zuletzt
+        // gefunden wurde und die wichtigsten Schalter.
+        header: {
+          found: !!huiRoot,
+          lastSeen: this.headerSeenAt || "",
+          hidden: (this.config.header || {}).hidden === true,
+          position: (this.config.header || {}).position === "bottom" ? "bottom" : "top",
+        },
+        theme: {
+          on: !!(this.config.theme && this.config.theme.enabled),
+          active: activeThemeMode(this.config, hass) || "",
+        },
+        device,
+        others,
+      };
     }
 
     /** <hui-root> hat sich gerade gezeichnet (siehe hookElement). */
@@ -8422,6 +8751,9 @@
       // "Completely disabled" has to include the header: without this check
       // the next navigation would write the header CSS again.
       const enabled = this.config.advanced.enabled !== false;
+      // 1.6.2: fuer die Diagnose - auf welcher Seite die Kopfzeile eines
+      // Dashboards zuletzt gefunden wurde (das Panel selbst hat keine)
+      this.headerSeenAt = window.location.pathname;
       this.tagHeaderActions(root);
       this.applyHeaderButtons(root);
       const headerCss = enabled ? buildHeaderCss(this.config) : "";
@@ -8962,6 +9294,14 @@
 
   const hub = new SidebarHub();
   window.__sidebarHub = hub;
+  // 1.6.2: Das Panel aendert die Einstellungen dieses Geraets (gleiches
+  // Fenster) - ein anderer Tab desselben Browsers meldet sich ueber "storage".
+  window.addEventListener("ha-style-hub-device", () => hub.applyMotion());
+  window.addEventListener("storage", (event) => {
+    if (event.key === DEVICE_KEY) {
+      hub.applyMotion();
+    }
+  });
 
   // Die Elemente der Einstellungsseiten und die Kopfzeile des Dashboards
   // melden sich beim Zeichnen selbst - siehe hookElement.

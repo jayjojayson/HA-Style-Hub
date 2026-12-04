@@ -7,7 +7,7 @@ from typing import Any, Final
 
 DOMAIN: Final = "ha_style_hub"
 NAME: Final = "HA Style Hub"
-VERSION: Final = "1.6.1"
+VERSION: Final = "1.6.2"
 
 # Storage
 STORAGE_KEY: Final = f"{DOMAIN}.config"
@@ -207,6 +207,10 @@ DEFAULT_HEADER: Final[dict[str, Any]] = {
     # Assistant) und Deckkraft 0-100.
     "tab_hover_background": "",
     "tab_hover_opacity": 100,
+    # 1.6.2: Stil des aktiven Reiters. "" = wie Home Assistant (Strich unten),
+    # "pill" = gefuellte Pille, "outline" = umrandete Pille, "text" = ohne
+    # Strich, nur die Farbe des aktiven Reiters.
+    "tab_style": "",
     # Der Neustart-Knopf auch in der Kopfzeile, vor den Knoepfen von Home
     # Assistant. Nur fuer Administratoren, und er fragt vor dem Neustart nach.
     "show_restart": False,
@@ -954,6 +958,16 @@ THEME_EXTRAS: Final[dict[str, Any]] = {
     # 1.6.0: eigenen Hintergrund der Dashboards (--view-background) durch den
     # des Themes ersetzen - macht ebenfalls der Injector.
     "dash_override": False,
+    # 1.6.2: schwebender App-Rahmen auf breiten Bildschirmen (ab 1024 px).
+    # Home Assistant ruckt ueber die sicheren Raender (--app-safe-area-inset-*)
+    # nach innen, eine feste Flaeche malt den Rand mit runden Ecken darum.
+    # Leer = 16 px Abstand, 24 px Ecken, Flaeche in der zweiten
+    # Hintergrundfarbe, Linie in der Trennlinienfarbe.
+    "app_frame": False,
+    "app_frame_gap": "",
+    "app_frame_radius": "",
+    "app_frame_color": "",
+    "app_frame_line": "",
 }
 
 # Erlaubte Richtungen des Verlaufs (leer = "to bottom") und Darstellungen des
@@ -973,6 +987,9 @@ DASH_DIRECTIONS: Final[tuple[str, ...]] = (
 DASH_IMAGE_SIZES: Final[tuple[str, ...]] = ("cover", "contain", "tile")
 DASH_MOTIONS: Final[tuple[str, ...]] = ("blobs", "drift", "hue")
 DASH_MOTION_SPEEDS: Final[tuple[str, ...]] = ("slow", "fast")
+# 1.6.2: Stile des aktiven Reiters in der Kopfzeile
+HEADER_TAB_STYLES: Final[tuple[str, ...]] = ("", "pill", "outline", "text")
+
 # 1.6.1: welche Seiten des Kartenrahmens die zweite Farbe bekommen - je Seite
 # (oben, rechts, unten, links) 1 = zweite Farbe. "" ist rechts und unten.
 CARD_BORDER_TWO_SIDES: Final[dict[str, tuple[int, int, int, int]]] = {
@@ -985,9 +1002,21 @@ CARD_BORDER_TWO_SIDES: Final[dict[str, tuple[int, int, int, int]]] = {
 # Ordner in der Home-Assistant-Konfiguration (im bekannten Ordner www) und der
 # eigene URL-Pfad, unter dem er ausgeliefert wird. Der eigene Pfad ist absicht-
 # lich nicht /local: /local gibt es nur, wenn www beim Start schon existierte.
-MEDIA_DIR_PARTS: Final[tuple[str, ...]] = ("www", DOMAIN)
+# 1.6.2: Die Bilder liegen NICHT mehr unter <config>/www - alles dort liefert
+# Home Assistant unter /local/ ohne Anmeldung aus. Jetzt in einem eigenen
+# Ordner, der nur ueber MEDIA_SERVE_URL mit Anmeldung erreichbar ist.
+MEDIA_DIR_PARTS: Final[tuple[str, ...]] = (f"{DOMAIN}_media",)
+# Der alte, oeffentliche Ordner (bis 1.6.1) - wird beim Start geleert.
+MEDIA_OLD_DIR_PARTS: Final[tuple[str, ...]] = ("www", DOMAIN)
+# MEDIA_URL ist seit 1.6.2 nur noch der Name eines Bildes im Theme (so stehen
+# die Bilder schon in den gespeicherten Einstellungen); geladen wird es mit
+# Anmeldung ueber MEDIA_SERVE_URL/<name>.
 MEDIA_URL: Final = f"/{DOMAIN}-media"
+MEDIA_SERVE_URL: Final = f"/api/{DOMAIN}/media"
 MEDIA_UPLOAD_URL: Final = f"/api/{DOMAIN}/background"
+# 1.6.2: Im Theme steht statt url(...) eine Variable je Bild; der Injector
+# laedt das Bild mit Anmeldung und setzt die Variable auf eine blob:-Adresse.
+MEDIA_VAR_PREFIX: Final = f"--{DOMAIN.replace('_', '-')}-bg-"
 MEDIA_MAX_BYTES: Final = 8 * 1024 * 1024
 MEDIA_FILE_PREFIX: Final = "background-"
 MEDIA_EXTENSIONS: Final[tuple[str, ...]] = ("png", "jpg", "gif", "webp")
@@ -995,6 +1024,17 @@ _MEDIA_URL_RE: Final = re.compile(
     rf"{re.escape(MEDIA_URL)}/{re.escape(MEDIA_FILE_PREFIX)}[0-9a-f]{{12}}"
     rf"\.({'|'.join(MEDIA_EXTENSIONS)})"
 )
+
+
+def media_var(value: str) -> str:
+    """1.6.2: the CSS variable that stands for an uploaded image in the theme.
+
+    ``/ha_style_hub-media/background-0123456789ab.jpg`` becomes
+    ``--ha-style-hub-bg-0123456789ab``. The frontend module loads the image
+    with the login of the user and sets the variable to a blob: address.
+    """
+    digest = value.rsplit("/", 1)[-1][len(MEDIA_FILE_PREFIX) :].split(".", 1)[0]
+    return f"{MEDIA_VAR_PREFIX}{digest}"
 
 
 def is_media_url(value: Any) -> bool:

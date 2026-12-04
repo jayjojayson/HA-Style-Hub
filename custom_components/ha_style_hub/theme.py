@@ -36,6 +36,7 @@ from .const import (
     THEME_PX,
     THEME_VARIABLES,
     is_media_url,
+    media_var,
 )
 
 _LOGGER = logging.getLogger(__name__)
@@ -213,7 +214,9 @@ def background_value(raw: dict[str, Any], base: str) -> str | None:
         size = raw.get("dash_image_size")
         size = size if size in DASH_IMAGE_SIZES else "cover"
         attachment = "scroll" if raw.get("dash_image_scroll") else "fixed"
-        layers.append(f"url('{image}') {_DASH_IMAGE_LAYOUT[size]} {attachment}")
+        # 1.6.2: keine oeffentliche Adresse mehr - eine Variable, die der
+        # Injector mit dem (angemeldet geladenen) Bild fuellt; ohne sie "none".
+        layers.append(f"var({media_var(image)}, none) {_DASH_IMAGE_LAYOUT[size]} {attachment}")
 
     if gradient:
         first = base or _DASH_FIRST

@@ -6,7 +6,7 @@
 
 <p align="center">
   <a href="https://hacs.xyz"><img src="https://img.shields.io/badge/HACS-custom-orange.svg" alt="HACS"></a>
-  <a href="https://github.com/jayjojayson/HA-Style-Hub/releases"><img src="https://img.shields.io/badge/version-1.6.1-blue.svg" alt="Version"></a>
+  <a href="https://github.com/jayjojayson/HA-Style-Hub/releases"><img src="https://img.shields.io/badge/version-1.6.2-blue.svg" alt="Version"></a>
   <a href="https://github.com/jayjojayson/HA-Style-Hub/actions/workflows/validate.yml"><img src="https://github.com/jayjojayson/HA-Style-Hub/actions/workflows/validate.yml/badge.svg" alt="Validate"></a>
   <a href="https://github.com/jayjojayson/HA-Style-Hub/releases"><img src="https://img.shields.io/github/downloads/jayjojayson/HA-Style-Hub/total.svg" alt="Downloads"></a>
   <a href="https://github.com/jayjojayson/HA-Style-Hub/blob/main/LICENSE"><img src="https://img.shields.io/github/license/jayjojayson/HA-Style-Hub.svg" alt="License"></a>
@@ -72,7 +72,8 @@ das komplette Aussehen — inklusive *Einstellungen*, *Benachrichtigungen* und
   Export als `.yaml` und Import bestehender Themes
 * **Headermenu des Dashboards**: Farben und Verlauf, Deckkraft und
   Weichzeichner, Höhe, Rahmen, Ecken, ein Rahmen um jeden Button und Reiter,
-  Icon- und Titelgröße, Farben der Reiter, die vier Button rechts, ein eigenes
+  Icon- und Titelgröße, Farben der Reiter, der Stil des gewählten Reiters
+  (Strich, Pille, umrandet, nur Text), die vier Button rechts, ein eigenes
   ausklappbares Menü ganz rechts, die Leiste oben oder unten — und ein
   Schalter, der die Leiste ganz ausblendet
 * **HA-Settings**: Einstellungen für Home Assistant selbst: die Menüpunkte der
@@ -97,9 +98,18 @@ das komplette Aussehen — inklusive *Einstellungen*, *Benachrichtigungen* und
 * **Sidebar-Vorlagen**: Zeilen oder Kacheln, jeweils dezent oder kräftig –
   Raster und Aussehen der Seitenleiste mit einem Klick, in den Farben deines
   Themes
-* **Theme-Vorlagen**: zehn fertige Looks – Glas, Kontrast, Flach, Warm, Nord,
-  Solarized, Catppuccin, Gruvbox, Dracula und OLED –, die beide Modi mit einem
-  Klick füllen und danach ganz normal weiter bearbeitet werden können
+* **Theme-Vorlagen**: zwölf fertige Looks – Glas, Kontrast, Flach, Warm, Nord,
+  Solarized, Catppuccin, Gruvbox, Dracula, Papier, OLED und myOwn (das Theme
+  des Autors) –, die beide Modi mit
+  einem Klick füllen und danach ganz normal weiter bearbeitet werden können
+* **Formen mit einem Klick**: weiche, runde, kantige oder eckige Ecken für
+  Karten und Bedienelemente, Knöpfe als Pille, weich oder kantig (1.6.2)
+* **Schwebender Rahmen**: Auf breiten Bildschirmen steht Home Assistant in
+  einem Rahmen mit runden Ecken, etwas vom Fensterrand abgerückt (1.6.2)
+* **Dieses Gerät**: Dashboards auf einem Tablet vergrößern, kein Nachfedern,
+  keine Textauswahl – nur für diesen Browser (1.6.2)
+* **Diagnose**: Versionen, was HA Style Hub auf der Seite findet und welche
+  anderen Werkzeuge die Seitenleiste verändern – zum Kopieren in ein Issue (1.6.2)
 * **Bewegte Hintergründe**: wandernde Farbinseln, ein wandernder Verlauf oder
   ein langsamer Farbwechsel hinter dem Dashboard (1.6.0)
 * **Bubble Card und Mushroom** mit je einem Haken ans Theme anbinden – Akzent,
@@ -271,14 +281,45 @@ Das gewählte Element ist umrandet und beschriftet (*„Karten · ausgewählt“
   **HA Style Hub aktiv** (aus: die Integration ändert nichts mehr an Sidebar,
   Header und den HA-Settings-Seiten; ein eingetragenes Theme bleibt),
   *Debug-Ausgaben in der Browser-Konsole*, *Alle Hinweise in den
-  Einstellungsspalten ausblenden* (1.5.7, nur in diesem Browser) und **Alles
-  zurücksetzen**. Die
+  Einstellungsspalten ausblenden* (1.5.7, nur in diesem Browser), **Dieses
+  Gerät**, **Diagnose** (beide 1.6.2) und **Alles zurücksetzen**. Seit 1.6.2 öffnet
+  das **Zahnrad** oben rechts die Seite (*Einstellungen & Info*): Der
+  Willkommenstext steht über die volle Breite und klappt mit einem Klick auf
+  seinen Titel ein (der Browser merkt es sich), darunter stehen die Karten in
+  bis zu drei Spalten. Die Karte **Grundeinstellungen** sammelt *HA Style Hub
+  aktiv*, *Sidebar nicht anpassen*, *Sidebar ganz ausblenden* und *Kopfzeile
+  ganz ausblenden* (beide kiosk-mode) – dieselben Schalter wie auf den Seiten
+  Sidebar und Header, eine Änderung zeigt sich auf beiden. Die
   Debug-Ausgaben gelten für alle vier Bereiche: In der Konsole (F12) stehen
   Zeilen mit `[HA Style Hub] [sidebar]`, `[theme]`, `[header]` und
   `[settings]`. *Alles zurücksetzen* setzt die *gesamte* Konfiguration auf die
   Standardwerte — Sidebar (Layout, Einträge, Reihenfolge, Aussehen), Theme,
   Header, HA-Settings und die beiden kiosk-mode-Schalter. Der Stand davor
   bleibt im Verlauf und lässt sich von dort wiederherstellen.
+
+**Dieses Gerät** (1.6.2): Einstellungen für den Browser, in dem du gerade
+bist – dort gespeichert, nicht in Home Assistant; praktisch für ein Wandtablet.
+*Dashboards vergrößern* (80 bis 160 %) zoomt die Ansicht jedes Dashboards auf
+diesem Gerät (die Kopfzeile bleibt, im Bearbeitungsmodus wird nicht gezoomt).
+*Kein Nachfedern beim Scrollen über das Ende* und *Keine Textauswahl durch
+langes Drücken* verhindern das Nachfedern der Seite und die blaue Markierung,
+die langes Drücken auf einem Touchscreen erzeugt; Eingabefelder lassen sich
+weiter markieren.
+
+**Diagnose** (1.6.2): *Anzeigen* listet, was HA Style Hub in diesem Browser
+findet – die Version im Browser und auf dem Server, die Version von Home
+Assistant, die Seite und ihre Breite, ob Seitenleiste und Kopfzeile gefunden
+wurden (und welcher Aufbau der Seitenleiste), die Schalter *Seitenleiste nicht
+anpassen* und kiosk-mode, ob das Theme benutzt wird, die Einstellungen dieses
+Geräts und andere Werkzeuge, die Seitenleiste oder Kopfzeile ebenfalls
+verändern (Browser Mod, card-mod, custom-sidebar und kiosk-mode, erkannt an
+ihren geladenen Dateien). Die Kopfzeile gibt es nur auf Dashboards: Auf der
+Seite des Panels (oder in den Einstellungen) sagt der Bericht das und nennt das
+Dashboard, auf dem sie zuletzt gefunden wurde, dazu *ausgeblendet* und die
+Position. *Kopieren* legt den Text für ein Issue oder einen
+Forumsbeitrag in die Zwischenablage. Weicht die Version im Browser von der auf
+dem Server ab, steht ein Hinweis dabei: Meist liegt dann noch eine alte Datei im
+Cache des Browsers oder der Companion-App.
 
 **Hinweise in den Feldspalten** (1.5.7): Die Erklärungen bei den Feldern von
 *Sidebar*, *Theme*, *Header* und *HA-Settings* sind standardmäßig sichtbar, jede
@@ -329,7 +370,25 @@ Fenster öffnen*; angenommen werden nur Adressen mit `http://` oder `https://`
 ohne Leer- und Sonderzeichen, bis zu 500 Zeichen. Kopfzeile und Favoriten-Leiste
 bleiben in Home Assistant. Der Link ist danach ein normaler Eintrag: Name, Icon,
 Farben, Position, Spaltenbreite, Ausblenden und Gruppen wirken
-wie bei jedem anderen, der Papierkorb entfernt ihn wieder. Links in die
+wie bei jedem anderen, der Papierkorb entfernt ihn wieder. Seit 1.6.2 lässt
+sich das Ziel nachträglich ändern: Unter *Adresse* im Eintrag wählst du eine
+Seite aus derselben Liste wie im Dialog *Gruppe, Link, PopUp* oder tippst eine
+Seite bzw. Webadresse ein (gilt beim Verlassen des Felds oder mit Enter).
+Farben, Gruppe, Benutzer und Position bleiben; ein selbst vergebener Name oder
+ein eigenes Icon bleibt ebenfalls, die automatischen ziehen mit der neuen Seite
+mit. Genauso geht es bei den
+Links eines PopUps und bei den Links der Kopfzeile, ihres ausklappbaren Menüs
+und der Favoriten-Leiste (Kopfzeile und Favoriten: nur Seiten von Home
+Assistant; dort ist die Adresse die letzte Zeile eines Links, unter Name, Icon
+und Farbe); eine ungültige oder doppelte Adresse wird abgelehnt und die alte
+steht wieder im Feld. **Icons auswählen statt tippen:** Jedes Icon-Feld
+(Einträge der Seitenleiste, Links eines PopUps, Links der Kopfzeile und ihr
+Menü, Favoriten, Einträge der Einstellungsseite) bietet die Icon-Auswahl von
+Home Assistant an. Lässt die sich nicht laden, öffnet ein Klick ins Feld eine
+Liste gebräuchlicher Icons – Klicken oder Antippen übernimmt eines, Tippen
+sucht unter allen Icons, die Home Assistant mitbringt (englische Begriffe wie
+*light*, *door* oder *star*), *Standard* leert das Feld. `mdi:…` von Hand
+einzutippen geht weiterhin. Links in die
 Einstellungen sehen nur Administratoren. Strg-Klick oder die mittlere Maustaste
 öffnen die Seite in einem neuen Tab; seit 1.5.5 bietet auch der Rechtsklick
 *Link in neuem Tab öffnen* an, wie bei den Einträgen von Home Assistant. Bei eingeklappter Seitenleiste zeigen
@@ -499,6 +558,14 @@ Reiter färbt. Das Theme hat dafür nur eine Variable
 (`--app-header-text-color`, *Text und Icons* unter *Theme-Farben der
 Kopfzeile*); sie gilt für die ganze Kopfzeile.
 
+**Stil des gewählten Reiters (1.6.2):** In der Gruppe *Reiter* wählen die
+Knöpfe *Gewählter Reiter*, wie sich der Reiter der offenen Ansicht abhebt:
+*Strich* (der Stil von Home Assistant), *Pille* (gefüllte Pille), *Umrandet*
+(Pille mit Ring) oder *Nur Text* (ohne Strich, fett). Pille und Umrandet nehmen
+die Farbe von *Strich unter dem gewählten Reiter*, ohne sie die Textfarbe der
+Kopfzeile; die Leiste bleibt gleich hoch. Die Vorschau zeigt den gewählten
+Stil.
+
 **Ausklappbares Menü im Header (1.6.1):** Die Gruppe *Ausklappbares Menü* auf
 der Seite **Header** setzt ganz rechts in den Header einen Button, hinter die
 Buttons von Home Assistant (*Icon des Buttons*, Standard `mdi:menu`). Ein
@@ -583,6 +650,29 @@ Theme aus der `configuration.yaml`.
 * **Rahmen und Ecken der Karten** lassen sich je Seite und je Ecke festlegen,
   genau wie die Einträge der Seitenleiste unter Aussehen – z. B. nur die Ecken
   oben links und unten rechts gerundet
+* **Formen mit einem Klick** (1.6.2): Oben in *Cards* stehen zwei Reihen
+  Knöpfe. *Form der Karten und Bedienelemente* – weich, rund, kantig oder
+  eckig – setzt die Ecken der Karten (`--ha-card-border-radius`) und die
+  Rundungsstufen, die Home Assistant für Bedienelemente und Dialoge nutzt
+  (`--ha-border-radius-sm` bis `-6xl`). *Knöpfe, Chips und Badges* – Pille,
+  weich oder kantig – setzt `--ha-border-radius-pill`. Beides gilt für den
+  hellen und den dunklen Modus, der Knopf der aktuellen Form ist
+  hervorgehoben, jeder Wert bleibt änderbar und Strg Z nimmt einen Klick
+  zurück.
+* **Schwebender Rahmen um die App** (1.6.2, Gruppe *Dashboard-Hintergrund*): Auf
+  breiten Bildschirmen (ab 1024 px) rückt Home Assistant vom Fensterrand ab
+  und steht in einem Rahmen mit runden Ecken. Home Assistant kennt sichere
+  Ränder für die Notch und die runden Ecken eines Handys
+  (`--app-safe-area-inset-*`) – HA Style Hub macht sie um den Abstand größer,
+  dadurch rücken Kopfzeile, Seitenleiste, Seiten und Dialoge von selbst nach
+  innen und nichts wird abgeschnitten. Eine feste Fläche, die jeden Klick
+  durchlässt, malt den Rahmen: eine Öffnung mit runden Ecken, eine feine Linie
+  und die Fläche drumherum. Abstand (0 bis 48 px, Standard 16), Ecken (0 bis
+  64 px, Standard 24), die Farbe um den Rahmen (Standard: zweiter Hintergrund)
+  und die Linie (Standard: Farbe der Trennlinien) lassen sich je Modus
+  einstellen. Wie der bewegte Hintergrund wirkt er, solange dieses Theme das
+  Theme von Home Assistant ist. Mit ausgeblendeter Seitenleiste (kiosk-mode)
+  rückt die Ansicht auch links ein.
 * **Zweifarbiger Kartenrahmen** (1.6.1): *Zweifarbiger Rahmen* unter den Ecken
   gibt dem Rahmen eine zweite Farbe. Farbe 1 ist das Feld *Rahmenfarbe*,
   Farbe 2 bekommen die rechte und die untere Seite, die linke und die rechte
@@ -637,12 +727,16 @@ Theme aus der `configuration.yaml`.
 
   **Wohin das Bild kommt.** PNG, JPEG, GIF oder WebP bis 8 MB (geprüft wird der
   Inhalt, nicht der Dateiname; SVG wird abgelehnt, weil es Skripte enthalten
-  kann). Die Datei landet als `www/ha_style_hub/background-<Hash>.<Endung>` im
-  Konfigurationsordner von Home Assistant und wird von der Integration selbst
-  unter `/ha_style_hub-media/…` ausgeliefert — bewusst nicht unter `/local`, das
-  es nur gibt, wenn `www` schon beim Start existierte. Wie alles in `www` ist es
-  ohne Anmeldung abrufbar, wenn jemand die Adresse kennt: kein privates Foto
-  verwenden. Hochladen dürfen nur Administratoren. Bilder, auf die kein
+  kann). Die Datei landet als `ha_style_hub_media/background-<Hash>.<Endung>` im
+  Konfigurationsordner von Home Assistant – seit 1.6.2 nicht mehr unter `www`,
+  denn alles dort liefert Home Assistant unter `/local/` ohne Anmeldung aus. Die
+  Integration gibt das Bild nur an angemeldete Benutzer heraus
+  (`/api/ha_style_hub/media/…`, eine Anfrage ohne Anmeldung bekommt 401). Im
+  Theme steht keine Adresse, sondern eine Variable je Bild
+  (`--ha-style-hub-bg-<Hash>`); das Frontend-Modul lädt das Bild mit der
+  Anmeldung des Benutzers und füllt die Variable. Bilder aus 1.6.1 und älter
+  ziehen beim nächsten Start aus `www/ha_style_hub` um. Hochladen dürfen nur
+  Administratoren. Bilder, auf die kein
   gespeicherter Stand (aktuell oder im Verlauf) mehr zeigt, werden beim nächsten
   Speichern oder Hochladen gelöscht; Dateien unter zehn Minuten bleiben, fremde
   Dateien in dem Ordner werden nie angefasst. Beim Entfernen der Integration

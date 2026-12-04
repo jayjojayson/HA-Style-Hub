@@ -27,7 +27,6 @@ from homeassistant.core import HomeAssistant
 from .const import (
     DOMAIN,
     INJECTOR_FILE,
-    MEDIA_URL,
     PANEL_COMPONENT_NAME,
     PANEL_FILE,
     PANEL_ICON,
@@ -36,7 +35,15 @@ from .const import (
     URL_BASE,
     VERSION,
 )
-from .media import BackgroundUploadView, ensure_dir, media_dir, remove_all
+from .media import (
+    BackgroundMediaView,
+    BackgroundUploadView,
+    ensure_dir,
+    media_dir,
+    migrate_old_dir,
+    old_media_dir,
+    remove_all,
+)
 from .store import SidebarHubStore
 from .theme import SidebarHubTheme
 from .websocket_api import async_register as async_register_websocket_api
@@ -94,16 +101,22 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
                 )
             ]
         )
-        # Der Ordner fuer hochgeladene Hintergrundbilder. Er muss existieren,
-        # bevor der Pfad registriert wird - sonst lehnt ihn der Webserver ab.
-        # Eigener Pfad statt /local: /local gibt es nur, wenn www schon beim
-        # Start des Systems da war.
+        # Der Ordner fuer hochgeladene Hintergrundbilder. 1.6.2: nicht mehr
+        # unter www (dort ist alles ohne Anmeldung unter /local/ abrufbar) und
+        # kein statischer Pfad mehr - die Bilder gibt es nur mit Anmeldung
+        # ueber BackgroundMediaView. Bilder aus dem alten Ordner ziehen um.
         images = media_dir(hass)
         try:
             await hass.async_add_executor_job(ensure_dir, images)
-            await hass.http.async_register_static_paths(
-                [StaticPathConfig(MEDIA_URL, images, cache_headers=True)]
+            moved = await hass.async_add_executor_job(
+                migrate_old_dir, old_media_dir(hass), images
             )
+            if moved:
+                _LOGGER.info(
+                    "Moved %s background image(s) out of the public www folder",
+                    len(moved),
+                )
+            hass.http.register_view(BackgroundMediaView(hass))
             hass.http.register_view(BackgroundUploadView(hass))
         except Exception:  # noqa: BLE001 - the images are a bonus, the rest must load
             _LOGGER.exception("Could not set up the background image folder")
@@ -177,5 +190,7 @@ async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
         await store.async_remove()
     try:
         await hass.async_add_executor_job(remove_all, media_dir(hass))
+        # 1.6.2: falls noch etwas im alten, oeffentlichen Ordner liegt
+        await hass.async_add_executor_job(remove_all, old_media_dir(hass))
     except Exception:  # noqa: BLE001 - never block removing the integration
         _LOGGER.exception("Could not remove the background images")

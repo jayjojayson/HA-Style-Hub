@@ -1,9 +1,14 @@
 """Uploaded dashboard background images.
 
 The theme page lets the user pick an image file. The browser sends it to
-``/api/ha_style_hub/background`` (an authenticated, admin-only endpoint), the
-file is stored in ``<config>/www/ha_style_hub/`` and from then on served at
-``/ha_style_hub-media/<name>``. The theme only keeps that URL.
+``/api/ha_style_hub/background`` (an authenticated, admin-only endpoint) and
+the file is stored in ``<config>/ha_style_hub_media/``. The theme keeps the
+name ``/ha_style_hub-media/<name>``.
+
+Since 1.6.2 the images are only served to logged in users, at
+``/api/ha_style_hub/media/<name>``. Up to 1.6.1 they lived in
+``<config>/www/ha_style_hub/`` - and everything below ``www`` is public at
+``/local/`` without any login. ``migrate_old_dir`` moves them out of there.
 
 The pieces that touch the disk are plain functions (run in the executor), the
 view around them is thin - that keeps them testable without a running Home
@@ -15,16 +20,21 @@ from __future__ import annotations
 import hashlib
 import logging
 import os
+import re
+import shutil
 import time
 from http import HTTPStatus
 from typing import Any
 
+from aiohttp import web
 from homeassistant.components.http import HomeAssistantView
 from homeassistant.core import HomeAssistant
 
 from .const import (
     DOMAIN,
     MEDIA_DIR_PARTS,
+    MEDIA_OLD_DIR_PARTS,
+    MEDIA_SERVE_URL,
     MEDIA_EXTENSIONS,
     MEDIA_FILE_PREFIX,
     MEDIA_MAX_BYTES,
@@ -43,6 +53,52 @@ PRUNE_MIN_AGE = 600
 def media_dir(hass: HomeAssistant) -> str:
     """Return the folder the images live in."""
     return hass.config.path(*MEDIA_DIR_PARTS)
+
+
+def old_media_dir(hass: HomeAssistant) -> str:
+    """Return the public folder of 1.6.1 and older (<config>/www/ha_style_hub)."""
+    return hass.config.path(*MEDIA_OLD_DIR_PARTS)
+
+
+_NAME_RE = re.compile(
+    rf"{re.escape(MEDIA_FILE_PREFIX)}[0-9a-f]{{12}}\.({'|'.join(MEDIA_EXTENSIONS)})"
+)
+
+
+def is_media_name(name: Any) -> bool:
+    """True for a file name the upload produces (and nothing else)."""
+    return isinstance(name, str) and _NAME_RE.fullmatch(name) is not None
+
+
+def migrate_old_dir(old: str, new: str) -> list[str]:
+    """Move our images out of the public www folder (blocking).
+
+    Only files named like the upload names them are moved; the old folder is
+    removed when it is empty afterwards. Anything else a user put there stays
+    where it is.
+    """
+    moved: list[str] = []
+    if not os.path.isdir(old):
+        return moved
+    ensure_dir(new)
+    for name in os.listdir(old):
+        if not is_media_name(name):
+            continue
+        source = os.path.join(old, name)
+        target = os.path.join(new, name)
+        try:
+            if os.path.exists(target):
+                os.remove(source)
+            else:
+                shutil.move(source, target)
+            moved.append(name)
+        except OSError as err:
+            _LOGGER.warning("Could not move %s out of the public folder: %s", source, err)
+    try:
+        os.rmdir(old)
+    except OSError:
+        pass
+    return moved
 
 
 def detect_extension(data: bytes) -> str | None:
@@ -150,6 +206,36 @@ async def async_prune(hass: HomeAssistant) -> None:
         await hass.async_add_executor_job(prune, media_dir(hass), keep)
     except Exception:  # noqa: BLE001 - tidying up must never break saving
         _LOGGER.exception("Could not tidy up the background images")
+
+
+class BackgroundMediaView(HomeAssistantView):
+    """GET an uploaded image - only with a valid login (1.6.2).
+
+    The frontend loads it with the token of the user (fetchWithAuth) and shows
+    it from a blob: address; a request without login gets 401.
+    """
+
+    url = MEDIA_SERVE_URL + "/{name}"
+    name = f"api:{DOMAIN}:media"
+    requires_auth = True
+
+    def __init__(self, hass: HomeAssistant) -> None:
+        """Keep a reference to Home Assistant."""
+        self._hass = hass
+
+    async def get(self, request: Any, name: str) -> Any:
+        """Send the image file."""
+        if not is_media_name(name):
+            return self.json_message("Not found", HTTPStatus.NOT_FOUND)
+        path = os.path.join(media_dir(self._hass), name)
+        exists = await self._hass.async_add_executor_job(os.path.isfile, path)
+        if not exists:
+            return self.json_message("Not found", HTTPStatus.NOT_FOUND)
+        # The name carries a hash of the content - it never changes, so the
+        # browser may keep it. "private": no shared cache on the way.
+        return web.FileResponse(
+            path, headers={"Cache-Control": "private, max-age=31536000, immutable"}
+        )
 
 
 class BackgroundUploadView(HomeAssistantView):

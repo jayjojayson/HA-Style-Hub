@@ -7,7 +7,95 @@ englische Fassung steht in [changelog.md](changelog.md).
 Die Versionsnummern zählen bis `.9` und springen dann auf die nächste
 Nebenversion (1.2.9 → 1.3.0 → 1.3.1 → 1.3.2 → 1.3.3 → 1.3.4 → 1.3.5 → 1.3.6 →
 1.3.7 → 1.3.8 → 1.3.9 → 1.4.0 → 1.4.1 → 1.4.2 → 1.4.3 → 1.4.4 → 1.4.5 →
-1.4.6 → 1.4.7 → 1.4.8 → 1.4.9 → 1.5.0 → 1.5.1 → 1.5.2 → 1.5.3 → 1.5.4 → 1.5.5 → 1.5.6 → 1.5.7 → 1.5.8 → 1.5.9 → 1.6.0 → 1.6.1).
+1.4.6 → 1.4.7 → 1.4.8 → 1.4.9 → 1.5.0 → 1.5.1 → 1.5.2 → 1.5.3 → 1.5.4 → 1.5.5 → 1.5.6 → 1.5.7 → 1.5.8 → 1.5.9 → 1.6.0 → 1.6.1 → 1.6.2).
+
+## 1.6.2
+
+* **Header: Stil des gewählten Reiters.** In *Reiter* wählen die neuen Knöpfe
+  *Gewählter Reiter* zwischen *Strich* (Home Assistant), *Pille*, *Umrandet*
+  und *Nur Text*. Pille und Umrandet liegen auf dem Teil `base` des Reiters und
+  nehmen die Farbe des Strichs unter dem gewählten Reiter (sonst die Textfarbe
+  der Kopfzeile); der Strich selbst wird durchsichtig und die Leiste bleibt
+  gleich hoch. Die Vorschau zeigt den Stil. Backend `header.tab_style`.
+* **Theme: Formen mit einem Klick.** Oben in *Cards*: *Form der Karten und
+  Bedienelemente* (weich, rund, kantig, eckig) setzt `--ha-card-border-radius`
+  und die Stufen `--ha-border-radius-sm` bis `-6xl`, *Knöpfe, Chips und Badges*
+  (Pille, weich, kantig) setzt `--ha-border-radius-pill` – in beiden Modi, die
+  aktuelle Form hervorgehoben, Strg Z nimmt es zurück. Große Knöpfe für Maus
+  und Touch.
+* **Theme: schwebender Rahmen um die App.** In *Dashboard-Hintergrund*: Auf
+  Bildschirmen ab 1024 px rückt Home Assistant vom Fensterrand ab und steht in
+  einem Rahmen mit runden Ecken. Die sicheren Ränder von Home Assistant
+  (`--app-safe-area-inset-*`) wachsen um den Abstand, dadurch rücken Kopfzeile,
+  Seitenleiste, Seiten und Dialoge von selbst nach innen; eine feste Fläche,
+  die Klicks durchlässt, malt die Öffnung, eine feine Linie und die Fläche
+  drumherum. Abstand, Ecken, Farbe und Linie je Modus (Schieberegler und
+  Farbfelder), aktiv, solange das Theme benutzt wird. Mit ausgeblendeter
+  Seitenleiste rückt die Ansicht auch links ein.
+* **Theme-Vorlage „Papier“.** Seite und Karten in einer Farbe, die Karten
+  schließt ein klarer Rand (mindestens 3 : 1 zur Seite) – für E-Paper und
+  ruhige Wandpanels.
+* **Theme-Vorlage „myOwn“.** Das Theme des Autors als letzte Vorlage:
+  dunkles Blaugrau mit goldgelben Akzenten, durchscheinende Karten mit einer
+  Linie unten und links sowie einer großen Ecke unten rechts, eigene Farben für
+  Schalter, Regler, Tabellen und das Energie-Dashboard. Sie füllt die Felder
+  genau so, wie es der Import seiner Theme-Datei täte. Jetzt zwölf Vorlagen.
+* **Info: Dieses Gerät.** *Dashboards vergrößern* (80 bis 160 %), *Kein
+  Nachfedern beim Scrollen über das Ende* und *Keine Textauswahl durch langes
+  Drücken* – im Browser gespeichert (`localStorage`), wirken sofort ohne
+  Speichern.
+* **Info: Diagnose.** *Anzeigen* und *Kopieren* listen die Version im Browser
+  und auf dem Server, die Version von Home Assistant, Seite und Breite,
+  Seitenleiste (gefunden, Aufbau, Einträge), Kopfzeile, benutztes Theme, dieses
+  Gerät und andere Werkzeuge, die Seitenleiste oder Kopfzeile verändern
+  (Browser Mod, card-mod, custom-sidebar, kiosk-mode). Weichen die beiden
+  Versionen ab, erklärt ein Hinweis den Cache. Die Kopfzeile gibt es nur auf
+  Dashboards – auf der Seite des Panels sagt der Bericht das und nennt das
+  Dashboard, auf dem sie zuletzt gefunden wurde, dazu *ausgeblendet* und die
+  Position.
+* **Adresse eines Links ändern.** Links müssen nicht mehr neu angelegt
+  werden, wenn sich ihr Ziel ändert (Wunsch aus dem Forum). Ein Link der
+  Seitenleiste hat im Eintrag *Adresse*; die Links eines PopUps, der
+  Kopfzeile, des ausklappbaren Menüs und der Favoriten-Leiste zeigen ihre
+  Adresse ebenso. Jeweils mit der Seitenauswahl aus dem Dialog *Gruppe, Link,
+  PopUp* und einem Feld für einen eigenen Pfad oder eine Webadresse (gilt beim
+  Verlassen des Felds oder mit Enter). Beides steht am Ende: in Kopfzeile,
+  Menü und Favoriten als letzte Zeile eines Links unter Name, Icon und Farbe,
+  im Eintrag der Seitenleiste nach Name, Icon und den Farbkacheln. Farben,
+  Gruppe, Benutzer und Position bleiben; ein selbst vergebener Name oder ein
+  eigenes Icon bleibt, automatische ziehen mit der neuen Seite mit. Ungültige
+  oder doppelte Adressen werden abgelehnt (Kopfzeile und Favoriten: nur Seiten
+  von Home Assistant).
+* **Icons auswählen statt eintippen.** Jedes Icon-Feld bietet jetzt eine
+  Auswahl – Namen wie `mdi:star` muss niemand mehr kennen. Die Icon-Auswahl von
+  Home Assistant wird jetzt zusätzlich über den Icon-Selektor von Home Assistant
+  nachgeladen, wenn der erste Weg sie nicht mitbringt, und sitzt jetzt auch an den Links
+  eines PopUps und am Icon des Menüs der Kopfzeile. Lässt sie sich trotzdem
+  nicht laden, öffnet ein Klick ins Icon-Feld eine eigene Liste:
+  gebräuchliche Icons als Kacheln, Klicken oder Antippen übernimmt eines,
+  Tippen sucht unter allen Icons, die Home Assistant mitbringt (Namen und
+  Stichworte, auf Englisch), *Standard* leert das Feld. Pfeiltasten, Enter und
+  Escape gehen auch. `mdi:…` von Hand einzutippen geht weiterhin.
+* **Sicherheit: Hintergrundbilder nicht mehr öffentlich.** Bis 1.6.1 lagen
+  hochgeladene Dashboard-Bilder in `<config>/www/ha_style_hub/` – und alles unter
+  `www` liefert Home Assistant unter `/local/` ohne Anmeldung aus (darauf zeigt
+  die Spook-Reparatur „Dateien, die jeder herunterladen kann“). Jetzt liegen sie
+  in `<config>/ha_style_hub_media/` und gehen nur an angemeldete Benutzer unter
+  `/api/ha_style_hub/media/<Name>`; der alte öffentliche Pfad ist weg. Im Theme
+  steht statt einer Adresse eine Variable je Bild, das Frontend-Modul lädt das
+  Bild mit der Anmeldung des Benutzers und füllt sie. Vorhandene Bilder ziehen
+  beim nächsten Start automatisch aus `www/ha_style_hub` um (der Ordner
+  verschwindet, wenn sonst nichts darin liegt); gespeicherte Einstellungen
+  bleiben gültig.
+* **Info-Seite neu aufgebaut.** Die Seite öffnet ein Zahnrad statt des
+  Info-Symbols (*Einstellungen & Info*). Der Willkommenstext steht über die
+  volle Breite und klappt mit einem Klick auf seinen Titel ein – der Browser
+  merkt es sich. Darunter stehen die Karten in bis zu drei Spalten (schmal in
+  einer). Neue Karte **Grundeinstellungen** mit *HA Style Hub aktiv*, *Sidebar
+  nicht anpassen*, *Sidebar ganz ausblenden* und *Kopfzeile ganz ausblenden* –
+  dieselben Schalter wie auf den Seiten Sidebar und Header, beide bleiben
+  gleich. Debug-Ausgaben und das Ausblenden der Hinweise stehen in der Karte
+  *Dieses Panel*.
 
 ## 1.6.1
 

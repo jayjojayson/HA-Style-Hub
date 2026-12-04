@@ -25,6 +25,7 @@ from .const import (
     MONITOR_SENSORS_MAX,
     HEADER_LINKS_MAX,
     HEADER_MENU_LINKS_MAX,
+    HEADER_TAB_STYLES,
     MENU_PATHS_MAX,
     DEFAULT_HEADING,
     DEFAULT_ITEM,
@@ -435,6 +436,23 @@ def _clean_background(values: dict[str, Any]) -> None:
         values.pop("dash_color2", None)
     # 1.6.1: zweifarbiger Kartenrahmen - eine Farbe ohne Zeichen, die eine
     # Deklaration beenden, und nur die bekannten Aufteilungen
+    # 1.6.2: App-Rahmen - Farben ohne Zeichen, die eine Deklaration beenden,
+    # Abstand 0..48 und Ecken 0..64 px
+    for key in ("app_frame_color", "app_frame_line"):
+        color = values.get(key)
+        if isinstance(color, str) and any(char in color for char in ";{}<>\"'\\\n"):
+            values.pop(key, None)
+    for key, top in (("app_frame_gap", 48), ("app_frame_radius", 64)):
+        if key in values:
+            try:
+                number = float(values[key])
+            except (TypeError, ValueError):
+                values.pop(key, None)
+                continue
+            if not math.isfinite(number):
+                values.pop(key, None)
+                continue
+            values[key] = str(int(min(max(number, 0), top)))
     color = values.get("card_border_color2")
     if isinstance(color, str) and any(char in color for char in ";{}<>\"'\\\n"):
         values.pop("card_border_color2", None)
@@ -530,6 +548,9 @@ def normalize(data: Any) -> dict[str, Any]:
     # 1.5.6: only the two known positions
     if config["header"].get("position") not in ("top", "bottom"):
         config["header"]["position"] = "top"
+    # 1.6.2: Stil des aktiven Reiters
+    if config["header"].get("tab_style") not in HEADER_TAB_STYLES:
+        config["header"]["tab_style"] = ""
     config["header"]["links"] = _clean_header_links(
         config["header"].get("links"), entities=True
     )
