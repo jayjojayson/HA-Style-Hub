@@ -1,6 +1,6 @@
 /*
  * HA Style Hub - ha-style-hub.js
- * Version: 1.6.2
+ * Version: 1.6.3
  *
  * Runtime patcher for the Home Assistant sidebar (ha-sidebar).
  *
@@ -26,7 +26,7 @@
 (() => {
   "use strict";
 
-  const VERSION = "1.6.2";
+  const VERSION = "1.6.3";
   const TAG = "[HA Style Hub]";
 
   const EVENT_UPDATED = "ha_style_hub_updated";
@@ -2933,6 +2933,8 @@
           "height: 100% !important; padding-block: 14px !important; box-sizing: border-box !important; }",
         "ha-list-item-button::part(start) { justify-content: center !important; margin: 0 !important; }",
         "ha-list-item-button::part(content) { flex: 0 0 auto !important; width: 100% !important; align-items: center !important; }",
+        // 1.6.3: ab Home Assistant 2026.12 (Text in einem eigenen Link)
+        "ha-list-item-button::part(control) { flex: 0 0 auto !important; width: 100% !important; justify-content: center !important; }",
         "ha-list-item-button::part(headline) { text-align: center !important; white-space: normal !important; }",
         "ha-list-item-button::part(supporting-text), ha-list-item-button::part(end) { display: none !important; }",
         'ha-list-item-button > [slot="supporting-text"], ha-list-item-button > [slot="end"] { display: none !important; }'
@@ -3941,6 +3943,14 @@
           "  width: 100%;",
           "  align-items: center !important;",
           "}",
+          // 1.6.3: Ab Home Assistant 2026.12 steckt der Text in einem eigenen
+          // Link (::part(control)), der sich ausdehnt - in der Kachel schoebe
+          // er das Icon nach oben. Also nur so hoch wie sein Inhalt.
+          `${scope} ${item}::part(control) {`,
+          "  flex: 0 0 auto !important;",
+          "  width: 100%;",
+          "  justify-content: center !important;",
+          "}",
           `${scope} ${item}::part(headline) {`,
           "  text-align: center;",
           "  white-space: normal !important;",
@@ -4059,6 +4069,14 @@
           // empty space next to it.
           `:host(:not([expanded])) ${item}::part(content) {`,
           "  display: none !important;",
+          "}",
+          // 1.6.3: Ab Home Assistant 2026.12 liegt der Text in einem eigenen
+          // Link (::part(control)), der den Rest der Zeile fuellt - auch ohne
+          // Text. Dann klebte das Icon am linken Rand. Ohne Text ist er jetzt
+          // null breit; klickbar bleibt die ganze Flaeche (seine
+          // Trefferflaeche spannt Home Assistant ueber den Eintrag).
+          `:host(:not([expanded])) ${item}::part(control) {`,
+          "  flex: 0 0 auto !important;",
           "}",
           // the trailing badge is invisible while collapsed but would still
           // take up space and push the icon off centre

@@ -7,7 +7,18 @@ called *Sidebar Hub*), newest first. A German version is in
 Version numbers count up to `.9` and then move on to the next minor (1.2.9 →
 1.3.0 → 1.3.1 → 1.3.2 → 1.3.3 → 1.3.4 → 1.3.5 → 1.3.6 → 1.3.7 →
 1.3.8 → 1.3.9 → 1.4.0 → 1.4.1 → 1.4.2 → 1.4.3 → 1.4.4 → 1.4.5 →
-1.4.6 → 1.4.7 → 1.4.8 → 1.4.9 → 1.5.0 → 1.5.1 → 1.5.2 → 1.5.3 → 1.5.4 → 1.5.5 → 1.5.6 → 1.5.7 → 1.5.8 → 1.5.9 → 1.6.0 → 1.6.1 → 1.6.2).
+1.4.6 → 1.4.7 → 1.4.8 → 1.4.9 → 1.5.0 → 1.5.1 → 1.5.2 → 1.5.3 → 1.5.4 → 1.5.5 → 1.5.6 → 1.5.7 → 1.5.8 → 1.5.9 → 1.6.0 → 1.6.1 → 1.6.2 → 1.6.3).
+
+## 1.6.3
+
+* **Fix: collapsed sidebar from Home Assistant 2026.12.** The icons stuck to
+  the left edge instead of sitting in the middle. Home Assistant 2026.12
+  changed how the entries are built: the text now sits in a link of its own
+  (part `control`) that fills the rest of the row - even when the text is
+  hidden while collapsed. HA Style Hub now makes this link zero wide without
+  text; the whole area of the entry stays clickable. The same in the tile
+  look (sidebar and menu of the Settings page): there the link pushed the
+  icon to the top edge. Older versions of Home Assistant look as before.
 
 ## 1.6.2
 

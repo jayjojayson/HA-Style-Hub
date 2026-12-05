@@ -7,7 +7,19 @@ englische Fassung steht in [changelog.md](changelog.md).
 Die Versionsnummern zählen bis `.9` und springen dann auf die nächste
 Nebenversion (1.2.9 → 1.3.0 → 1.3.1 → 1.3.2 → 1.3.3 → 1.3.4 → 1.3.5 → 1.3.6 →
 1.3.7 → 1.3.8 → 1.3.9 → 1.4.0 → 1.4.1 → 1.4.2 → 1.4.3 → 1.4.4 → 1.4.5 →
-1.4.6 → 1.4.7 → 1.4.8 → 1.4.9 → 1.5.0 → 1.5.1 → 1.5.2 → 1.5.3 → 1.5.4 → 1.5.5 → 1.5.6 → 1.5.7 → 1.5.8 → 1.5.9 → 1.6.0 → 1.6.1 → 1.6.2).
+1.4.6 → 1.4.7 → 1.4.8 → 1.4.9 → 1.5.0 → 1.5.1 → 1.5.2 → 1.5.3 → 1.5.4 → 1.5.5 → 1.5.6 → 1.5.7 → 1.5.8 → 1.5.9 → 1.6.0 → 1.6.1 → 1.6.2 → 1.6.3).
+
+## 1.6.3
+
+* **Fix: eingeklappte Seitenleiste ab Home Assistant 2026.12.** Die Icons
+  klebten am linken Rand, statt mittig zu stehen. Home Assistant 2026.12 hat
+  den Aufbau der Einträge geändert: Der Text steckt jetzt in einem eigenen
+  Link (Teil `control`), der den Rest der Zeile füllt – auch wenn der Text
+  eingeklappt ausgeblendet ist. HA Style Hub macht diesen Link ohne Text jetzt
+  null breit; die ganze Fläche des Eintrags bleibt klickbar. Dasselbe in der
+  Kachel-Ansicht (Seitenleiste und Menü der Einstellungsseite): Dort schob der
+  Link das Icon an den oberen Rand. Ältere Versionen von Home Assistant sehen
+  aus wie bisher.
 
 ## 1.6.2
 

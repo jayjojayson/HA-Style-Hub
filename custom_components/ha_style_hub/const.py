@@ -7,7 +7,7 @@ from typing import Any, Final
 
 DOMAIN: Final = "ha_style_hub"
 NAME: Final = "HA Style Hub"
-VERSION: Final = "1.6.2"
+VERSION: Final = "1.6.3"
 
 # Storage
 STORAGE_KEY: Final = f"{DOMAIN}.config"
