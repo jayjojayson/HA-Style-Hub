@@ -7,7 +7,232 @@ englische Fassung steht in [changelog.md](changelog.md).
 Die Versionsnummern zählen bis `.9` und springen dann auf die nächste
 Nebenversion (1.2.9 → 1.3.0 → 1.3.1 → 1.3.2 → 1.3.3 → 1.3.4 → 1.3.5 → 1.3.6 →
 1.3.7 → 1.3.8 → 1.3.9 → 1.4.0 → 1.4.1 → 1.4.2 → 1.4.3 → 1.4.4 → 1.4.5 →
-1.4.6 → 1.4.7 → 1.4.8 → 1.4.9 → 1.5.0 → 1.5.1 → 1.5.2 → 1.5.3 → 1.5.4 → 1.5.5 → 1.5.6 → 1.5.7 → 1.5.8 → 1.5.9 → 1.6.0 → 1.6.1 → 1.6.2 → 1.6.3).
+1.4.6 → 1.4.7 → 1.4.8 → 1.4.9 → 1.5.0 → 1.5.1 → 1.5.2 → 1.5.3 → 1.5.4 → 1.5.5 → 1.5.6 → 1.5.7 → 1.5.8 → 1.5.9 → 1.6.0 → 1.6.1 → 1.6.2 → 1.6.3 → 1.6.4).
+
+## 1.6.4
+
+* **Neu: Desktop-Ansicht der Einstellungsseite.** Statt der
+  Einstellungsseite ein Desktop wie am PC - mit Taskleiste, Startmenü,
+  Fenstern und Widgets. Endlich mehrere Fenster in Home Assistant
+  gleichzeitig offen - ohne zwischen Browser-Tabs springen zu müssen. Ob er erscheint, entscheidet jeder Browser selbst:
+  *Desktop-Ansicht in diesem Browser verwenden* auf der neuen Unterseite
+  *HA-Settings › Desktop* (die Einstellungsseite führt mit dem Button
+  *Desktop einrichten* dorthin) oder auf der Info-Seite unter *Dieses
+  Gerät*. So zeigt der PC den Desktop und Handy und
+  Tablet behalten die
+  normale Einstellungsseite; unter 900 px Fensterbreite bleibt immer die
+  normale Seite. Wie der Desktop aussieht, steht in Home Assistant und gilt
+  für jeden Browser, der ihn nutzt.
+  * **Start-Button** mit dem Home-Assistant-Logo. Das Startmenü zeigt alle
+    Seiten der Einstellungen (mit den Namen, Icons und Farben, die Home
+    Assistant ihnen gibt), die Seiten unter *System*, alle Dashboards und
+    Panels und die Tools - mit Suche und Kategorien. *Kürzlich genutzt* zeigt
+    die zuletzt geöffneten Programme (je Browser; die sechs neuesten auch oben
+    unter *Alle*). HA Style Hub hat ein farbiges Symbol und steht auch unter
+    *Weitere*. Das Rechtsklick-Menü lässt das Startmenü offen (Anheften,
+    Desktop, Farbe); nur *Öffnen* schließt es. *Kürzlich genutzt* behält die
+    12 neuesten Programme, jedes nur einmal - das älteste fällt heraus.
+    Unten: Benutzer, *Desktop gestalten*
+    (öffnet HA-Settings › Desktop), *Neu starten* und *Desktop verlassen*.
+    Dunkel oder hell richtet sich nach Home Assistant. Ist die Taskleiste
+    mittig, öffnet sich das Startmenü in der Mitte des Desktops (wie bei
+    Windows 11), sonst am Startknopf.
+  * **Offene Fenster bleiben gemerkt.** Wer den Desktop verlässt (Startmenü ›
+    *Desktop verlassen*, eine andere Seite in der Seitenleiste oder Neuladen),
+    findet beim nächsten Betreten dieselben Programme wieder - mit Größe,
+    Lage, maximiert oder angedockt, ihrer Reihenfolge und der Seite, die sie
+    zeigten. Gespeichert je Browser.
+  * **Dashboards im Fenster bearbeiten.** Der Karteneditor von Home Assistant
+    wirft dich nicht mehr vom Desktop: Schließt sich ein Dialog von Home
+    Assistant (Speichern, Abbrechen, Esc) oder ändert sich nur die Adresse
+    derselben Seite, bleibt das Fenster - nur die Seitenleiste von Home
+    Assistant und der Zurück-Knopf des Browsers führen vom Desktop weg.
+  * **Programme öffnen sich in Fenstern.** Das erste Fenster zeigt die echte
+    Seite von Home Assistant - ohne Neuladen. Mit *Mehrere Fenster
+    gleichzeitig* (Standard an) öffnet jedes weitere Programm in einem
+    eigenen Fenster daneben; jedes davon lädt Home Assistant noch einmal,
+    deshalb lässt es sich auf schwachen Geräten (z. B. einem Raspberry Pi als
+    Server oder als Anzeige) ausschalten - dann ersetzt ein Programm die
+    Seite im einen Fenster. Fenster lassen sich verschieben, an jedem Rand in
+    der Größe ändern, minimieren, maximieren (auch per Doppelklick auf die
+    Titelleiste) und durch Ziehen an den Rand auf die linke oder rechte
+    Hälfte andocken.
+  * **Rechtsklick** (oder langes Drücken bei Touch) auf ein Programm:
+    öffnen, in neuem Fenster öffnen, an die Taskleiste anheften, als Symbol
+    auf den Desktop legen oder seinem Symbol eine eigene Farbe geben (12
+    Farben, jederzeit zurück zur Standardfarbe) - es erscheint dann überall in
+    dieser Farbe: Startmenü, Taskleiste, Desktop und Titelleiste. Auf dem Desktop selbst: Widget hinzufügen,
+    *Desktop anzeigen*, *Alle Fenster schließen*.
+  * **Taskleiste** unten oder oben, Programme links, mittig oder rechts,
+    Höhe 36 bis 72 px, eigene Farbe oder transparent. Die rechte Seite
+    (Symbole, Zahlen, Avatar und Uhr) wächst mit der Höhe. Angeheftete Programme
+    tragen eine Markierung, solange sie offen sind; ein Klick minimiert ihr
+    Fenster oder holt es zurück. Ihre Reihenfolge ändert sich per Drag & Drop
+    direkt in der Taskleiste.
+  * **Symbole auf dem Desktop** liegen in einem Raster und lassen sich per
+    Drag & Drop verschieben; auf einem belegten Platz tauschen die beiden
+    Symbole. Die Plätze stehen in Home Assistant.
+  * **Tools** im Startmenü (Kategorie *Tools*), jedes in einem eigenen
+    Fenster und anheftbar wie jedes Programm:
+    * *Taschenrechner* - Punkt vor Strich, Prozent, Plus/Minus, Eingabe über
+      die Tastatur, Dezimalkomma auf Deutsch.
+    * *Notizen* - einfache Notizen mit Suche; die erste Zeile ist der Titel.
+      Sie werden beim Tippen gespeichert, in einer eigenen Speicherdatei in
+      Home Assistant (`.storage/ha_style_hub.notes`) und sind in jedem
+      Browser gleich.
+    * *Screenshot* - nimmt ein Bild des Browser-Tabs auf (auf Wunsch nach 3,
+      5 oder 10 Sekunden und mit ausgeblendetem Tool-Fenster) und speichert es
+      als PNG im lokalen Medienordner unter `ha-style-hub` (*Medien ›
+      ha-style-hub*). Das Tool zeigt die letzten Bilder, bietet einen Download
+      an und öffnet den Ordner im Medienbrowser. Bildschirmaufnahmen erlauben
+      Browser nur über https oder localhost; über reines http sagt das Tool
+      das.
+    * *Draw* - ein einfaches Zeichenprogramm: Stift, Marker, Radierer,
+      Linie, Pfeil, Rechteck und Ellipse, zehn Farben plus eine eigene,
+      Strichstärke, Rückgängig/Wiederholen (auch Strg+Z / Strg+Y) und *Neu*
+      (ebenfalls rückgängig zu machen). Gemalt wird auf einer weißen Seite
+      oder auf einem geöffneten Bild - ein Screenshot, eine Zeichnung aus
+      *Medien › ha-style-hub* oder ein Bild vom Rechner - gespeichert als PNG
+      in *Medien › ha-style-hub* (`drawing-<Datum>.png`) oder heruntergeladen.
+      Maus, Stift und Finger; der Radierer nimmt nur Striche weg, nie das Bild
+      darunter. Die Zeichnung bleibt bis zum Neuladen der Seite erhalten,
+      auch wenn das Fenster zu ist.
+    * *Explorer* - ein Dateimanager im Stil des Explorers von Windows 11.
+      Er öffnet den Konfigurationsordner von Home Assistant; `media`,
+      `addons`, `addon_configs` und versteckte Dateien und Ordner (Namen mit
+      Punkt wie `.storage`) schaltet man im Explorer (Zahnrad) oder unter
+      *HA-Settings › Desktop › Explorer* dazu - gespeichert in Home Assistant,
+      geprüft vom Server bei jeder Anfrage. Befehlsleiste mit *Neu* (Ordner
+      oder leere Datei), Ausschneiden, Kopieren, Einfügen, Umbenennen,
+      Löschen, Hochladen, Herunterladen, Sortieren, Ansicht, Eigenschaften
+      und Speicherorte. Adressleiste mit Zurück, Vorwärts, Hoch, Aktualisieren,
+      klickbaren Pfadteilen (ein Klick daneben macht sie zum Eingabefeld für
+      einen Pfad wie `/config/www`) und einer Suche im Ordner. Links
+      Schnellzugriff (`www`, `custom_components`, `blueprints`, `themes`,
+      `.storage` - nur was es gibt) und die Speicherorte. Ansichten: große
+      Symbole, mittelgroße Symbole, Kacheln, Liste und Details mit
+      sortierbaren Spalten (Name, Änderungsdatum, Typ, Größe), Ordner immer
+      zuerst; Bilder bis 8 MB zeigen eine Vorschau. Die Ansicht und der
+      letzte Ordner bleiben je Browser gemerkt.
+      Auswählen wie in Windows: Klick, Strg+Klick, Umschalt+Klick, Rahmen
+      ziehen, Strg+A; bei Touch öffnet Tippen, der Haken am Eintrag wählt aus
+      und langes Drücken öffnet das Menü. Ziehen mit der Maus verschiebt auf
+      einen Ordner, einen Eintrag links oder einen Teil des Pfads (mit Strg
+      wird kopiert, in einen anderen Speicherort immer kopiert); Dateien vom
+      Rechner werden in den Ordner oder auf einen Unterordner gezogen. Gibt
+      es einen Namen schon, heißt die Kopie wie in Windows `Name - Kopie`.
+      Tasten: Strg+C/X/V, Entf, F2, Enter, Rücktaste, Alt+←/→, F5 und die
+      Pfeiltasten. Unten stehen Anzahl, Auswahl mit Größe und der
+      vollständige Pfad der Auswahl oder des Ordners mit Knopf zum Kopieren;
+      *Eigenschaften* zeigt Typ, Ort, Größe (bei Ordnern mit Inhalt) und
+      Änderungsdatum. Löschen ist endgültig (kein Papierkorb) und fragt noch
+      einmal nach; der Speicherort selbst lässt sich nicht löschen.
+      Sicherheit: nur Administratoren, nur relative Pfade ohne `..`,
+      symbolische Links dürfen nicht aus dem Speicherort hinausführen,
+      Dateien werden über eine kurz gültige signierte Adresse geöffnet und
+      im Browser ohne Skripte angezeigt. Der Explorer sieht, was Home
+      Assistant selbst sieht: Ob `/addons` und `/addon_configs` da sind, hängt
+      von der Installation ab - sonst sind sie als nicht vorhanden markiert.
+      **Bildansicht:** Ein Klick auf ein Bild (JPG, PNG, GIF, BMP, WebP, SVG
+      …) öffnet es groß über dem Desktop wie in einer Foto-App - vor und
+      zurück (Pfeile, Knöpfe oder Wischen), Zoom mit Mausrad, Knöpfen oder
+      zwei Fingern, Verschieben durch Ziehen, Einpassen oder Originalgröße
+      (Doppelklick), Drehen, in *Draw* öffnen, im neuen Tab öffnen,
+      Herunterladen und Löschen (fragt noch einmal nach - dann folgt das
+      nächste Bild). Unten stehen Pfad und Größe; Esc schließt.
+      **File editor:** Code-Dateien (YAML, JSON, HTML, JS, CSS, Python, Text,
+      Logs, Markdown …) öffnen sich im *File editor* von Home Assistant (App
+      `core_configurator`) in einem Fenster des Desktops - gleich mit der
+      Datei geladen. Eine weitere Datei kommt ins selbe Fenster (der File
+      editor fragt selbst, wenn noch etwas ungespeichert ist); wer das
+      Fenster mit ungespeicherten Änderungen schließt, wird noch einmal
+      gefragt. Die Ingress-Sitzung für das Fenster legt der Explorer an und
+      hält sie am Leben. Ist die App gestoppt, bietet der Explorer *Starten
+      und öffnen* an. Nötig sind Home Assistant OS oder Supervised mit der
+      installierten App; ohne sie - und bei Speicherorten, die die App nicht
+      öffnen darf (Option `enforce_basepath`, `addons` sieht sie nie) - wird
+      die Datei in derselben Ansicht nur zum Lesen gezeigt. Rechtsklick: *Im
+      File editor öffnen*, *Nur ansehen* und *Im neuen Tab öffnen*.
+  * **Ordner auf dem Desktop.** Rechtsklick auf den Desktop › *Neuer Ordner*:
+    ein Ordner mit Name, Symbol (12 Ordner-Symbole) und Farbe, der Programme
+    und Dateien aufnimmt. Programme zieht man auf den Ordner (er leuchtet
+    auf) oder legt sie per Rechtsklick › *In Ordner legen* hinein - vom
+    Desktop, aus dem Startmenü oder der Taskleiste - und zieht sie aus dem
+    Ordnerfenster zurück auf den Desktop (an die Stelle) oder in einen
+    anderen Ordner. Dateien kommen per Knopf oder per Drag & Drop vom Rechner
+    auf das Ordnerfenster oder den Ordner auf dem Desktop hinein (je bis
+    100 MB); Screenshots und Zeichnungen werden aus *Medien › ha-style-hub*
+    hineingelegt. Bilder zeigen eine Vorschau, ein Klick öffnet eine Datei
+    (Bilder, PDF, Text, Video und Audio in einem neuen Tab, der Rest wird
+    heruntergeladen); Löschen einer Datei fragt noch einmal nach. Die Dateien
+    liegen im Medienordner unter `ha-style-hub/folders/<id>/` und erscheinen
+    so auch im Medienbrowser. Einen Ordner löschen (fragt noch einmal nach)
+    bringt seine Programme zurück auf den Desktop und seine Dateien nach
+    *Medien › ha-style-hub* - es geht nichts verloren. Offene Ordnerfenster
+    kommen wie jedes andere Fenster wieder.
+  * **Neben der Uhr:** Benachrichtigungen, Updates, Reparaturen, Prozessor,
+    Arbeitsspeicher, der Benutzer und ein Streifen, der den Desktop zeigt -
+    jeweils auf Wunsch - und bis zu vier Entitäten. Ein Klick auf die Uhr
+    öffnet einen Kalender.
+  * **Widgets:** Systemmonitor (Prozessor, Arbeitsspeicher, Speicher),
+    anstehende Updates, Reparaturen, eigene Entitäten und eine Uhr.
+    Verschoben werden sie an ihrer Titelzeile; die Lage steht in Home
+    Assistant. Wie die Symbole liegen sie auf einem Raster und überlappen nie:
+    Widgets stapeln sich in Spalten (an den anderen und am Rand
+    ausgerichtet), beim Ziehen zeigt ein Rahmen den künftigen Platz und die
+    anderen Widgets machen Platz. Wächst ein Widget (mehr Updates, eine Karte
+    lädt) oder wird es mit dem Pfeil in der Titelzeile eingeklappt (nur die
+    Titelzeile bleibt), rücken die Widgets darunter mit. Alle Widgets nutzen
+    eine Größenskala - *Klein* 240, *Mittel* 320, *Groß* 420, *Sehr groß*
+    560 px - damit ist *Mittel* überall gleich breit; ältere Breiten werden
+    darauf abgebildet. Der Systemmonitor zeigt unter Prozessor und
+    Arbeitsspeicher den Verlauf - abschaltbar je Widget (Rechtsklick ›
+    *Verlauf anzeigen* oder die Checkbox im Panel).
+  * **Karten aus Home Assistant als Widgets.** Rechtsklick auf den Desktop ›
+    *Widget hinzufügen* › *Karte aus Home Assistant …* öffnet das Kartenmenü
+    von Home Assistant - dasselbe wie im Dashboard mit Suche, Favoriten und
+    eigenen Karten aus HACS. Die gewählte Karte wird im Karteneditor von Home
+    Assistant eingerichtet (visuell oder als Code) mit Live-Vorschau, bekommt
+    auf Wunsch einen Titel und eine von vier Breiten und landet als Widget auf
+    dem Desktop. Der Stift in seiner Titelzeile (oder Rechtsklick › *Karte
+    bearbeiten*) öffnet den Editor wieder. Das Panel fügt Karten genauso hinzu und bearbeitet sie
+    (*HA-Settings › Desktop › Widgets*). Eigene Karten laden ihre
+    Dashboard-Ressourcen selbst. Wie im Dashboard steckt jede Karte in
+    `hui-card` - so greifen Erweiterungen wie UIX oder card-mod mit ihren
+    Stilen (`uix:` oder `card_mod:` im YAML) auch auf dem Desktop und in der
+    Vorschau - auch bei Karten, die sich komplett neu zeichnen (der Stil
+    bleibt). Eine Karte darf bis zu 50 KB groß sein, alle
+    Karten zusammen 200 KB; das Backend prüft beides.
+  * **Hintergrund** des Desktops: eine Farbe, zwei Farben als Verlauf (mit
+    Richtung) oder ein Bild; auf Wunsch das Home-Assistant-Logo in der Mitte
+    und die Seitenleiste von Home Assistant neben dem Desktop.
+  * Im Panel: die neue Unterseite *HA-Settings › Desktop* mit Vorschau und
+    Listen für angeheftete Programme, Desktop-Symbole und Widgets. Die
+    Vorschau zeigt die eingerichteten Widgets in ihrer Anordnung (eingeklappt,
+    mit oder ohne Verlauf) und im Fenster die Seite Geräte & Dienste mit den
+    Werten aus dem Tab *Geräte & Dienste*.
+  * Die Datei des Desktops (`ha-style-hub-desktop.js`) lädt nur ein Browser,
+    in dem der Desktop eingeschaltet ist. Backend: `settings.desktop_*`,
+    neuer Websocket-Befehl `ha_style_hub/desktop` (nur Administratoren), mit
+    dem der Desktop angeheftete Programme, Symbole, ihre Plätze und Farben und
+    Widgets selbst speichert - ohne Eintrag im Verlauf. Für die Tools:
+    `ha_style_hub/notes`, `ha_style_hub/note_save`, `ha_style_hub/note_delete`,
+    `ha_style_hub/screenshots` und der Upload `/api/ha_style_hub/screenshot`
+    (nur PNG, nur Administratoren).
+* **Fix: Systemwerte von Prozessor und Arbeitsspeicher.** Das Abo der
+  Werte von Home Assistant konnte stumm bleiben (z. B. nach einer neuen
+  Verbindung), obwohl es als aktiv galt - Monitor, Kopfzeile und Desktop
+  zeigten dann nur *Warte auf Werte*, während der Verlauf die letzten Punkte
+  behielt. Ein Wächter abonniert jetzt neu, wenn 20 Sekunden lang kein Wert
+  kommt oder das Abonnieren keine Antwort bekommt.
+* **Fix: Einrichtung unter Home Assistant vor 2026.5.** 1.5.6 bis 1.6.3
+  nutzten eine Funktion von Home Assistant, die es erst seit 2026.5 gibt -
+  auf älteren Versionen ließ sich die Integration deshalb nicht einrichten.
+  Dort wird jetzt auf dem älteren Weg gefragt; die dokumentierte
+  Mindestversion 2025.3 gilt wieder.
+* **Texte:** kein Komma mehr vor „und“ in den Texten des Panels.
+* Die *Diagnose* zeigt auch, ob die Desktop-Ansicht in diesem Browser an ist
+  und ob sie gerade angezeigt wird.
 
 ## 1.6.3
 
@@ -81,7 +306,7 @@ Nebenversion (1.2.9 → 1.3.0 → 1.3.1 → 1.3.2 → 1.3.3 → 1.3.4 → 1.3.5 
 * **Icons auswählen statt eintippen.** Jedes Icon-Feld bietet jetzt eine
   Auswahl – Namen wie `mdi:star` muss niemand mehr kennen. Die Icon-Auswahl von
   Home Assistant wird jetzt zusätzlich über den Icon-Selektor von Home Assistant
-  nachgeladen, wenn der erste Weg sie nicht mitbringt, und sitzt jetzt auch an den Links
+  nachgeladen, wenn der erste Weg sie nicht mitbringt. Sie sitzt jetzt auch an den Links
   eines PopUps und am Icon des Menüs der Kopfzeile. Lässt sie sich trotzdem
   nicht laden, öffnet ein Klick ins Icon-Feld eine eigene Liste:
   gebräuchliche Icons als Kacheln, Klicken oder Antippen übernimmt eines,

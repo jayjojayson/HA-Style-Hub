@@ -12,9 +12,12 @@ from homeassistant.core import HomeAssistant, callback
 
 from .card_yaml import parse_card_yaml
 from .const import (
+    DESKTOP_SELF_KEYS,
+    DOMAIN,
     EVENT_UPDATED,
     VERSION,
     WS_TYPE_CARD_YAML,
+    WS_TYPE_DESKTOP,
     WS_TYPE_DISK,
     WS_TYPE_GET,
     WS_TYPE_HISTORY,
@@ -40,6 +43,7 @@ def async_register(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, websocket_subscribe)
     websocket_api.async_register_command(hass, websocket_disk)
     websocket_api.async_register_command(hass, websocket_card_yaml)
+    websocket_api.async_register_command(hass, websocket_desktop)
 
 
 def _user_name(connection: websocket_api.ActiveConnection) -> str | None:
@@ -63,7 +67,12 @@ async def websocket_get(
         return
 
     config = await store.async_load()
-    connection.send_result(msg["id"], {"version": VERSION, "config": config})
+    result: dict[str, Any] = {"version": VERSION, "config": config}
+    # 1.6.4: Adresse der Desktop-Ansicht (mit Pruefsumme, wie der Injector).
+    data = hass.data.get(DOMAIN)
+    if isinstance(data, dict) and isinstance(data.get("desktop_url"), str):
+        result["desktop_url"] = data["desktop_url"]
+    connection.send_result(msg["id"], result)
 
 
 @websocket_api.require_admin
@@ -217,3 +226,46 @@ def websocket_card_yaml(
     configuration or an error with its line (at most POPUP_CARD_MAX bytes).
     """
     connection.send_result(msg["id"], parse_card_yaml(msg["yaml"]))
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): WS_TYPE_DESKTOP,
+        vol.Required("values"): dict,
+    }
+)
+@websocket_api.async_response
+async def websocket_desktop(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+) -> None:
+    """Store what the desktop view changes itself (1.6.4).
+
+    Pinning a program, a symbol on the desktop or moving a widget happens on
+    the desktop, not in the panel. Only those values are taken over - the rest
+    of the configuration stays as it is on the server, so a desktop that is
+    open in a second browser cannot overwrite changes made in the panel. Like
+    the switch entities this does not go into the history: moving a widget
+    a few times would push every real state out of the list.
+    """
+    store = _get_store(hass)
+    if store is None:
+        connection.send_error(msg["id"], "not_loaded", "HA Style Hub is not loaded")
+        return
+
+    current = await store.async_load()
+    values = msg["values"]
+    config = {**current, "settings": dict(current.get("settings") or {})}
+    for key in DESKTOP_SELF_KEYS:
+        if key in values:
+            config["settings"][key] = values[key]
+    stored = await async_save_config(
+        hass, config, user=_user_name(connection), record=False
+    )
+    settings = (stored or {}).get("settings") or {}
+    connection.send_result(
+        msg["id"],
+        {key: settings.get(key) for key in DESKTOP_SELF_KEYS},
+    )

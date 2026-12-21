@@ -6,7 +6,7 @@
 
 <p align="center">
   <a href="https://hacs.xyz"><img src="https://img.shields.io/badge/HACS-custom-orange.svg" alt="HACS"></a>
-  <a href="https://github.com/jayjojayson/HA-Style-Hub/releases"><img src="https://img.shields.io/badge/version-1.6.3-blue.svg" alt="Version"></a>
+  <a href="https://github.com/jayjojayson/HA-Style-Hub/releases"><img src="https://img.shields.io/badge/version-1.6.4-blue.svg" alt="Version"></a>
   <a href="https://github.com/jayjojayson/HA-Style-Hub/actions/workflows/validate.yml"><img src="https://github.com/jayjojayson/HA-Style-Hub/actions/workflows/validate.yml/badge.svg" alt="Validate"></a>
   <a href="https://github.com/jayjojayson/HA-Style-Hub/releases"><img src="https://img.shields.io/github/downloads/jayjojayson/HA-Style-Hub/total.svg" alt="Downloads"></a>
   <a href="https://github.com/jayjojayson/HA-Style-Hub/blob/main/LICENSE"><img src="https://img.shields.io/github/license/jayjojayson/HA-Style-Hub.svg" alt="License"></a>
@@ -58,6 +58,7 @@ through a real theme built in the same panel.
 | 🌓 **Theme editor** | builds a real Home Assistant theme with 309 variables, dark and light - including the dashboard background (color, gradient or image) and the state colors per device type - with an anchored live preview, YAML export and import of existing themes |
 | 🧭 **Dashboard header** | colours, gradient, opacity and blur, height, border, corners, a border around each button and tab, icon and title size, tab colours, the style of the selected tab (line, pill, outlined, text only), the four buttons on the right, an own drop-down menu on the far right, the bar at the top or at the bottom - and a switch that hides the bar completely |
 | 🏠 **HA-Settings** | settings for Home Assistant itself: the menu entries of the Settings page as rounded boxes with your own colors and sizes, Devices & services (and optionally Apps) as a slim list instead of a grid with its own row shadow and hover, own colors and fonts for the group headers of the tables, striped rows, and the Settings page itself: order, hidden entries, own names, subtitles and icon colors per entry, columns, tiles, a favourites bar, a system monitor with own entities, the last backup with *Create backup now* and an overview with counters - the profile page and the page of an integration follow along |
+| 🖥️ **Desktop view** | the Settings page as a desktop like on a PC: taskbar, start menu with every page of the settings, programs in windows (several at once - no more jumping between browser tabs), widgets, folders, tools (calculator, notes, screenshot, Draw, Explorer) and a tray next to the clock - switched on per browser, so the PC shows the desktop while phone and tablet keep the normal page (1.6.4) |
 | 🎨 **Choose a palette** | pick a main color and both theme modes are worked out from it - with text that stays readable |
 | 🕘 **History** | the last 10 saved states with what changed and who saved; one click loads an earlier state back into the page |
 | 🎚️ **Switch entities** | hiding the header and hiding the sidebar are real `switch` entities, so they can be put on a dashboard or used in an automation |
@@ -289,7 +290,7 @@ you rename it, the entry shows the host name (`home-assistant.io`) and the
 special characters are accepted, up to 500 characters. The header and the
 favourites bar stay inside Home Assistant. After that the link is a normal entry: name, icon, colours,
 position, column span, hiding and groups work as for every other
-entry, and the bin removes it again. Since 1.6.2 the target can be changed
+entry and the bin removes it again. Since 1.6.2 the target can be changed
 afterwards: under *Address* in the entry pick a page from the same list as in
 the dialog *Group, Link, Popup* or type a page or web address (it takes effect
 when you leave the field or press Enter). Colours, group, users and position
@@ -966,6 +967,164 @@ the default, unknown ones are ignored, and nothing is saved until you press
 > page is open. Should a later Home Assistant version change the structure,
 > nothing breaks - the pages simply stay as Home Assistant draws them.
 > A card whose inner structure is not recognised keeps its normal height.
+
+#### Desktop view (1.6.4)
+
+> **A different way to use Home Assistant:** finally several windows open in
+> Home Assistant at the same time - without jumping between browser tabs.
+> Settings, dashboards, automations and tools sit side by side on one desktop.
+
+Instead of the Settings page a desktop like on a PC: a click on *Settings*
+in the sidebar opens a desktop with a taskbar, a start menu, windows and
+widgets. The pages themselves stay the pages of Home Assistant - they open as
+programs in windows.
+
+![Desktop view](docs/img/en/desktop.webp)
+
+**Switch it on per browser.** Tick *Use the desktop view in this browser* on
+the sub-page *HA-Settings › Desktop* - the Settings page leads there with the
+button *Set up the desktop*. The same switch sits on the info page under
+*This device*. The tick is stored in this browser only,
+so the PC can show the desktop while phone and tablet keep the normal
+Settings page. Below a window width of 900 px the normal page always stays.
+How the desktop looks (taskbar, programs, widgets) is stored in Home
+Assistant and applies to every browser that uses it.
+
+* **Start button** with the Home Assistant logo: the start menu lists every
+  page of the settings, the pages under *System*, all dashboards and panels
+  and the tools - with search and categories. *Recently used* lists the
+  programs opened last (per browser). At the bottom: the user,
+  *Customize desktop* (opens *HA-Settings › Desktop*), *Restart* and
+  *Leave desktop* (goes to the start page; the next click on *Settings*
+  brings the desktop back). Dark or light follows Home Assistant. Pinning,
+  colours and the other entries of the right-click menu keep the start menu
+  open.
+* **Open windows are remembered**: who leaves the desktop (or reloads the
+  page) finds the same programs in the same place again on return - with
+  size, position, maximised or docked state and the page they showed. This
+  is stored per browser. Dashboards can be edited in a window as well - the
+  card editor of Home Assistant keeps you on the desktop.
+* **Right-click** (or a long press on touch) on a program: *Open*, *Open in
+  new window*, *Pin to taskbar*, *Add to desktop* and *Symbol color* - 12
+  colours to make important programs easy to find. A right-click on the
+  desktop adds a widget, shows the desktop or closes all windows.
+* **Windows**: move them by the title bar, resize them at every edge,
+  minimise, maximise (also by a double click on the title bar); dragged to
+  the top edge a window is maximised, to the left or right edge it is docked
+  to that half.
+* **Taskbar** (*HA-Settings › Desktop › Taskbar*): at the bottom or at the
+  top, programs on the left, centred or on the right, height 36 to 72 px
+  (the symbols and the clock on the right grow with it), own colour or
+  *Transparent*. Pinned programs are sorted by drag and drop
+  right in the taskbar.
+* **Symbols on the desktop** lie in a grid; drag them to another place - on a
+  taken place the two swap.
+* **Tools** (start menu › *Tools*):
+  * *Calculator* - point before line, percent, keyboard input.
+  * *Notes* - simple notes with search, saved while typing in Home Assistant
+    (`.storage/ha_style_hub.notes`) and the same in every browser.
+  * *Screenshot* - a picture of the browser tab, optionally delayed and with
+    the tool window hidden, saved as PNG in the local media folder under
+    `ha-style-hub` (*Media › ha-style-hub*). Browsers only allow screen
+    capture over https or localhost.
+  * *Draw* - a simple drawing program: pen, marker, eraser, line, arrow,
+    rectangle and ellipse, ten colours plus one of your own, stroke width,
+    undo/redo (Ctrl+Z / Ctrl+Y). Paint on a white page or on an opened image
+    (a screenshot, a drawing or a picture from your computer) and save it as
+    PNG in *Media › ha-style-hub* or download it. Works with mouse, pen and
+    finger.
+  * *Explorer* - a file manager in the style of the Windows 11 Explorer for
+    the configuration folder of Home Assistant. Further storage locations
+    (`media`, `addons`, `addon_configs`) and hidden files and folders such as
+    `.storage` are switched on with the gear in the Explorer or under
+    *HA-Settings › Desktop › Explorer*. Copy, cut and paste (also Ctrl+C /
+    Ctrl+X / Ctrl+V), move by drag & drop (Ctrl = copy), new folder or file,
+    rename (F2), delete (asks once more - there is no recycle bin), upload
+    (button or drag & drop from your computer) and download. The full path of
+    the folder or the selected file is always shown at the bottom and can be
+    copied. Views: large icons, medium icons, tiles, list and details
+    (sortable columns); pictures show a preview. Back, forward, up, a
+    breadcrumb you can click or type into and a search in the folder.
+    A click on a picture opens the **picture view** over the desktop
+    (previous/next, zoom, move, rotate, open in Draw, download, delete). Code
+    files (YAML, JSON, HTML, JS, CSS, Python, text …) open in the **File
+    editor** of Home Assistant in a desktop window with the file loaded;
+    another file goes into the same window. This needs Home Assistant OS or
+    Supervised with the app *File editor* (a stopped app can be started from
+    the Explorer); without it - or for locations the app may not open
+    (option `enforce_basepath`) - the file is shown read-only. Only
+    administrators can use the Explorer; the server checks the storage
+    locations and hidden entries on every request. The Explorer sees what
+    Home Assistant itself sees: whether `/addons` and `/addon_configs` exist
+    depends on the installation - if not, they are marked as not available.
+* **Folders**: right-click on the desktop › *New folder*. A folder gets a
+  name, an icon and a colour and holds programs and files. Drag a program
+  onto the folder (or right-click › *Put into folder*), drag it out again
+  onto the desktop. Files are uploaded with the button or by drag & drop
+  from your computer (onto the folder window or the folder on the desktop);
+  screenshots and drawings can be moved in. The files live in the media
+  folder under `ha-style-hub/folders/` - deleting a folder puts its programs
+  back on the desktop and its files back into *Media › ha-style-hub*.
+* **Next to the clock**: notifications, updates, repairs, processor, memory,
+  the user and a strip that shows the desktop, plus up to four entities. A
+  click on the clock opens a calendar.
+* **Widgets**: system monitor, updates, repairs, entities and a clock - added
+  in the panel or with a right-click on the desktop, moved by their title bar.
+  Like the symbols they sit on a grid and never overlap: widgets stack in
+  columns, a dragged widget shows its future place and the others make room;
+  if a widget grows (more updates) or is collapsed with the arrow in its
+  title bar, the widgets below move along. Every widget uses the same sizes
+  (*Small*, *Medium*, *Large*, *Extra large*). The system monitor can hide
+  its history (right-click › *Show the history*).
+* **Cards from Home Assistant as widgets**: right-click on the desktop ›
+  *Add widget* › *Card from Home Assistant …* opens the card menu of Home
+  Assistant - the same as in a dashboard, including your own cards from HACS.
+  Choose a card, set it up in the card editor of Home Assistant (visual or
+  as code) and watch the preview; an optional title and four widths
+  complete it. The pencil in the title bar of the widget (or a right-click ›
+  *Edit card*) opens the editor again. In the panel (*HA-Settings › Desktop › Widgets*) cards are added and
+  edited the same way. A card may be up to 50 KB, all cards together 200 KB.
+  Styles of UIX or card-mod (`uix:` / `card_mod:` in the YAML) work as in a
+  dashboard.
+* **Desktop**: one background colour or two as a gradient with its
+  direction, a background image (a path in Home Assistant such as
+  `/local/wallpaper.jpg` or an `http(s)` address), the Home Assistant logo in
+  the middle and on request the sidebar of Home Assistant next to the
+  desktop.
+
+![Start menu](docs/img/en/desktop-start.webp)
+
+![Tools: calculator, notes and screenshot](docs/img/en/desktop-tools.webp)
+
+| Draw | A folder with programs and files |
+|---|---|
+| ![Draw - the drawing program of the desktop](docs/img/en/desktop-draw.webp) | ![Folder with programs and files](docs/img/en/desktop-folder.webp) |
+
+| Explorer: doorbell pictures in the media folder | Explorer in the details view |
+|---|---|
+| ![Explorer with large icons and the path at the bottom](docs/img/en/desktop-explorer.webp) | ![Explorer with sortable columns and the storage locations](docs/img/en/desktop-explorer-details.webp) |
+
+![The picture view of the Explorer](docs/img/en/desktop-viewer.webp)
+
+| Cards from Home Assistant as widgets | Card menu and card editor of Home Assistant |
+|---|---|
+| ![Thermostat, weather and tile card on the desktop](docs/img/en/desktop-widgets.webp) | ![Card editor with preview, title and width](docs/img/en/desktop-cards.webp) |
+
+| Two windows side by side | Right-click: pin, put on the desktop, colour |
+|---|---|
+| ![Two windows docked to the halves of the screen](docs/img/en/desktop-windows.webp) | ![Context menu of a program with symbol colours](docs/img/en/desktop-pin.webp) |
+| **Light mode, taskbar at the top, gradient and calendar** | **HA-Settings › Desktop in the panel** |
+| ![Light desktop with the taskbar at the top](docs/img/en/desktop-light.webp) | ![Settings of the desktop view in the panel](docs/img/en/panel-desktop.webp) |
+
+> **Several windows at the same time** (on by default): the first program
+> shows the real page in its window - light and fast. Every further window
+> loads Home Assistant once more with its own connection, like a second
+> browser tab. That needs memory and takes a few seconds. On weak devices -
+> e.g. a Raspberry Pi 4 as server or as display - switch it off; then a
+> program replaces the page in the one window.
+
+The desktop lives in its own file (`ha-style-hub-desktop.js`) that a browser
+only loads when the desktop is switched on there.
 
 ## How it works
 

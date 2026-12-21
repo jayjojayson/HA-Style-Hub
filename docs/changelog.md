@@ -7,7 +7,216 @@ called *Sidebar Hub*), newest first. A German version is in
 Version numbers count up to `.9` and then move on to the next minor (1.2.9 →
 1.3.0 → 1.3.1 → 1.3.2 → 1.3.3 → 1.3.4 → 1.3.5 → 1.3.6 → 1.3.7 →
 1.3.8 → 1.3.9 → 1.4.0 → 1.4.1 → 1.4.2 → 1.4.3 → 1.4.4 → 1.4.5 →
-1.4.6 → 1.4.7 → 1.4.8 → 1.4.9 → 1.5.0 → 1.5.1 → 1.5.2 → 1.5.3 → 1.5.4 → 1.5.5 → 1.5.6 → 1.5.7 → 1.5.8 → 1.5.9 → 1.6.0 → 1.6.1 → 1.6.2 → 1.6.3).
+1.4.6 → 1.4.7 → 1.4.8 → 1.4.9 → 1.5.0 → 1.5.1 → 1.5.2 → 1.5.3 → 1.5.4 → 1.5.5 → 1.5.6 → 1.5.7 → 1.5.8 → 1.5.9 → 1.6.0 → 1.6.1 → 1.6.2 → 1.6.3 → 1.6.4).
+
+## 1.6.4
+
+* **New: desktop view of the Settings page.** Instead of the Settings page a
+  desktop like on a PC - with a taskbar, a start menu, windows and widgets.
+  Finally several windows open in Home Assistant at the same time - without
+  jumping between browser tabs.
+  Whether it appears is decided by each browser on its own: *Use the desktop
+  view in this browser* on the new sub-page *HA-Settings › Desktop* (the
+  Settings page leads there with the button *Set up the desktop*) or on the
+  info page under *This device*. So the PC
+  shows the desktop while phone and
+  tablet keep the normal Settings page; below a window width of 900 px the
+  normal page always stays. How the desktop looks is stored in Home Assistant
+  and applies to every browser that uses it.
+  * **Start button** with the Home Assistant logo. The start menu lists every
+    page of the settings (with the names, icons and colours Home Assistant
+    gives them), the pages under *System*, all dashboards and panels and the
+    tools - with search and categories. *Recently used* lists the programs
+    opened last (per browser; the six newest also on top of *All*). HA Style
+    Hub has a coloured symbol and is also found under *More*. The right-click
+    menu keeps the start menu open (pin, desktop, colour); only *Open* closes
+    it. *Recently used* keeps the 12 newest programs, each once - the oldest
+    drops out. Footer: user, *Customize desktop* (opens
+    HA-Settings › Desktop), *Restart* and *Leave desktop*. Dark or light
+    follows Home Assistant. With the taskbar centred the start menu opens in
+    the middle of the desktop (like Windows 11), otherwise at the start
+    button.
+  * **Open windows are remembered.** Who leaves the desktop (start menu ›
+    *Leave desktop*, another page in the sidebar or a reload) finds the same
+    programs again on return - with size, position, maximised or docked state,
+    the page they showed and their order. Stored per browser.
+  * **Edit dashboards in a window.** The card editor of Home Assistant no
+    longer throws you off the desktop: closing a dialog of Home Assistant
+    (save, cancel, Esc) or a changed address of the same page keeps the
+    window - only the sidebar of Home Assistant and the back button of the
+    browser lead away from the desktop.
+  * **Programs open in windows.** The first window shows the real page of
+    Home Assistant - no reload. With *Several windows at the same time* (on
+    by default) every further program opens in its own window next to it;
+    each of those loads Home Assistant once more, so on weak devices (e.g. a
+    Raspberry Pi as server or as display) it can be switched off - then a
+    program replaces the page in the one window. Windows can be moved,
+    resized from every edge, minimised, maximised (also by a double click on
+    the title bar) and docked to the left or right half by dragging them to
+    the edge.
+  * **Right-click** (or a long press on touch) on a program: open, open in a
+    new window, pin to the taskbar, put it on the desktop as a symbol or give
+    its symbol a colour of its own (12 colours, back to the default at any
+    time) - it then shows in that colour everywhere: start menu, taskbar,
+    desktop and title bar. On
+    the desktop itself: add a widget, *Show desktop*, *Close all windows*.
+  * **Taskbar** at the bottom or at the top, programs on the left, centred or
+    on the right, height 36 to 72 px, colour of its own or transparent. The
+    right side (symbols, numbers, avatar and clock) grows with the height.
+    Pinned programs show a mark while they are open; a click minimises or
+    brings back their window. Their order is changed by drag and drop right
+    in the taskbar.
+  * **Symbols on the desktop** lie in a grid and can be moved by drag and
+    drop; dropped on a taken place the two symbols swap. The places are
+    stored in Home Assistant.
+  * **Tools** in the start menu (category *Tools*), each in its own window and
+    pinnable like any program:
+    * *Calculator* - point before line, percent, plus/minus, keyboard input,
+      decimal comma in German.
+    * *Notes* - simple notes with search; the first line is the title. They
+      are saved while typing, in their own storage file in Home Assistant
+      (`.storage/ha_style_hub.notes`) and are the same in every browser.
+    * *Screenshot* - takes a picture of the browser tab (optionally after 3,
+      5 or 10 seconds and with the tool window hidden) and saves it as PNG in
+      the local media folder under `ha-style-hub` (*Media › ha-style-hub*).
+      The tool shows the last pictures, offers a download and opens the
+      folder in the media browser. Browsers only allow screen capture over
+      https or localhost; over plain http the tool says so.
+    * *Draw* - a simple drawing program: pen, marker, eraser, line, arrow,
+      rectangle and ellipse, ten colours plus one of your own, stroke width,
+      undo/redo (also Ctrl+Z / Ctrl+Y) and *New* (undoable too). It paints on
+      a white page or on an opened image - a screenshot, a drawing from
+      *Media › ha-style-hub* or a picture from the computer - and saves the
+      result as PNG in *Media › ha-style-hub* (`drawing-<date>.png`) or
+      downloads it. Mouse, pen and finger; the eraser only removes strokes,
+      never the image below. The drawing stays until the page is reloaded,
+      even when the window is closed.
+    * *Explorer* - a file manager in the style of the Windows 11 Explorer.
+      It opens the configuration folder of Home Assistant; `media`, `addons`,
+      `addon_configs` and hidden files and folders (names starting with a dot
+      such as `.storage`) are switched on in the Explorer (gear) or under
+      *HA-Settings › Desktop › Explorer* - stored in Home Assistant and
+      checked by the server on every request. Command bar with *New* (folder
+      or empty file), cut, copy, paste, rename, delete, upload, download,
+      sort, view, properties and storage locations. Address bar with back,
+      forward, up, refresh, clickable parts of the path (a click next to them
+      turns them into a field for a path such as `/config/www`) and a search
+      in the folder. On the left quick access (`www`, `custom_components`,
+      `blueprints`, `themes`, `.storage` - only what exists) and the storage
+      locations. Views: large icons, medium icons, tiles, list and details
+      with sortable columns (name, date modified, type, size), folders always
+      first; pictures up to 8 MB show a preview. The view and the last folder
+      are remembered per browser.
+      Selecting works like in Windows: click, Ctrl+click, Shift+click, drawing
+      a frame, Ctrl+A; on touch a tap opens, the check mark on an entry
+      selects and a long press opens the menu. Dragging with the mouse moves
+      onto a folder, an entry on the left or a part of the path (Ctrl copies,
+      into another storage location it always copies); files from the
+      computer are dropped into the folder or onto a subfolder. If a name is
+      taken the copy is named like in Windows `Name - Copy`. Keys: Ctrl+C/X/V,
+      Del, F2, Enter, Backspace, Alt+←/→, F5 and the arrow keys. At the bottom
+      the count, the selection with its size and the full path of the
+      selection or the folder with a button to copy it; *Properties* shows
+      type, location, size (for folders with their content) and date
+      modified. Deleting is final (no recycle bin) and asks once more; the
+      storage location itself cannot be deleted. Security: administrators only,
+      only relative paths without `..`, symbolic links may not lead out of
+      the storage location, files open through a short-lived signed address
+      and are shown in the browser without scripts. The Explorer sees what
+      Home Assistant itself sees: whether `/addons` and `/addon_configs` exist
+      depends on the installation - if not, they are marked as not available.
+      **Picture view:** a click on a picture (JPG, PNG, GIF, BMP, WebP, SVG
+      …) opens it large over the desktop like a photo app - previous and next
+      (arrows, buttons or swipe), zoom with the mouse wheel, buttons or two
+      fingers, move by dragging, fit or actual size (double click), rotate,
+      open in *Draw*, open in a new tab, download and delete (asks once more -
+      then the next picture follows). The path and size are shown at the
+      bottom; Esc closes.
+      **File editor:** code files (YAML, JSON, HTML, JS, CSS, Python, text,
+      logs, Markdown …) open in the *File editor* of Home Assistant (app
+      `core_configurator`) in a window of the desktop - directly with the
+      file loaded. Another file goes into the same window (the File editor
+      asks itself if something is unsaved); closing the window with unsaved
+      changes asks once more. The Explorer creates the ingress session for
+      the window and keeps it alive. Is the app stopped the Explorer offers
+      *Start and open*. It needs Home Assistant OS or Supervised with the app
+      installed; without it - and for storage locations the app may not
+      open (option `enforce_basepath`, `addons` is never visible to it) - the
+      file is shown read-only in the same view. Right-click: *Open in File
+      editor*, *View only* and *Open in a new tab*.
+  * **Folders on the desktop.** Right-click on the desktop › *New folder*:
+    a folder with name, icon (12 folder icons) and colour that holds programs
+    and files. Programs are dragged onto the folder (it lights up) or put in
+    with right-click › *Put into folder* - from the desktop, the start menu
+    or the taskbar - and dragged out of the folder window back onto the
+    desktop (to the spot) or into another folder. Files are uploaded with
+    the button or by drag & drop from the computer onto the folder window or
+    the folder on the desktop (up to 100 MB each); screenshots and drawings
+    are moved in from *Media › ha-style-hub*. Images show a preview, a click
+    opens a file (pictures, PDF, text, video and audio in a new tab, the rest
+    is downloaded); deleting a file asks once more. The files live in the
+    media folder under `ha-style-hub/folders/<id>/` and so also show up in the
+    media browser. Deleting a folder (asks once more) puts its programs back
+    on the desktop and its files back into *Media › ha-style-hub* - nothing is
+    lost. Open folder windows come back like every other window.
+  * **Next to the clock:** notifications, updates, repairs, processor,
+    memory, the user and a strip that shows the desktop - each on request -
+    plus up to four entities. A click on the clock opens a calendar.
+  * **Widgets:** system monitor (processor, memory, storage), pending updates,
+    repairs, entities of your choice and a clock. They are moved by their
+    title bar; the position is stored in Home Assistant. Like the symbols
+    they sit on a grid and never overlap: widgets stack in columns (aligned
+    to each other and to the edge), while dragging a frame shows the future
+    place and the other widgets make room. If a widget grows (more updates,
+    a card loads) or is collapsed with the arrow in its title bar (only the
+    title bar stays), the widgets below move along. All widgets share one size
+    scale - *Small* 240, *Medium* 320, *Large* 420, *Extra large* 560 px - so
+    *Medium* is equally wide everywhere; older widths are mapped onto it.
+    The system monitor shows its history below processor and memory - it can
+    be switched off per widget (right-click › *Show the history* or the
+    checkbox in the panel).
+  * **Cards from Home Assistant as widgets.** Right-click on the desktop ›
+    *Add widget* › *Card from Home Assistant …* opens the card menu of Home
+    Assistant - the same as in a dashboard with search, favourites and your
+    own cards from HACS. The chosen card is set up in the card editor of Home
+    Assistant (visual or as code) with a live preview, gets an optional title
+    and one of four widths and lands on the desktop as a widget. The pencil
+    in its title bar (or a right-click › *Edit card*) opens the editor again. The panel adds and edits cards
+    the same way (*HA-Settings › Desktop › Widgets*). Your own cards load their
+    dashboard resources on their own. Like in a dashboard each card sits in
+    `hui-card`, so extensions such as UIX or card-mod apply their styles
+    (`uix:` or `card_mod:` in the YAML) on the desktop and in the preview too
+    - also with cards that redraw themselves completely (the style stays). A card may take up to 50 KB, all cards
+    together 200 KB; the backend checks both.
+  * **Background** of the desktop: one colour, two colours as a gradient
+    (with its direction) or an image; on request the Home Assistant logo in
+    the middle and the sidebar of Home Assistant next to the desktop.
+  * In the panel: the new sub-page *HA-Settings › Desktop* with a preview,
+    lists for the pinned programs, the desktop symbols and the widgets. The
+    preview shows the widgets as arranged (collapsed, with or without history)
+    and the window shows the page Devices & services with the values from the
+    tab *Devices & services*.
+  * The file of the desktop (`ha-style-hub-desktop.js`) is only loaded in a
+    browser that has the desktop switched on. Backend: `settings.desktop_*`,
+    new websocket command `ha_style_hub/desktop` (administrators only), with
+    which the desktop stores pinned programs, symbols, their places and
+    colours and widgets itself - without an entry in the history. For the tools:
+    `ha_style_hub/notes`, `ha_style_hub/note_save`, `ha_style_hub/note_delete`,
+    `ha_style_hub/screenshots` and the upload `/api/ha_style_hub/screenshot`
+    (PNG only, administrators only).
+* **Fix: system values of processor and memory.** The subscription of the
+  values from Home Assistant could stay silent (e.g. after a new connection)
+  while it still counted as active - monitor, header and desktop then only
+  showed *Waiting for values* while the chart kept the last points. A watchdog
+  now subscribes again when no value has come for 20 seconds or the
+  subscription gets no answer.
+* **Fix: setup on Home Assistant before 2026.5.** 1.5.6 to 1.6.3 used a
+  function of Home Assistant that only exists since 2026.5, so the
+  integration did not set up on older versions. It now asks in the older
+  way there - the documented minimum 2025.3 applies again.
+* **Texts:** no comma before "and" in the texts of the panel any more.
+* *Diagnosis* also shows whether the desktop view is on in this browser and
+  whether it is shown right now.
 
 ## 1.6.3
 
@@ -73,7 +282,7 @@ Version numbers count up to `.9` and then move on to the next minor (1.2.9 →
 * **Pick icons instead of typing them.** Every icon field offers a selection
   now - so nobody has to know names like `mdi:star`. Home Assistant's icon
   picker is now also loaded through Home Assistant's icon selector when the
-  first way does not bring it along, and it now also sits at the links of a popup
+  first way does not bring it along. It now also sits at the links of a popup
   and at the icon of the header menu. If it still cannot be loaded, a click
   into an icon field opens an own list: common icons as tiles, a click or tap
   takes one over, typing searches all icons Home Assistant brings along

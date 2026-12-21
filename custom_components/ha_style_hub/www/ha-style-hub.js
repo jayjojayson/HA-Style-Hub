@@ -1,6 +1,6 @@
 /*
  * HA Style Hub - ha-style-hub.js
- * Version: 1.6.3
+ * Version: 1.6.4
  *
  * Runtime patcher for the Home Assistant sidebar (ha-sidebar).
  *
@@ -26,8 +26,18 @@
 (() => {
   "use strict";
 
-  const VERSION = "1.6.3";
+  const VERSION = "1.6.4";
   const TAG = "[HA Style Hub]";
+  // 1.6.4: Home Assistant in einem weiteren Fenster der Desktop-Ansicht
+  // (iframe) - dort gibt es keinen zweiten Desktop.
+  const IN_DESKTOP_FRAME = (() => {
+    try {
+      return !!(window.frameElement && window.frameElement.hasAttribute("data-hsd-frame"));
+    } catch (err) {
+      return false;
+    }
+  })();
+  const DESKTOP_URL = "/ha_style_hub-static/ha-style-hub-desktop.js?v=1.6.4";
 
   const EVENT_UPDATED = "ha_style_hub_updated";
   const WS_SUBSCRIBE = "ha_style_hub/subscribe";
@@ -143,6 +153,40 @@
 
   // Einstellungen fuer Home Assistant selbst (Menuepunkt "HA-Settings") - siehe
   // const.py. icon_box: Symbole der Einstellungsseite als Boxen statt Kreise.
+  // 1.6.4: Desktop-Ansicht der Einstellungsseite - wie in const.py. Was
+  // davon gilt, prueft ha-style-hub-desktop.js noch einmal selbst.
+  const DEFAULT_DESKTOP = {
+    desktop_taskbar_position: "bottom",
+    desktop_taskbar_align: "center",
+    desktop_taskbar_size: 48,
+    desktop_taskbar_background: "",
+    desktop_taskbar_transparent: false,
+    desktop_background: "",
+    desktop_background2: "",
+    desktop_background_angle: 135,
+    desktop_logo: true,
+    desktop_image: "",
+    desktop_sidebar: false,
+    desktop_multi_window: true,
+    desktop_tray: ["notifications", "updates", "repairs"],
+    desktop_tray_entities: [],
+    desktop_clock_date: true,
+    desktop_clock_seconds: false,
+    desktop_pinned: ["/config/integrations", "/config/automation", "/config/areas", "/config/system"],
+    desktop_icons: ["/config/integrations", "/config/automation", "/config/lovelace/dashboards", "/config/updates"],
+    desktop_icon_grid: {},
+    desktop_icon_colors: {},
+    desktop_folders: [],
+    // 1.6.4: Explorer - weitere Speicherorte und versteckte Eintraege
+    desktop_explorer_roots: [],
+    desktop_explorer_hidden: false,
+    desktop_widgets: [
+      { id: "system", type: "system", x: 0.7, y: 0.04, w: 320, title: "", items: [] },
+      { id: "updates", type: "updates", x: 0.7, y: 0.4, w: 320, title: "", items: [] },
+    ],
+  };
+  const DESKTOP_LIST_KEYS = ["desktop_tray", "desktop_tray_entities", "desktop_pinned", "desktop_icons", "desktop_widgets", "desktop_folders", "desktop_explorer_roots"];
+
   const DEFAULT_SETTINGS = {
     icon_box: false,
     icon_radius: 12,
@@ -225,6 +269,7 @@
     list_entries_row_height: 0,
     hide_tip: false,
     table_row_background: "",
+    ...DEFAULT_DESKTOP,
   };
 
   // Ein Favorit der Einstellungsseite - siehe DEFAULT_FAVORITE in const.py.
@@ -556,6 +601,20 @@
       }
       out.push({ entity, name: typeof one.name === "string" ? one.name.trim().slice(0, 40) : "" });
     });
+    return out;
+  };
+  // 1.6.4: Die Listen der Desktop-Ansicht - eine Kopie (Vorgabe, wenn keine Liste da ist).
+  const desktopLists = (settings) => {
+    const out = {};
+    DESKTOP_LIST_KEYS.forEach((key) => {
+      const raw = settings && Array.isArray(settings[key]) ? settings[key] : DEFAULT_DESKTOP[key];
+      out[key] = JSON.parse(JSON.stringify(raw));
+    });
+    // Lage der Symbole (Objekt)
+    const grid = settings && settings.desktop_icon_grid;
+    out.desktop_icon_grid = grid && typeof grid === "object" && !Array.isArray(grid) ? JSON.parse(JSON.stringify(grid)) : {};
+    const colors = settings && settings.desktop_icon_colors;
+    out.desktop_icon_colors = colors && typeof colors === "object" && !Array.isArray(colors) ? JSON.parse(JSON.stringify(colors)) : {};
     return out;
   };
   // Eine Liste von Pfaden innerhalb von Home Assistant, jeder einmal.
@@ -1076,6 +1135,13 @@
     return agentId.split(".").pop() || agentId;
   };
 
+  /**
+   * Wer die Werte von CPU und Arbeitsspeicher braucht (1.6.4: auch der
+   * Desktop) und wer die Belegung des Speichers.
+   */
+  const feedWanted = (feed) => ["monitor", "header", "desktop"].some((user) => feed.users.has(user));
+  const diskWanted = (feed) => ["monitor", "headerdisk", "desktopdisk"].some((user) => feed.users.has(user));
+
   const systemText = (hass) => {
     const language = String((hass && hass.language) || "en").slice(0, 2);
     return SYSTEM_TEXT[language] || SYSTEM_TEXT.en;
@@ -1554,6 +1620,8 @@
         monitor_counts_items: cleanCountItems(isObject(data.settings) ? data.settings.monitor_counts_items : null),
         menu_items: cleanMenuItems(isObject(data.settings) ? data.settings.menu_items : null),
         monitor_sensors: cleanSensors(isObject(data.settings) ? data.settings.monitor_sensors : null),
+        // 1.6.4: Listen immer als eigene Kopie, nie die der Vorgaben
+        ...desktopLists(isObject(data.settings) ? data.settings : null),
       }),
       // Das Theme setzt Home Assistant selbst; hier reicht fuer die
       // Debug-Ausgabe, ob es eingetragen wird, wie es heisst und wie viele
@@ -3174,6 +3242,8 @@
       zoom: clamp(zoom, 80, 160),
       no_overscroll: raw.no_overscroll === true,
       no_select: raw.no_select === true,
+      // 1.6.4: Desktop-Ansicht statt Einstellungsseite (nur dieser Browser)
+      desktop: raw.desktop === true,
     };
   };
   /** Regeln fuer das ganze Dokument (Wandtablet). */
@@ -4588,6 +4658,10 @@
         // 1.6.2: fuer die Diagnose - weicht sie von VERSION ab, laeuft im
         // Browser noch eine alte Datei aus dem Cache.
         this.backendVersion = result && typeof result.version === "string" ? result.version : "";
+        // 1.6.4: Adresse der Desktop-Ansicht mit Pruefsumme
+        if (result && typeof result.desktop_url === "string" && /^\/ha_style_hub-static\/ha-style-hub-desktop\.js\?v=[A-Za-z0-9.-]+$/.test(result.desktop_url)) {
+          this.desktopUrl = result.desktop_url;
+        }
         this.fromServer = true;
         writeCachedConfig(result && result.config);
         this.log("configuration loaded", this.config);
@@ -4774,6 +4848,8 @@
       // 1.6.2: App-Rahmen und Geraet - auf jeder Seite, auch ohne Seitenleiste
       // (legt beim ersten Mal auch den Beobachter fuer Theme-Wechsel an)
       this.applyMotion(this.huiRoot());
+      // 1.6.4: Desktop-Ansicht (unabhaengig von der Seitenleiste)
+      this.syncDesktop();
       if (!this.sidebar || !this.sidebar.shadowRoot) {
         return;
       }
@@ -6713,7 +6789,7 @@
         // Schon angemeldet, aber das Abo kam nicht zustande (Home Assistant
         // startete noch, Verbindung weg): hoechstens alle 30 Sekunden neu
         // versuchen.
-        if (on && user !== "headerdisk" && feed.state === "unavailable" && Date.now() - (feed.failedAt || 0) > 30000) {
+        if (on && user !== "headerdisk" && user !== "desktopdisk" && feed.state === "unavailable" && Date.now() - (feed.failedAt || 0) > 30000) {
           this.startSystemFeed();
         }
         return;
@@ -6724,14 +6800,14 @@
         feed.users.delete(user);
       }
       window.clearTimeout(this.feedStop);
-      if (feed.users.has("monitor") || feed.users.has("header")) {
+      if (feedWanted(feed)) {
         this.startSystemFeed();
       } else {
         // Kurz warten: wer zwischen zwei Seiten wechselt, braucht die Werte
         // gleich wieder.
         this.feedStop = window.setTimeout(() => this.stopSystemFeed(), 20000);
       }
-      if (feed.users.has("monitor") || feed.users.has("headerdisk")) {
+      if (diskWanted(feed)) {
         this.startDiskPolling();
       } else {
         window.clearInterval(this.diskTimer);
@@ -6761,19 +6837,35 @@
       const since = Date.now() - SYSTEM_POINTS * 5000 - 10000;
       feed.points = feed.points.filter((one) => one.t > since);
       feed.starting = true;
+      feed.startedAt = Date.now();
+      const token = (feed.token = (feed.token || 0) + 1);
+      this.watchSystemFeed();
       try {
         const unsubscribe = await connection.subscribeMessage(
-          (message) => this.onSystemStatus(message),
+          (message) => {
+            if (feed.token === token) {
+              this.onSystemStatus(message);
+            }
+          },
           { type: "hardware/subscribe_system_status" }
         );
+        if (feed.token !== token) {
+          // Inzwischen neu abonniert (der Waechter): dieses Abo wird nicht gebraucht
+          Promise.resolve(unsubscribe()).catch(() => {});
+          return;
+        }
         feed.starting = false;
-        if (!feed.users.has("monitor") && !feed.users.has("header")) {
+        if (!feedWanted(feed)) {
           Promise.resolve(unsubscribe()).catch(() => {});
           return;
         }
         feed.unsubscribe = unsubscribe;
         feed.state = "live";
+        feed.startedAt = Date.now();
       } catch (err) {
+        if (feed.token !== token) {
+          return;
+        }
         feed.starting = false;
         feed.state = "unavailable";
         feed.failedAt = Date.now();
@@ -6784,11 +6876,55 @@
       }
     }
 
-    stopSystemFeed() {
-      const feed = this.systemFeed();
-      if (feed.users.has("monitor") || feed.users.has("header")) {
+    /**
+     * 1.6.4: Waechter fuer das Abo. Nach einem Neustart von Home Assistant
+     * oder einer neuen Verbindung kann das Abo stumm bleiben (die Werte
+     * kommen nicht mehr, obwohl es als aktiv gilt) - dann zeigten Monitor,
+     * Kopfzeile und Desktop nur noch "Warte auf Werte". Kommt 20 Sekunden
+     * lang kein Wert, wird neu abonniert.
+     */
+    watchSystemFeed() {
+      if (this.feedWatch) {
         return;
       }
+      this.feedWatch = window.setInterval(() => {
+        const feed = this.systemFeed();
+        if (!feedWanted(feed)) {
+          window.clearInterval(this.feedWatch);
+          this.feedWatch = null;
+          return;
+        }
+        const last = feed.points[feed.points.length - 1];
+        const since = Math.max(last ? last.t : 0, feed.startedAt || 0);
+        if (Date.now() - since < 20000) {
+          return;
+        }
+        // Haengt das Abonnieren selbst (keine Antwort) oder kommen keine
+        // Werte mehr: neu abonnieren. "unavailable" versucht useSystem().
+        if (!feed.starting && !feed.unsubscribe) {
+          return;
+        }
+        this.debug("settings", "system values stalled - subscribing again", { starting: !!feed.starting });
+        if (feed.unsubscribe) {
+          try {
+            Promise.resolve(feed.unsubscribe()).catch(() => {});
+          } catch (err) {
+            /* Verbindung schon weg */
+          }
+        }
+        feed.unsubscribe = null;
+        feed.starting = false;
+        this.startSystemFeed();
+      }, 10000);
+    }
+
+    stopSystemFeed() {
+      const feed = this.systemFeed();
+      if (feedWanted(feed)) {
+        return;
+      }
+      window.clearInterval(this.feedWatch);
+      this.feedWatch = null;
       if (feed.unsubscribe) {
         try {
           // Liefert ein Promise; ist die Verbindung gerade weg, wird es abgelehnt.
@@ -6828,6 +6964,9 @@
 
     /** Monitor und Kopfzeile nachziehen; wer nicht mehr da ist, braucht keine Werte. */
     renderSystem() {
+      if (this.desktop && typeof this.desktop.onSystem === "function") {
+        this.desktop.onSystem();
+      }
       const monitors = this.monitorNodes();
       monitors.forEach((node) => this.renderMonitor(node));
       if (!monitors.length) {
@@ -6893,6 +7032,9 @@
       }
       feed.diskLoading = false;
       this.monitorNodes().forEach((node) => this.renderMonitor(node));
+      if (this.desktop && typeof this.desktop.onSystem === "function") {
+        this.desktop.onSystem();
+      }
       const head = this.headerRoot && this.headerRoot.querySelector(".sh-header-system");
       if (head && head.isConnected) {
         this.renderHeaderSystem(head);
@@ -8693,6 +8835,88 @@
      * Hub auf dieser Seite gefunden hat und welche anderen Werkzeuge geladen
      * sind, die Seitenleiste oder Kopfzeile ebenfalls veraendern koennen.
      */
+    /**
+     * 1.6.4: Die Desktop-Ansicht laden bzw. auf den neuen Stand bringen. Die
+     * Datei kommt erst, wenn sie in diesem Browser an ist - wer sie nicht
+     * nutzt, laedt sie nie.
+     */
+    syncDesktop(force) {
+      if (this.desktop) {
+        if (force || this.desktopSeen !== this.config) {
+          this.desktopSeen = this.config;
+          try {
+            this.desktop.update();
+          } catch (err) {
+            console.error(TAG, "desktop update failed", err);
+          }
+        }
+        return;
+      }
+      const device = readDevice();
+      if (!device.desktop || IN_DESKTOP_FRAME || this.config.advanced.enabled === false || !this.main || this.desktopLoading) {
+        return;
+      }
+      const start = () => {
+        const factory = window.__haStyleHubDesktop;
+        if (typeof factory !== "function" || this.desktop) {
+          return;
+        }
+        this.desktop = factory({
+          hub: this,
+          readDevice,
+          numberFormat,
+          systemText,
+          freshPoint,
+          graphPaths,
+        });
+        this.desktopSeen = this.config;
+        this.desktop.sync();
+      };
+      if (typeof window.__haStyleHubDesktop === "function") {
+        start();
+        return;
+      }
+      this.desktopLoading = true;
+      const script = document.createElement("script");
+      script.src = this.desktopUrl || DESKTOP_URL;
+      script.async = true;
+      script.onload = () => {
+        this.desktopLoading = false;
+        try {
+          start();
+        } catch (err) {
+          console.error(TAG, "desktop could not start", err);
+        }
+      };
+      script.onerror = () => {
+        this.desktopLoading = false;
+        console.warn(TAG, "desktop view could not be loaded", script.src);
+      };
+      document.head.appendChild(script);
+    }
+
+    /**
+     * 1.6.4: Den Kartendialog (Kartenmenue und Karteneditor von Home
+     * Assistant) oeffnen - fuer die Karten-Widgets der Desktop-Ansicht. Er
+     * steckt in der Datei der Desktop-Ansicht; die kommt hier nur bei Bedarf.
+     */
+    async openCardDialog(opts) {
+      if (typeof window.__haStyleHubCardDialog !== "function") {
+        await new Promise((resolve, reject) => {
+          const script = document.createElement("script");
+          script.src = this.desktopUrl || DESKTOP_URL;
+          script.async = true;
+          script.onload = resolve;
+          script.onerror = () => reject(new Error(`could not load ${script.src}`));
+          document.head.appendChild(script);
+        });
+      }
+      if (typeof window.__haStyleHubCardDialog !== "function") {
+        throw new Error("card dialog missing");
+      }
+      return window.__haStyleHubCardDialog(opts);
+    }
+
     diagnose() {
       const hass = this.root && this.root.hass;
       const root = this.sidebar && this.sidebar.shadowRoot;
@@ -8751,6 +8975,7 @@
           active: activeThemeMode(this.config, hass) || "",
         },
         device,
+        desktop: this.desktop && typeof this.desktop.diagnose === "function" ? this.desktop.diagnose() : { loaded: false },
         others,
       };
     }
@@ -9314,10 +9539,14 @@
   window.__sidebarHub = hub;
   // 1.6.2: Das Panel aendert die Einstellungen dieses Geraets (gleiches
   // Fenster) - ein anderer Tab desselben Browsers meldet sich ueber "storage".
-  window.addEventListener("ha-style-hub-device", () => hub.applyMotion());
+  window.addEventListener("ha-style-hub-device", () => {
+    hub.applyMotion();
+    hub.syncDesktop(true);
+  });
   window.addEventListener("storage", (event) => {
     if (event.key === DEVICE_KEY) {
       hub.applyMotion();
+      hub.syncDesktop(true);
     }
   });
 

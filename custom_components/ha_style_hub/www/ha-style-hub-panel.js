@@ -1,6 +1,6 @@
 /*
  * HA Style Hub - ha-style-hub-panel.js
- * Version: 1.6.3
+ * Version: 1.6.4
  *
  * Configuration panel for the sidebar. Registered by the Python part of the
  * integration through panel_custom, so Home Assistant sets the properties
@@ -22,7 +22,7 @@
 (() => {
   "use strict";
 
-  const VERSION = "1.6.3";
+  const VERSION = "1.6.4";
   // Das Logo liegt neben dieser Datei im Ordner www (siehe URL_BASE in const.py).
   const LOGO_URL = `/ha_style_hub-static/ha-style-hub-logo.png?v=${VERSION}`;
   const EVENT_PREVIEW = "ha-style-hub-preview";
@@ -146,6 +146,70 @@
     "scripts", "cards", "blueprints", "users", "tokens",
   ];
 
+  // 1.6.4: Desktop-Ansicht - wie DEFAULT_DESKTOP im Injector und const.py.
+  const DEFAULT_DESKTOP = {
+    desktop_taskbar_position: "bottom",
+    desktop_taskbar_align: "center",
+    desktop_taskbar_size: 48,
+    desktop_taskbar_background: "",
+    desktop_taskbar_transparent: false,
+    desktop_background: "",
+    desktop_background2: "",
+    desktop_background_angle: 135,
+    desktop_logo: true,
+    desktop_image: "",
+    desktop_sidebar: false,
+    desktop_multi_window: true,
+    desktop_tray: ["notifications", "updates", "repairs"],
+    desktop_tray_entities: [],
+    desktop_clock_date: true,
+    desktop_clock_seconds: false,
+    desktop_pinned: ["/config/integrations", "/config/automation", "/config/areas", "/config/system"],
+    desktop_icons: ["/config/integrations", "/config/automation", "/config/lovelace/dashboards", "/config/updates"],
+    desktop_icon_grid: {},
+    desktop_icon_colors: {},
+    desktop_folders: [],
+    // 1.6.4: Explorer - weitere Speicherorte und versteckte Eintraege
+    desktop_explorer_roots: [],
+    desktop_explorer_hidden: false,
+    desktop_widgets: [
+      { id: "system", type: "system", x: 0.7, y: 0.04, w: 320, title: "", items: [] },
+      { id: "updates", type: "updates", x: 0.7, y: 0.4, w: 320, title: "", items: [] },
+    ],
+  };
+  const DESKTOP_LIST_KEYS = ["desktop_tray", "desktop_tray_entities", "desktop_pinned", "desktop_icons", "desktop_widgets", "desktop_folders", "desktop_explorer_roots"];
+  const DESKTOP_TRAY_KEYS = ["notifications", "updates", "repairs", "cpu", "ram", "user", "peek"];
+  const DESKTOP_WIDGET_TYPES = ["system", "updates", "repairs", "entities", "clock"];
+  const DESKTOP_SYSTEM_ITEMS = ["cpu", "ram", "disk"];
+  const DESKTOP_WIDGETS_MAX = 12;
+  // 1.6.4: Widgets bis 640 px breit (eine Groessenskala fuer alle, auch Karten)
+  const DESKTOP_CARD_WIDTH_MAX = 640;
+  const DESKTOP_PINNED_MAX = 24;
+  const DESKTOP_ICONS_MAX = 40;
+  // Was die Desktop-Ansicht im Browser ueber die Seiten weiss (Name, Farbe)
+  const DESKTOP_APPS_KEY = "ha-style-hub-desktop-apps";
+  // Einmalig vom Desktop: gleich bei der Desktop-Ansicht oeffnen
+  const GOTO_KEY = "ha-style-hub-goto";
+  /** Die Listen der Desktop-Ansicht als eigene Kopie (Vorgabe, wenn keine da ist). */
+  const desktopLists = (settings) => {
+    const out = {};
+    DESKTOP_LIST_KEYS.forEach((key) => {
+      const raw = settings && Array.isArray(settings[key]) ? settings[key] : DEFAULT_DESKTOP[key];
+      out[key] = JSON.parse(JSON.stringify(raw));
+    });
+    // Lage der Symbole (Objekt), legt der Desktop selbst an
+    const grid = settings && settings.desktop_icon_grid;
+    out.desktop_icon_grid = grid && typeof grid === "object" && !Array.isArray(grid) ? JSON.parse(JSON.stringify(grid)) : {};
+    const colors = settings && settings.desktop_icon_colors;
+    out.desktop_icon_colors = colors && typeof colors === "object" && !Array.isArray(colors) ? JSON.parse(JSON.stringify(colors)) : {};
+    return out;
+  };
+  // 1.6.4: Tools des Desktops
+  const DESKTOP_TOOLS = ["calculator", "notes", "screenshot", "draw", "explorer"];
+  // 1.6.4: Speicherorte des Explorers neben config
+  const DESKTOP_EXPLORER_ROOTS = ["media", "addons", "addon_configs"];
+  const DESKTOP_TOOL_ID = /^tool:(calculator|notes|screenshot|draw|explorer)$/;
+
   const DEFAULT_SETTINGS = {
     icon_box: false,
     icon_radius: 12,
@@ -228,6 +292,7 @@
     list_entries: true,
     monitor_sensors_only: false,
     list_entries_row_height: 0,
+    ...DEFAULT_DESKTOP,
   };
 
   // Ein Favorit der Einstellungsseite - siehe DEFAULT_FAVORITE in const.py.
@@ -3195,9 +3260,9 @@
   const MENU_FALLBACK = [
     [
       ["/config/integrations", "Ger\u00e4te & Dienste", "Devices & services",
-        "Integrationen, Ger\u00e4te, Entit\u00e4ten und Helfer", "Integrations, devices, entities, and helpers"],
+        "Integrationen, Ger\u00e4te, Entit\u00e4ten und Helfer", "Integrations, devices, entities and helpers"],
       ["/config/automation", "Automationen & Szenen", "Automations & scenes",
-        "Automationen, Szenen, Skripte und Blueprints", "Automations, scenes, scripts, and blueprints"],
+        "Automationen, Szenen, Skripte und Blueprints", "Automations, scenes, scripts and blueprints"],
       ["/config/areas", "Bereiche, Labels & Zonen", "Areas, labels & zones",
         "Orte in und um dein Zuhause verwalten", "Manage locations in and around your house"],
       ["/config/apps", "Apps", "Apps",
@@ -3215,7 +3280,7 @@
       ["/config/tools", "Werkzeuge", "Tools",
         "System untersuchen und Fehler suchen", "Inspect and debug your system"],
       ["/config/info", "\u00dcber", "About",
-        "Versionsinfos, Mitwirkende und mehr", "Version information, credit, and more"],
+        "Versionsinfos, Mitwirkende und mehr", "Version information, credit and more"],
     ],
   ];
 
@@ -3422,7 +3487,7 @@
       nav_transfer: "Export / Import",
       import_paste: "or paste the contents",
       sidebar_import_title: "Import the sidebar",
-      sidebar_import_hint: "Choose a file or paste its contents - an export of the sidebar from here, or a complete HA Style Hub export, of which only layout, entries and appearance are read. Whether the sidebar is hidden is left as it is, and nothing is saved until you press “Save”.",
+      sidebar_import_hint: "Choose a file or paste its contents - an export of the sidebar from here, or a complete HA Style Hub export, of which only layout, entries and appearance are read. Whether the sidebar is hidden is left as it is and nothing is saved until you press “Save”.",
       sidebar_import_empty: "The file holds no sidebar settings.",
       sidebar_import_done: "Sidebar taken over - save to keep it",
       preset_apply: "Apply template",
@@ -3514,6 +3579,99 @@
       pane_page: "Settings page",
       pane_list: "Devices & services",
       pane_tables: "Tables",
+      // 1.6.4: Desktop-Ansicht
+      pane_desktop: "Desktop",
+      desktop_title: "Desktop view",
+      desktop_hint: "Instead of the settings page a desktop like on a PC: taskbar, start menu with every page of the settings, windows and widgets. Whether it shows is decided by each browser - e.g. the desktop on the PC and the normal settings page on phone and tablet. How it looks is stored in Home Assistant and applies everywhere.",
+      desktop_on: "Use the desktop view in this browser",
+      desktop_on_hint: "Only for this browser. From a window width of 900 px - below that the normal settings page stays.",
+      desktop_setup: "Set up the desktop",
+      desktop_taskbar: "Taskbar",
+      desktop_position: "Position",
+      desktop_bottom: "Bottom",
+      desktop_top: "Top",
+      desktop_align: "Programs",
+      desktop_align_left: "Left",
+      desktop_align_center: "Center",
+      desktop_align_right: "Right",
+      desktop_size: "Height",
+      desktop_transparent: "Transparent",
+      desktop_transparent_hint: "Only the symbols on the background, no bar.",
+      desktop_taskbar_color: "Color of the taskbar",
+      desktop_auto: "matching light / dark",
+      desktop_wall: "Desktop",
+      desktop_wall_color: "Background color",
+      desktop_wall_color2: "Second color (gradient)",
+      desktop_wall_angle: "Direction of the gradient",
+      desktop_wall_default: "own default",
+      desktop_wall_none: "none",
+      desktop_wall_hint: "Two colors make a gradient. Without a color the desktop keeps its own background.",
+      desktop_logo: "Home Assistant logo in the middle",
+      desktop_logo_hint: "Lies on the background, behind symbols and widgets.",
+      desktop_tools: "Tools",
+      desktop_tool_calculator: "Calculator",
+      desktop_tool_notes: "Notes",
+      desktop_tool_screenshot: "Screenshot",
+      desktop_tool_draw: "Draw",
+      desktop_explorer: "Explorer",
+      desktop_explorer_hint: "The Explorer under Tools always opens the configuration folder of Home Assistant. Switch on further storage locations here. Only administrators can use the Explorer.",
+      desktop_explorer_hidden: "Show hidden files and folders",
+      desktop_explorer_hidden_hint: "Names starting with a dot, for example .storage. Changes there can break Home Assistant – only move or delete what you know.",
+      desktop_tool_explorer: "Explorer",
+      desktop_folder: "Folder",
+      desktop_image: "Background image",
+      desktop_image_hint: "Address of an image: a path in Home Assistant (e.g. /local/wallpaper.jpg) or http(s)://… Empty = only the background above.",
+      desktop_sidebar: "Show the HA sidebar next to the desktop",
+      desktop_sidebar_hint: "Off: the desktop fills the whole screen.",
+      desktop_multi: "Several windows at the same time",
+      desktop_multi_hint: "The first program shows the real page in a window. Every further window loads Home Assistant once more with its own connection - that needs memory and takes a few seconds. On weak devices (e.g. a Raspberry Pi as server or as display) rather leave it off: then a program replaces the page in the one window.",
+      desktop_tray: "Next to the clock",
+      desktop_tray_hint: "What the tray shows. A click opens the matching page.",
+      tray_notifications: "Notifications",
+      tray_updates: "Updates",
+      tray_repairs: "Repairs",
+      tray_cpu: "Processor (%)",
+      tray_ram: "Memory (%)",
+      tray_user: "User",
+      tray_peek: "Show desktop (edge)",
+      desktop_clock_date: "Date below the time",
+      desktop_clock_seconds: "Seconds",
+      desktop_tray_entities: "Entities",
+      desktop_tray_entities_hint: "Up to four values next to the clock, e.g. the outside temperature. A click opens the entity.",
+      desktop_entity_add: "Add entity",
+      desktop_entity_remove: "Remove entity",
+      desktop_apps: "Programs",
+      desktop_apps_hint: "On the desktop a right-click (or long press) on a program in the start menu pins it to the taskbar or puts it on the desktop. Symbols and pinned programs can be moved there by drag and drop as well. Here they are sorted and removed.",
+      desktop_pinned: "Pinned to the taskbar",
+      desktop_icons: "Symbols on the desktop",
+      desktop_app_add: "Add program …",
+      desktop_none: "Nothing yet",
+      desktop_widgets: "Widgets",
+      desktop_widgets_hint: "On the desktop widgets are moved by their title bar. A right-click (or long press) on the desktop adds one as well. A card from Home Assistant is chosen and set up with the card menu and card editor of Home Assistant.",
+      desktop_widget_add: "Add widget",
+      desktop_widget_remove: "Remove widget",
+      desktop_widget_type: "Type",
+      desktop_widget_title: "Title",
+      desktop_widget_width: "Width (px)",
+      desktop_widget_values: "Values",
+      desktop_widget_chart: "Show the history",
+      desktop_widget_entities: "Entities",
+      desktop_widget_entity_add: "Add entity",
+      desktop_w_system: "System monitor",
+      desktop_w_updates: "Updates",
+      desktop_w_repairs: "Repairs",
+      desktop_w_entities: "Entities",
+      desktop_w_clock: "Clock",
+      desktop_w_card: "Card from Home Assistant",
+      desktop_card_add: "Card from Home Assistant …",
+      desktop_card_edit: "Edit card",
+      desktop_card_failed: "The card editor could not be opened",
+      desktop_sys_cpu: "Processor",
+      desktop_sys_ram: "Memory",
+      desktop_sys_disk: "Storage",
+      desktop_note: "Taskbar, programs and widgets apply to every browser with the desktop view. Dark or light follows Home Assistant.",
+      desktop_demo_window: "Devices & services",
+      desktop_demo_auto: "Automations & scenes",
       preview_before: "Before",
       transfer_all: "Complete configuration",
       sidebar_transfer_hint: "Export saves layout, entries and appearance of the sidebar as a .json file. Import reads such a file back in. Only the sidebar is affected; theme, header and HA-Settings stay as they are.",
@@ -3535,11 +3693,11 @@
       links_of: "{n} of {max}",
       n_changed: "{n} changed",
       info_lead: "Make your Home Assistant look exactly the way you like it. With HA Style Hub you adapt the interface and your dashboards to your own taste, without having to write code.",
-      info_areas: "Style Hub is split into four areas, and together they cover the design of the system and of your dashboards:",
-      info_sidebar: "<p>This is where you set up the sidebar the way you want it:</p><p><strong>Layout</strong>: 1 to 4 columns (1 to 3 collapsed), gap, width expanded and collapsed, size of the entries, an optional restart button, Settings, Notifications and the user entry inside the grid, and hiding the whole sidebar (kiosk mode).</p><p><strong>Entries</strong>: sort by dragging - right in the preview as well -, rename, own icons, colors and column width per entry, hide, groups that fold away, links to any page of Home Assistant or to any web address and popup links that open a window with several pages, a Lovelace card from your dashboard or a website.</p><p><strong>Appearance</strong>: background and gradient, hover, text and icon colors, font, borders per side, corners per corner, the notification drawer and the theme colors of the sidebar.</p>",
-      info_theme: "<p>Colors Home Assistant itself - dashboards, dialogs and the settings pages - as a real theme with {n} variables, dark and light kept separately, plus the {p} steps of the primary color scale that are worked out automatically.</p><p><strong>Preview</strong>: every tile and every element in it can be clicked - switches, buttons, state colors, table rows, chart colors, code … - and opens exactly the matching fields on the right.</p><p><strong>Range</strong>: cards, fonts, state and status colors, tables, input fields, dialogs and code editor up to charts, energy, weather and the design tokens and switches of Home Assistant 2026.10.</p><p><strong>Tools</strong>: a palette from one main color, ready-made templates, the shadow designer, contrast check, quick colors, the dashboard background as color, gradient or image, and YAML export and import.</p>",
-      info_header: "<p>Takes care of the bar at the top of the dashboards, up to hiding it completely (kiosk mode, also as a switch entity).</p><p><strong>Look</strong>: color or gradient, opacity and blur, height, border and corners, title and icon size, colors and borders of the view tabs and buttons - or one of the templates <em>Glass</em>, <em>Slim</em> and <em>Detached</em>.</p><p><strong>Buttons</strong>: hide Home Assistant's four buttons one by one, and put your own in front of them: restart, links, sensors (the state of any entity) and CPU, memory and storage.</p><p><strong>Theme colors of the header</strong>: the theme variables of the bar, also for the edit mode of a dashboard.</p>",
-      info_settings: "<p>Styles the pages of Home Assistant itself:</p><p><strong>Settings page</strong>: the menu entries as boxes in your own colors, in columns or as tiles, in your own order and with an own name, subtitle and colors per entry - on the profile page as well. Plus a favourites bar, a system monitor with processor, memory, storage and up to six own entities, the last backup with <em>Create backup now</em> and an overview with counters.</p><p><strong>Devices &amp; services</strong>: integrations and apps as a slim list in 1 to 3 columns; the page of a single integration follows with its own row height.</p><p><strong>Tables</strong>: group headers, stripes, row background, font size and mouse hover.</p>",
+      info_areas: "Style Hub is split into four areas and together they cover the design of the system and of your dashboards:",
+      info_sidebar: "<p>This is where you set up the sidebar the way you want it:</p><p><strong>Layout</strong>: 1 to 4 columns (1 to 3 collapsed), gap, width expanded and collapsed, size of the entries, an optional restart button, Settings, Notifications and the user entry inside the grid and hiding the whole sidebar (kiosk mode).</p><p><strong>Entries</strong>: sort by dragging - right in the preview as well -, rename, own icons, colors and column width per entry, hide, groups that fold away, links to any page of Home Assistant or to any web address and popup links that open a window with several pages, a Lovelace card from your dashboard or a website.</p><p><strong>Appearance</strong>: background and gradient, hover, text and icon colors, font, borders per side, corners per corner, the notification drawer and the theme colors of the sidebar.</p>",
+      info_theme: "<p>Colors Home Assistant itself - dashboards, dialogs and the settings pages - as a real theme with {n} variables, dark and light kept separately, plus the {p} steps of the primary color scale that are worked out automatically.</p><p><strong>Preview</strong>: every tile and every element in it can be clicked - switches, buttons, state colors, table rows, chart colors, code … - and opens exactly the matching fields on the right.</p><p><strong>Range</strong>: cards, fonts, state and status colors, tables, input fields, dialogs and code editor up to charts, energy, weather and the design tokens and switches of Home Assistant 2026.10.</p><p><strong>Tools</strong>: a palette from one main color, ready-made templates, the shadow designer, contrast check, quick colors, the dashboard background as color, gradient or image and YAML export and import.</p>",
+      info_header: "<p>Takes care of the bar at the top of the dashboards, up to hiding it completely (kiosk mode, also as a switch entity).</p><p><strong>Look</strong>: color or gradient, opacity and blur, height, border and corners, title and icon size, colors and borders of the view tabs and buttons - or one of the templates <em>Glass</em>, <em>Slim</em> and <em>Detached</em>.</p><p><strong>Buttons</strong>: hide Home Assistant's four buttons one by one and put your own in front of them: restart, links, sensors (the state of any entity) and CPU, memory and storage.</p><p><strong>Theme colors of the header</strong>: the theme variables of the bar, also for the edit mode of a dashboard.</p>",
+      info_settings: "<p>Styles the pages of Home Assistant itself:</p><p><strong>Settings page</strong>: menu entries as boxes or tiles with your own colors, order and names - on the profile page as well. Plus favourites, a system monitor, the last backup and counters.</p><p><strong>Desktop</strong>: the settings like on a PC - taskbar, start menu, several windows at once and widgets, switched on per browser.</p><p><strong>Devices &amp; services</strong>: integrations as a slim list in 1 to 3 columns.</p><p><strong>Tables</strong>: group headers, stripes, background, font size and hover.</p>",
       info_tip: "<strong>Tip:</strong> on the Theme page, <strong>Choose a palette</strong> builds a complete set of colors from a single main color. The clock icon at the top right opens the <strong>History</strong> of the last saved states - one click brings an earlier look back into the page.",
       info_important: "<strong>Important:</strong> two of these switches are also available as entities in Home Assistant, under the device <strong>HA Style Hub</strong>: hiding the header and hiding the sidebar (kiosk mode). That lets you put them on a dashboard as a button or use them directly in automations.",
       info_note: "<strong>Note:</strong> every change is visible in the preview straight away – it is only stored when you click <strong>Save</strong>. <strong>Discard</strong> brings back the state that was last saved. Empty fields always mean “leave it as it is” – so you only fill in what you really want to change. If something does go wrong, <strong>Reset everything</strong> further down on this page puts everything back to the defaults. With the <strong>Export / Import</strong> icon at the top right you back up each area on its own or everything together.",
@@ -3946,7 +4104,7 @@
       tab_header: "Header",
       theme_import_title: "Import a theme",
       theme_import_hint:
-        "Pick a theme file or paste its contents - an export from here, a file from your themes folder, or the themes block of your configuration.yaml. Only the variables this page offers are taken over, everything else is left behind. The current theme is replaced; the name stays as it is, and nothing is stored until you press \u201eSave\u201c.",
+        "Pick a theme file or paste its contents - an export from here, a file from your themes folder, or the themes block of your configuration.yaml. Only the variables this page offers are taken over, everything else is left behind. The current theme is replaced; the name stays as it is and nothing is stored until you press \u201eSave\u201c.",
       theme_import_file: "Choose file",
       theme_keep_refs: "Keep references instead of resolving them",
       theme_keep_refs_hint: "Off: fields that use an own variable (var(--my-accent-color)) get its value - change it in the field afterwards. On: the field keeps var(--my-…) and follows the variable under Own variables - change it once there for every field that uses it.",
@@ -4048,7 +4206,7 @@
       header_link_up: "Move forward",
       header_link_down: "Move back",
       header_presets_hint:
-        "A finished look with one click. It fills the fields of this page; whether the bar is hidden stays as it is, and nothing is saved until you press Save.",
+        "A finished look with one click. It fills the fields of this page; whether the bar is hidden stays as it is and nothing is saved until you press Save.",
       header_preset_confirm:
         "Fill the header fields with this template? What is in there now is lost.",
       header_preset_done: "Template {name} taken over",
@@ -4058,7 +4216,7 @@
         "Export saves these header settings as a .json file - handy as a backup or to pass a look on to somebody else. Import reads such a file back in. Only the header is touched; the sidebar and the theme stay as they are.",
       header_import_title: "Import header settings",
       header_import_hint:
-        "Choose a file or paste its contents - an export from here, or a complete HA Style Hub export, of which only the header part is read. Whether the bar is hidden is left as it is, and nothing is saved until you press Save.",
+        "Choose a file or paste its contents - an export from here, or a complete HA Style Hub export, of which only the header part is read. Whether the bar is hidden is left as it is and nothing is saved until you press Save.",
       header_import_empty: "No header settings in there.",
       header_import_done: "{taken} values taken over",
       header_import_done_one: "One value taken over",
@@ -4077,7 +4235,7 @@
       tab_indicator_color: "Line under the selected tab",
       theme_presets: "Templates",
       theme_presets_hint:
-        "A finished look for both modes with one click. It only fills the fields of this page - every value stays editable afterwards, and nothing is saved until you press Save.",
+        "A finished look for both modes with one click. It only fills the fields of this page - every value stays editable afterwards and nothing is saved until you press Save.",
       theme_preset_confirm:
         "Fill every field of both modes with this template? What is in there now is lost.",
       theme_preset_done: "Template {name} taken over",
@@ -4103,12 +4261,12 @@
       history_button: "History",
       history_title: "History",
       history_hint:
-        "The last saved states, newest first. \u201cRestore\u201d loads a state into the page - it is only stored when you press Save, and Discard takes it back. Hiding the header and the sidebar stays as it is right now: those are switches, not part of a look.",
+        "The last saved states, newest first. \u201cRestore\u201d loads a state into the page - it is only stored when you press Save and Discard takes it back. Hiding the header and the sidebar stays as it is right now: those are switches, not part of a look.",
       history_loading: "Loading ...",
       history_empty: "Nothing here yet - the list fills up with every save.",
       tab_settings: "HA-Settings",
       settings_hint:
-        "Here you change things about Home Assistant itself - not the sidebar and not a dashboard: look, hover, columns and tiles of the menu entries (on the System page as well), their order, a favourites bar, the system monitor with processor, memory, storage and the last backup, Devices & services and Apps as a slim list, and the group headers and rows of the tables.",
+        "Here you change things about Home Assistant itself - not the sidebar and not a dashboard: look, hover, columns and tiles of the menu entries (on the System page as well), their order, a favourites bar, the system monitor with processor, memory, storage and the last backup, Devices & services and Apps as a slim list and the group headers and rows of the tables.",
       settings_note:
         "Takes effect in every browser that loads HA Style Hub, as soon as you open the Settings page. Home Assistant may change those pages in a later version - if this stops matching, they simply stay the way Home Assistant draws them.",
       settings_icon_box: "Menu entries as rounded boxes",
@@ -4341,12 +4499,12 @@
       heading_uppercase: "Capital letters",
       hide_sidebar: "Hide the sidebar (kiosk mode)",
       hide_sidebar_hint:
-        "The whole sidebar disappears and the content beside it gets the space. This panel stays reachable at /ha-style-hub, and the same setting exists as a switch in Home Assistant (device \u201cHA Style Hub\u201d) - so there is no way of locking yourself out.",
+        "The whole sidebar disappears and the content beside it gets the space. This panel stays reachable at /ha-style-hub and the same setting exists as a switch in Home Assistant (device \u201cHA Style Hub\u201d) - so there is no way of locking yourself out.",
       advanced_transfer_hint:
         "Export saves the complete configuration - sidebar, header, theme and HA settings - as a .json file. Import reads such a file back in.",
       reset_title: "Reset everything",
       reset_hint:
-        "Puts the <strong>whole</strong> HA Style Hub configuration back to the defaults, not just this page: Sidebar (layout, entries, order, appearance), Theme (including the theme registered in Home Assistant), Header, HA settings, and the two kiosk-mode switches. It is saved right away. The state from before stays in the history (clock icon), so it can be restored.",
+        "Puts the <strong>whole</strong> HA Style Hub configuration back to the defaults, not just this page: Sidebar (layout, entries, order, appearance), Theme (including the theme registered in Home Assistant), Header, HA settings and the two kiosk-mode switches. It is saved right away. The state from before stays in the history (clock icon), so it can be restored.",
       show_restart: "Show a restart button in the grid",
       show_restart_hint:
         "Home Assistant has no such button in its sidebar, this one is added by the integration. Only administrators see it. Before it restarts, a window in the look of your theme asks and checks the configuration first (like “Check configuration”); with errors it does not restart. Name, icon, colours and position are set under Entries like any other one.",
@@ -4546,6 +4704,8 @@
       diag_header_pos: "position",
       diag_theme_used: "in use",
       diag_device: "This device",
+      diag_desktop: "Desktop view",
+      diag_windows: "windows",
       diag_no_overscroll: "no bouncing",
       diag_no_select: "no selection",
       diag_others: "Other tools",
@@ -4576,7 +4736,7 @@
       css_example_expanded: "only while the sidebar is expanded",
       enabled: "HA Style Hub active",
       enabled_hint:
-        "The master switch: off means the integration changes nothing on the sidebar, the dashboard header and the HA settings pages. A theme registered on the Theme tab stays untouched - it belongs to Home Assistant once it is registered, and whoever picked it in their profile keeps it.",
+        "The master switch: off means the integration changes nothing on the sidebar, the dashboard header and the HA settings pages. A theme registered on the Theme tab stays untouched - it belongs to Home Assistant once it is registered and whoever picked it in their profile keeps it.",
       debug: "Write debug output to the browser console",
       debug_hint:
         "For Sidebar, Theme, Header and HA settings: the browser console (F12) shows what the integration found on the page and what it applied. Useful when something does not look as configured.",
@@ -4610,7 +4770,7 @@
       nav_transfer: "Export / Import",
       import_paste: "oder Inhalt einfügen",
       sidebar_import_title: "Seitenleiste importieren",
-      sidebar_import_hint: "Datei wählen oder ihren Inhalt einfügen - ein Export der Seitenleiste von hier oder ein kompletter HA Style Hub-Export, von dem nur Layout, Einträge und Aussehen gelesen werden. Ob die Seitenleiste ausgeblendet ist, bleibt, wie es ist, und gespeichert wird erst mit „Speichern“.",
+      sidebar_import_hint: "Datei wählen oder ihren Inhalt einfügen - ein Export der Seitenleiste von hier oder ein kompletter HA Style Hub-Export, von dem nur Layout, Einträge und Aussehen gelesen werden. Ob die Seitenleiste ausgeblendet ist, bleibt, wie es ist und gespeichert wird erst mit „Speichern“.",
       sidebar_import_empty: "Die Datei enthält keine Einstellungen der Seitenleiste.",
       sidebar_import_done: "Seitenleiste übernommen - zum Behalten speichern",
       preset_apply: "Vorlage übernehmen",
@@ -4702,6 +4862,99 @@
       pane_page: "Einstellungsseite",
       pane_list: "Geräte & Dienste",
       pane_tables: "Tabellen",
+      // 1.6.4: Desktop-Ansicht
+      pane_desktop: "Desktop",
+      desktop_title: "Desktop-Ansicht",
+      desktop_hint: "Statt der Einstellungsseite ein Desktop wie am PC: Taskleiste, Startmenü mit allen Seiten der Einstellungen, Fenster und Widgets. Ob er erscheint, entscheidet jeder Browser selbst – z. B. am PC der Desktop und auf Handy und Tablet die normale Einstellungsseite. Wie er aussieht, steht in Home Assistant und gilt überall.",
+      desktop_on: "Desktop-Ansicht in diesem Browser verwenden",
+      desktop_on_hint: "Nur für diesen Browser. Ab 900 px Fensterbreite – darunter bleibt die normale Einstellungsseite.",
+      desktop_setup: "Desktop einrichten",
+      desktop_taskbar: "Taskleiste",
+      desktop_position: "Position",
+      desktop_bottom: "Unten",
+      desktop_top: "Oben",
+      desktop_align: "Programme",
+      desktop_align_left: "Links",
+      desktop_align_center: "Mittig",
+      desktop_align_right: "Rechts",
+      desktop_size: "Höhe",
+      desktop_transparent: "Transparent",
+      desktop_transparent_hint: "Nur die Symbole auf dem Hintergrund, keine Leiste.",
+      desktop_taskbar_color: "Farbe der Taskleiste",
+      desktop_auto: "passend zu hell / dunkel",
+      desktop_wall: "Desktop",
+      desktop_wall_color: "Hintergrundfarbe",
+      desktop_wall_color2: "Zweite Farbe (Verlauf)",
+      desktop_wall_angle: "Richtung des Verlaufs",
+      desktop_wall_default: "eigener Standard",
+      desktop_wall_none: "keine",
+      desktop_wall_hint: "Zwei Farben ergeben einen Verlauf. Ohne Farbe behält der Desktop seinen eigenen Hintergrund.",
+      desktop_logo: "Home-Assistant-Logo in der Mitte",
+      desktop_logo_hint: "Liegt auf dem Hintergrund, hinter Symbolen und Widgets.",
+      desktop_tools: "Tools",
+      desktop_tool_calculator: "Taschenrechner",
+      desktop_tool_notes: "Notizen",
+      desktop_tool_screenshot: "Screenshot",
+      desktop_tool_draw: "Draw",
+      desktop_explorer: "Explorer",
+      desktop_explorer_hint: "Der Explorer unter Tools öffnet immer den Konfigurationsordner von Home Assistant. Hier schaltest du weitere Speicherorte dazu. Den Explorer können nur Administratoren nutzen.",
+      desktop_explorer_hidden: "Versteckte Dateien und Ordner zeigen",
+      desktop_explorer_hidden_hint: "Namen mit Punkt am Anfang, zum Beispiel .storage. Änderungen dort können Home Assistant beschädigen – nur verschieben oder löschen, was du kennst.",
+      desktop_tool_explorer: "Explorer",
+      desktop_folder: "Ordner",
+      desktop_image: "Hintergrundbild",
+      desktop_image_hint: "Adresse eines Bildes: ein Pfad in Home Assistant (z. B. /local/wallpaper.jpg) oder http(s)://… Leer = nur der Hintergrund oben.",
+      desktop_sidebar: "Sidebar von HA neben dem Desktop zeigen",
+      desktop_sidebar_hint: "Aus: Der Desktop füllt den ganzen Bildschirm.",
+      desktop_multi: "Mehrere Fenster gleichzeitig",
+      desktop_multi_hint: "Das erste Programm zeigt die echte Seite im Fenster. Jedes weitere Fenster lädt Home Assistant noch einmal mit eigener Verbindung – das braucht Arbeitsspeicher und dauert ein paar Sekunden. Auf schwachen Geräten (z. B. einem Raspberry Pi als Server oder als Anzeige) besser ausschalten: Dann ersetzt ein Programm die Seite im einen Fenster.",
+      desktop_tray: "Neben der Uhr",
+      desktop_tray_hint: "Was der Infobereich zeigt. Ein Klick öffnet die passende Seite.",
+      tray_notifications: "Benachrichtigungen",
+      tray_updates: "Updates",
+      tray_repairs: "Reparaturen",
+      tray_cpu: "Prozessor (%)",
+      tray_ram: "Arbeitsspeicher (%)",
+      tray_user: "Benutzer",
+      tray_peek: "Desktop anzeigen (Rand)",
+      desktop_clock_date: "Datum unter der Uhrzeit",
+      desktop_clock_seconds: "Sekunden",
+      desktop_tray_entities: "Entitäten",
+      desktop_tray_entities_hint: "Bis zu vier Werte neben der Uhr, z. B. die Außentemperatur. Ein Klick öffnet die Entität.",
+      desktop_entity_add: "Entität hinzufügen",
+      desktop_entity_remove: "Entität entfernen",
+      desktop_apps: "Programme",
+      desktop_apps_hint: "Auf dem Desktop heftet ein Rechtsklick (oder langes Drücken) auf ein Programm im Startmenü es an die Taskleiste oder legt es auf den Desktop. Dort lassen sich Symbole und angeheftete Programme auch per Drag & Drop verschieben. Hier werden sie sortiert und entfernt.",
+      desktop_pinned: "An der Taskleiste",
+      desktop_icons: "Symbole auf dem Desktop",
+      desktop_app_add: "Programm hinzufügen …",
+      desktop_none: "Noch nichts",
+      desktop_widgets: "Widgets",
+      desktop_widgets_hint: "Auf dem Desktop werden Widgets an ihrer Titelzeile verschoben. Ein Rechtsklick (oder langes Drücken) auf den Desktop fügt auch eins hinzu. Eine Karte aus Home Assistant wählst und richtest du mit dem Kartenmenü und Karteneditor von Home Assistant ein.",
+      desktop_widget_add: "Widget hinzufügen",
+      desktop_widget_remove: "Widget entfernen",
+      desktop_widget_type: "Art",
+      desktop_widget_title: "Titel",
+      desktop_widget_width: "Breite (px)",
+      desktop_widget_values: "Werte",
+      desktop_widget_chart: "Verlauf anzeigen",
+      desktop_widget_entities: "Entitäten",
+      desktop_widget_entity_add: "Entität hinzufügen",
+      desktop_w_system: "Systemmonitor",
+      desktop_w_updates: "Updates",
+      desktop_w_repairs: "Reparaturen",
+      desktop_w_entities: "Entitäten",
+      desktop_w_clock: "Uhr",
+      desktop_w_card: "Karte aus Home Assistant",
+      desktop_card_add: "Karte aus Home Assistant …",
+      desktop_card_edit: "Karte bearbeiten",
+      desktop_card_failed: "Der Karteneditor ließ sich nicht öffnen",
+      desktop_sys_cpu: "Prozessor",
+      desktop_sys_ram: "Arbeitsspeicher",
+      desktop_sys_disk: "Speicher",
+      desktop_note: "Taskleiste, Programme und Widgets gelten für jeden Browser mit Desktop-Ansicht. Dunkel oder hell richtet sich nach Home Assistant.",
+      desktop_demo_window: "Geräte & Dienste",
+      desktop_demo_auto: "Automationen & Szenen",
       preview_before: "Vorher",
       transfer_all: "Komplette Konfiguration",
       sidebar_transfer_hint: "Exportieren speichert Layout, Einträge und Aussehen der Seitenleiste als .json-Datei. Importieren liest so eine Datei wieder ein. Betroffen ist nur die Seitenleiste, Theme, Header und HA-Settings bleiben unberührt.",
@@ -4727,7 +4980,7 @@
       info_sidebar: "<p>Hier richtest du die Seitenleiste nach deinen Wünschen ein:</p><p><strong>Layout</strong>: 1 bis 4 Spalten (eingeklappt 1 bis 3), Abstand, Breite ausgeklappt und eingeklappt, Größe der Einträge, ein Neustart-Button, Einstellungen, Benachrichtigungen und Benutzer im Raster sowie das Ausblenden der ganzen Sidebar (kiosk-mode).</p><p><strong>Einträge</strong>: per Ziehen sortieren – auch direkt im Vorschaubild –, umbenennen, eigene Icons, Farben und Spaltenbreite je Eintrag, ausblenden, Gruppen zum Zuklappen, Links zu beliebigen Seiten von Home Assistant oder Webadressen und PopUp-Links, die ein Fenster mit mehreren Seiten, einer Lovelace-Karte aus deinem Dashboard oder einer Webseite öffnen.</p><p><strong>Aussehen</strong>: Hintergrund und Verlauf, Hover, Text- und Iconfarben, Schrift, Rahmen je Seite, Ecken je Ecke, die Benachrichtigungsleiste und die Theme-Farben der Sidebar.</p>",
       info_theme: "<p>Färbt Home Assistant selbst ein – Dashboards, Dialoge und Einstellungsseiten – als echtes Theme mit {n} Variablen, getrennt für Hell und Dunkel, dazu die {p} Stufen der Primärfarbe, die automatisch berechnet werden.</p><p><strong>Vorschau</strong>: Jede Kachel und jedes Element darin ist anklickbar – Schalter, Buttons, Zustandsfarben, Tabellenzeilen, Diagrammfarben, Code … – und öffnet rechts genau die passenden Felder.</p><p><strong>Umfang</strong>: Karten, Schrift, Zustands- und Statusfarben, Tabellen, Eingabefelder, Dialoge und Code-Editor bis hin zu Diagrammen, Energie, Wetter sowie den Design-Tokens und Schaltern von Home Assistant 2026.10.</p><p><strong>Werkzeuge</strong>: Farbpalette aus einer Hauptfarbe, fertige Vorlagen, Schatten-Baukasten, Kontrast-Prüfung, Schnellfarben, Dashboard-Hintergrund als Farbe, Verlauf oder Bild sowie YAML-Export und -Import.</p>",
       info_header: "<p>Kümmert sich um das Headermenu der Dashboards, bis hin zum kompletten Ausblenden (kiosk-mode, auch als Schalter-Entität).</p><p><strong>Aussehen</strong>: Farbe oder Verlauf, Deckkraft und Weichzeichner, Höhe, Rahmen und Ecken, Titel- und Icongröße, Farben und Rahmen der Reiter und Buttons – oder eine der Vorlagen <em>Glas</em>, <em>Schlank</em> und <em>Abgesetzt</em>.</p><p><strong>Buttons</strong>: die vier Buttons von Home Assistant einzeln ausblenden, davor eigene: Neustart, Links, Sensoren (der Zustand einer beliebigen Entität) sowie CPU, RAM und Speicher.</p><p><strong>Theme-Farben der Kopfzeile</strong>: die Theme-Variablen der Leiste, auch für den Bearbeiten-Modus eines Dashboards.</p>",
-      info_settings: "<p>Gestaltet die Seiten von Home Assistant selbst:</p><p><strong>Einstellungsseite</strong>: die Menüpunkte als Boxen in eigenen Farben, in Spalten oder als Kacheln, in eigener Reihenfolge und mit eigenem Namen, Untertitel und Farben je Punkt – auch auf der Profilseite. Dazu eine Favoriten-Leiste, ein Systemmonitor mit Prozessor, Arbeitsspeicher, Speicher und bis zu sechs eigenen Entitäten, das letzte Backup mit <em>Backup jetzt erstellen</em> und eine Übersicht mit Zählern.</p><p><strong>Geräte &amp; Dienste</strong>: Integrationen und Apps als schmale Liste in 1 bis 3 Spalten; die Seite einer einzelnen Integration zieht mit eigener Zeilenhöhe mit.</p><p><strong>Tabellen</strong>: Gruppenköpfe, Streifen, Zeilenhintergrund, Schriftgröße und Maus-Hover.</p>",
+      info_settings: "<p>Gestaltet die Seiten von Home Assistant selbst:</p><p><strong>Einstellungsseite</strong>: Menüpunkte als Boxen oder Kacheln in eigenen Farben, Reihenfolge und Namen – auch auf der Profilseite. Dazu Favoriten, Systemmonitor, letztes Backup und Zähler.</p><p><strong>Desktop</strong>: die Einstellungen wie am PC – Taskleiste, Startmenü, mehrere Fenster gleichzeitig und Widgets, je Browser einschaltbar.</p><p><strong>Geräte &amp; Dienste</strong>: Integrationen als schmale Liste in 1 bis 3 Spalten.</p><p><strong>Tabellen</strong>: Gruppenköpfe, Streifen, Hintergrund, Schriftgröße und Hover.</p>",
       info_tip: "<strong>Tipp:</strong> Auf der Theme-Seite erzeugt <strong>Farbpalette wählen</strong> aus einer einzigen Hauptfarbe einen kompletten Farbsatz. Das Uhr-Symbol oben rechts öffnet den <strong>Verlauf</strong> der letzten gespeicherten Stände – mit einem Klick holst du einen früheren Stand zurück in die Seite.",
       info_important: "<strong>Wichtig:</strong> Zwei Schalter stehen dir auch als Entitäten in Home Assistant unter dem Gerät <strong>HA Style Hub</strong> zur Verfügung: das Ausblenden von Header und Sidebar (kiosk-mode). Damit kannst du diese Funktionen als Button auf ein Dashboard legen oder direkt in Automationen nutzen.",
       info_note: "<strong>Info:</strong> Jede Änderung ist sofort in der Vorschau zu sehen – gespeichert wird sie erst mit klick auf <strong>Speichern</strong>. Mit <strong>Verwerfen</strong> holst du den zuletzt gespeicherten Stand zurück. Leere Felder bedeuten immer „Lass es, wie es ist“ – du füllst also nur aus, was du wirklich ändern willst. Sollte doch mal etwas schiefgehen, setzt <strong>Alles zurücksetzen</strong> weiter unten auf dieser Seite alles wieder auf den Standard zurück. Über das <strong>Export/Import-Symbol</strong> oben rechts sicherst du jeden Bereich einzeln oder alles zusammen.",
@@ -5055,7 +5308,7 @@
       popup_web_invalid: "Das ist keine g\u00fcltige Webadresse: Sie muss mit https:// oder http:// beginnen und darf keine Leer- oder Sonderzeichen enthalten (h\u00f6chstens 500 Zeichen).",
       popup_web_mixed: "Home Assistant ist mit https ge\u00f6ffnet \u2013 der Browser blockiert darin eine http://-Seite. Bitte eine https://-Adresse verwenden.",
       popup_web_ok: "Das Fenster zeigt die Seite von {host}.",
-      popup_web_hint: "Das Fenster zeigt die Seite dieser Adresse direkt in Home Assistant, wie ein kleiner Browser. Viele Webseiten verbieten, in anderen Seiten eingebettet zu werden, und bleiben leer \u2013 daf\u00fcr besser Links nehmen. Dienste im eigenen Netz funktionieren oft, wenn sie das Einbetten erlauben (z. B. Grafana: allow_embedding).",
+      popup_web_hint: "Das Fenster zeigt die Seite dieser Adresse direkt in Home Assistant, wie ein kleiner Browser. Viele Webseiten verbieten, in anderen Seiten eingebettet zu werden und bleiben leer \u2013 daf\u00fcr besser Links nehmen. Dienste im eigenen Netz funktionieren oft, wenn sie das Einbetten erlauben (z. B. Grafana: allow_embedding).",
       popup_web_use_hint: "In Home Assistant \u00f6ffnet ein Klick auf den Eintrag das Fenster mit der Seite. Der Pfeil im Kopf \u00f6ffnet sie in einem neuen Tab, das Kreuz oder ein Klick daneben schlie\u00dft das Fenster. Die Seite kann Links in neuen Tabs \u00f6ffnen, aber die Seite von Home Assistant selbst nicht umleiten.",
       popup_web_preview: "{host} \u2013 Home Assistant zeigt hier die Seite",
       popup_web_none: "Noch keine Webadresse \u2013 unter Eintr\u00e4ge eine eintragen.",
@@ -5134,7 +5387,7 @@
       tab_header: "Header",
       theme_import_title: "Theme importieren",
       theme_import_hint:
-        "Theme-Datei w\u00e4hlen oder ihren Inhalt einf\u00fcgen - ein Export von hier, eine Datei aus deinem themes-Ordner oder der themes-Block der configuration.yaml. \u00dcbernommen wird nur, was diese Seite auch anbietet, alles andere bleibt liegen. Das aktuelle Theme wird ersetzt, der Name bleibt stehen, und gespeichert wird erst mit \u201eSpeichern\u201c.",
+        "Theme-Datei w\u00e4hlen oder ihren Inhalt einf\u00fcgen - ein Export von hier, eine Datei aus deinem themes-Ordner oder der themes-Block der configuration.yaml. \u00dcbernommen wird nur, was diese Seite auch anbietet, alles andere bleibt liegen. Das aktuelle Theme wird ersetzt, der Name bleibt stehen und gespeichert wird erst mit \u201eSpeichern\u201c.",
       theme_import_file: "Datei w\u00e4hlen",
       theme_keep_refs: "Verweise behalten statt auflösen",
       theme_keep_refs_hint: "Aus: Felder, die eine eigene Variable nutzen (var(--my-accent-color)), bekommen deren Wert \u2013 geändert wird danach im Feld. An: Das Feld behält var(--my-…) und folgt der Variable unter Eigene Variablen \u2013 einmal dort ändern wirkt in allen Feldern, die sie nutzen.",
@@ -5236,7 +5489,7 @@
       header_link_up: "Nach vorn",
       header_link_down: "Nach hinten",
       header_presets_hint:
-        "Ein fertiges Aussehen mit einem Klick. Die Vorlage f\u00fcllt die Felder dieser Seite; ob die Leiste ausgeblendet ist, bleibt wie es ist, und gespeichert wird erst mit \u201eSpeichern\u201c.",
+        "Ein fertiges Aussehen mit einem Klick. Die Vorlage f\u00fcllt die Felder dieser Seite; ob die Leiste ausgeblendet ist, bleibt wie es ist und gespeichert wird erst mit \u201eSpeichern\u201c.",
       header_preset_confirm:
         "Die Felder der Kopfzeile mit dieser Vorlage f\u00fcllen? Was jetzt drinsteht, geht dabei verloren.",
       header_preset_done: "Vorlage {name} \u00fcbernommen",
@@ -5246,7 +5499,7 @@
         "Exportieren speichert diese Einstellungen als .json-Datei - praktisch als Sicherung oder um ein Aussehen weiterzugeben. Importieren liest so eine Datei wieder ein. Betroffen ist nur die Kopfzeile, Seitenleiste und Theme bleiben unber\u00fchrt.",
       header_import_title: "Kopfzeile importieren",
       header_import_hint:
-        "Datei w\u00e4hlen oder ihren Inhalt einf\u00fcgen - ein Export von hier oder ein vollst\u00e4ndiger HA-Style-Hub-Export, aus dem nur der Kopfzeilen-Teil gelesen wird. Ob die Leiste ausgeblendet ist, bleibt unver\u00e4ndert, und gespeichert wird erst mit \u201eSpeichern\u201c.",
+        "Datei w\u00e4hlen oder ihren Inhalt einf\u00fcgen - ein Export von hier oder ein vollst\u00e4ndiger HA-Style-Hub-Export, aus dem nur der Kopfzeilen-Teil gelesen wird. Ob die Leiste ausgeblendet ist, bleibt unver\u00e4ndert und gespeichert wird erst mit \u201eSpeichern\u201c.",
       header_import_empty: "Darin stecken keine Kopfzeilen-Einstellungen.",
       header_import_done: "{taken} Werte \u00fcbernommen",
       header_import_done_one: "Ein Wert \u00fcbernommen",
@@ -5265,12 +5518,12 @@
       tab_indicator_color: "Strich unter dem gew\u00e4hlten Reiter",
       theme_presets: "Vorlagen",
       theme_presets_hint:
-        "Ein fertiges Aussehen f\u00fcr beide Modi mit einem Klick. Die Vorlage f\u00fcllt nur die Felder dieser Seite - danach bleibt jeder Wert \u00e4nderbar, und gespeichert wird erst mit \u201eSpeichern\u201c.",
+        "Ein fertiges Aussehen f\u00fcr beide Modi mit einem Klick. Die Vorlage f\u00fcllt nur die Felder dieser Seite - danach bleibt jeder Wert \u00e4nderbar und gespeichert wird erst mit \u201eSpeichern\u201c.",
       theme_preset_confirm:
         "Alle Felder beider Modi mit dieser Vorlage f\u00fcllen? Was jetzt drinsteht, geht dabei verloren.",
       theme_preset_done: "Vorlage {name} \u00fcbernommen",
       palette_hint:
-        "W\u00e4hle eine Hauptfarbe, und die Farben f\u00fcr beide Modi werden daraus abgeleitet: Prim\u00e4rfarbe, Hintergr\u00fcnde, Text, Kopfzeile, Icons, Regler und Badges. Die Texte werden so gew\u00e4hlt, dass sie lesbar bleiben. Rahmen, Schatten, Schrift und die Statusfarben (Fehler, Warnung, Erfolg, Hinweis) bleiben, wie sie sind. Gespeichert wird erst mit \u201eSpeichern\u201c.",
+        "W\u00e4hle eine Hauptfarbe und die Farben f\u00fcr beide Modi werden daraus abgeleitet: Prim\u00e4rfarbe, Hintergr\u00fcnde, Text, Kopfzeile, Icons, Regler und Badges. Die Texte werden so gew\u00e4hlt, dass sie lesbar bleiben. Rahmen, Schatten, Schrift und die Statusfarben (Fehler, Warnung, Erfolg, Hinweis) bleiben, wie sie sind. Gespeichert wird erst mit \u201eSpeichern\u201c.",
       palette_main: "Hauptfarbe",
       palette_tint: "Hintergr\u00fcnde",
       palette_tint_neutral: "Neutral (fast grau)",
@@ -5291,7 +5544,7 @@
       history_button: "Verlauf",
       history_title: "Verlauf",
       history_hint:
-        "Die zuletzt gespeicherten St\u00e4nde, der neueste oben. \u201eWiederherstellen\u201c l\u00e4dt einen Stand in die Seite - gespeichert wird erst mit \u201eSpeichern\u201c, und \u201eVerwerfen\u201c nimmt es zur\u00fcck. Das Ausblenden von Kopfzeile und Sidebar bleibt, wie es gerade ist: das sind Schalter und kein Teil eines Aussehens.",
+        "Die zuletzt gespeicherten St\u00e4nde, der neueste oben. \u201eWiederherstellen\u201c l\u00e4dt einen Stand in die Seite - gespeichert wird erst mit \u201eSpeichern\u201c und \u201eVerwerfen\u201c nimmt es zur\u00fcck. Das Ausblenden von Kopfzeile und Sidebar bleibt, wie es gerade ist: das sind Schalter und kein Teil eines Aussehens.",
       history_loading: "Lade ...",
       history_empty: "Noch nichts da - die Liste f\u00fcllt sich mit jedem Speichern.",
       tab_settings: "HA-Settings",
@@ -5530,7 +5783,7 @@
       heading_uppercase: "Gro\u00dfbuchstaben",
       hide_sidebar: "Sidebar ausblenden (kiosk-mode)",
       hide_sidebar_hint:
-        "Die ganze Seitenleiste verschwindet und der Inhalt daneben bekommt den Platz. Dieses Panel bleibt unter /ha-style-hub erreichbar, und dieselbe Einstellung gibt es als Schalter in Home Assistant (Ger\u00e4t \u201eHA Style Hub\u201c) - aussperren kann man sich damit also nicht.",
+        "Die ganze Seitenleiste verschwindet und der Inhalt daneben bekommt den Platz. Dieses Panel bleibt unter /ha-style-hub erreichbar und dieselbe Einstellung gibt es als Schalter in Home Assistant (Ger\u00e4t \u201eHA Style Hub\u201c) - aussperren kann man sich damit also nicht.",
       advanced_transfer_hint:
         "Exportieren speichert die komplette Konfiguration - Seitenleiste, Theme, Header und HA-Settings - als .json-Datei. Importieren liest so eine Datei wieder ein.",
       reset_title: "Alles zur\u00fccksetzen",
@@ -5735,6 +5988,8 @@
       diag_header_pos: "Position",
       diag_theme_used: "in Benutzung",
       diag_device: "Dieses Ger\u00e4t",
+      diag_desktop: "Desktop-Ansicht",
+      diag_windows: "Fenster",
       diag_no_overscroll: "kein Nachfedern",
       diag_no_select: "keine Auswahl",
       diag_others: "Andere Werkzeuge",
@@ -5765,7 +6020,7 @@
       css_example_expanded: "nur im ausgeklappten Zustand",
       enabled: "HA Style Hub aktiv",
       enabled_hint:
-        "Der Hauptschalter: Aus hei\u00dft, die Integration \u00e4ndert nichts mehr an Sidebar, Header und den HA-Settings-Seiten. Ein unter Theme eingetragenes Theme bleibt davon unberührt - es gehört nach dem Eintragen Home Assistant, und wer es im Profil gewählt hat, behält es.",
+        "Der Hauptschalter: Aus hei\u00dft, die Integration \u00e4ndert nichts mehr an Sidebar, Header und den HA-Settings-Seiten. Ein unter Theme eingetragenes Theme bleibt davon unberührt - es gehört nach dem Eintragen Home Assistant und wer es im Profil gewählt hat, behält es.",
       debug: "Debug-Ausgaben in der Browser-Konsole",
       debug_hint:
         "F\u00fcr Sidebar, Theme, Header und HA-Settings: Die Browser-Konsole (F12) zeigt, was die Integration auf der Seite gefunden und angewendet hat. Hilfreich, wenn etwas nicht so aussieht wie eingestellt.",
@@ -5919,6 +6174,8 @@
           : COUNT_ITEMS.slice(),
         menu_items: cleanMenuItems(isObject(data.settings) ? data.settings.menu_items : null),
         monitor_sensors: cleanSensors(isObject(data.settings) ? data.settings.monitor_sensors : null),
+        // 1.6.4: Listen der Desktop-Ansicht als eigene Kopie
+        ...desktopLists(isObject(data.settings) ? data.settings : null),
       }),
       theme: themeSection(data.theme),
       order: Array.isArray(data.order)
@@ -6799,7 +7056,7 @@
 
     /* ------------------------------------------------------- preview */
     /* Deliberately built by hand instead of with real Home Assistant cards:
-       the preview has to show unsaved values, and a real card would follow
+       the preview has to show unsaved values and a real card would follow
        the theme that is currently active, not the one being edited. */
     .preview {
       display: grid; gap: 16px; align-items: start;
@@ -6981,8 +7238,8 @@
       /* Feste Hoehe: das Fenster. Gibt Home Assistant eine eigene Hoehe vor,
          gilt die (max-height). So waechst das Vorschaubild nicht mit der
          Feldspalte - die scrollt in sich. */
-      height: 100vh;
-      height: 100dvh;
+      /* 1.6.4: im Fenster der Desktop-Ansicht die Hoehe des Fensters */
+      height: var(--hsh-panel-height, 100vh);
       max-height: 100%;
       container-type: inline-size;
       background: var(--primary-background-color, #f5f5f5);
@@ -7012,6 +7269,12 @@
       --sh-warn: var(--warning-color, #ff9800);
       --sh-err: var(--error-color, #db4437);
     }
+    @supports (height: 100dvh) {
+      :host {
+        height: var(--hsh-panel-height, 100dvh);
+      }
+    }
+
     * { box-sizing: border-box; }
     [hidden] { display: none !important; }
     button { font: inherit; color: inherit; }
@@ -8439,6 +8702,108 @@
     .sensor-list .sensor-foot { grid-column: 1 / -1; display: flex; align-items: center; gap: 4px; }
     .sensor-list .sensor-now { flex: 1 1 auto; color: var(--sh-muted); font-family: var(--sh-mono); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .sensor-list .sensor-empty { color: var(--sh-muted); font-size: 13px; padding: 4px 2px; }
+    /* 1.6.4: Desktop-Ansicht */
+    .desk-switch { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 10px 12px; margin-bottom: 10px;
+      border: 1px solid var(--sh-line); border-radius: 12px; }
+    .desk-switch label.check { margin: 0; width: 100%; }
+    .desk-on { padding: 10px 12px; border: 1px solid var(--sh-line); border-radius: 12px; margin: 4px 0 10px; }
+    .desk-cap { margin: 14px 0 6px; font-size: 13px; font-weight: 700; }
+    .desk-add { width: 100%; margin-top: 8px; height: 36px; border-radius: 8px; border: 1px solid var(--sh-line-strong);
+      background: var(--sh-input, transparent); color: var(--sh-text); padding: 0 8px; font: inherit; font-size: 14px; }
+    .desk-add:disabled { opacity: .5; }
+    .desk-list, .desk-widgets { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+    .desk-row { display: flex; align-items: center; gap: 8px; }
+    .desk-row input { flex: 1 1 auto; min-width: 0; }
+    .desk-row .sensor-now { flex: 0 1 40%; color: var(--sh-muted); font-family: var(--sh-mono); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .desk-list .sensor-empty, .desk-widgets .sensor-empty, .desk-apps .sensor-empty { color: var(--sh-muted); font-size: 13px; padding: 4px 2px; }
+    .desk-wg { border: 1px solid var(--sh-line); border-radius: 12px; padding: 8px 12px 12px; display: flex; flex-direction: column; gap: 8px; }
+    .desk-wg-head { display: flex; align-items: center; gap: 4px; }
+    .desk-wg-head strong { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .desk-wg-fields { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, .8fr); }
+    .desk-wg-fields label.field { flex-direction: column; align-items: stretch; gap: 4px; margin: 0; }
+    .desk-wg-fields label.field > span { font-size: 12px; }
+    .desk-wg-fields input, .desk-wg-fields select { width: 100%; min-width: 0; }
+    .desk-wg-items, .desk-wg-ents { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; }
+    .desk-wg-ents { flex-direction: column; align-items: stretch; gap: 6px; }
+    .desk-wg-items .cap, .desk-wg-ents .cap { font-size: 12px; font-weight: 700; width: 100%; }
+    .desk-wg-items label.check { margin: 0; padding: 2px 0; }
+    .desk-wg-ents .btn { align-self: flex-start; }
+    /* Vorschaubild */
+    .stage[data-pane-cur="desktop"] .spm-head { display: none; }
+    .stage[data-pane-cur="desktop"][data-desk-full] .hm-side { display: none; }
+    .sp-pane[data-pane="desktop"][data-current] { padding: 0; display: flex; flex: 1; min-height: 0; }
+    .dpv {
+      --dpv-tb: 30px;
+      position: relative; flex: 1; min-height: 340px; overflow: hidden; border-radius: 0 0 var(--sh-stage-r, 12px) 0;
+      background: var(--dpv-wall, radial-gradient(70% 60% at 18% 12%, rgba(40, 120, 170, 0.55), transparent 62%), radial-gradient(60% 55% at 88% 92%, rgba(24, 140, 130, 0.45), transparent 58%), linear-gradient(155deg, #0b1422, #12202f 52%, #0b1b23));
+      background-size: cover; background-position: center; color: #eef1f5; font-size: 12px;
+    }
+    .dpv-wall { position: absolute; inset: 0 0 var(--dpv-tb) 0; }
+    .dpv[data-pos="top"] .dpv-wall { inset: var(--dpv-tb) 0 0 0; }
+    .dpv-icons { position: absolute; left: 10px; top: 10px; display: grid; gap: 10px; z-index: 1; }
+    .dpv-logo { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -54%); display: none; color: #18BCF2;
+      filter: drop-shadow(0 0 14px rgba(24, 188, 242, 0.5)); }
+    .dpv-logo::before { content: ""; position: absolute; inset: -55%; border-radius: 50%; background: radial-gradient(closest-side, rgba(24, 188, 242, 0.25), transparent 72%); }
+    .dpv-logo ha-icon { position: relative; --mdc-icon-size: 92px; display: block; }
+    .dpv[data-logo] .dpv-logo { display: block; }
+    .dpv-icon { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 64px; text-align: center; text-shadow: 0 1px 2px rgba(0,0,0,.7); }
+    .dpv-icon small { font-size: 10px; line-height: 1.15; }
+    .dpv-tile { width: 30px; height: 30px; border-radius: 9px; background: var(--c, #546e7a); display: grid; place-items: center; color: #fff; flex: none; }
+    .dpv-tile ha-icon { --mdc-icon-size: 18px; display: block; }
+    .dpv-win { position: absolute; left: 14%; top: 8%; width: 42%; height: 72%; border-radius: 9px; background: #1c2026; box-shadow: 0 12px 30px rgba(0,0,0,.45); overflow: hidden; display: flex; flex-direction: column; }
+    .dpv-bar { height: 26px; display: flex; align-items: center; gap: 6px; padding: 0 8px; background: #23272e; font-size: 11px; color: #dfe3e8; }
+    .dpv-bar .dpv-tile { width: 16px; height: 16px; border-radius: 5px; }
+    .dpv-bar .dpv-tile ha-icon { --mdc-icon-size: 11px; }
+    .dpv-bar > span:not(.dpv-tile) { flex: 1; }
+    .dpv-bar i { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,.25); }
+    /* 1.6.4: das Fenster zeigt die Seite Geraete & Dienste mit den Werten aus
+       dem Tab "Geraete & Dienste" (eine verkleinerte Kopie der Vorschau dort) */
+    .dpv-body { flex: 1; position: relative; overflow: hidden; background: var(--primary-background-color, #111418); color: var(--primary-text-color, #e6e6e6); }
+    .dpv-page { position: absolute; left: 0; top: 0; width: 200%; transform: scale(.5); transform-origin: 0 0; padding: 0 16px 16px; box-sizing: border-box; pointer-events: none; }
+    .dpv-page .lpv { margin-top: 12px; }
+    /* 1.6.4: die Widgets aus "Widgets" - gleiche Anordnung wie auf dem Desktop */
+    .dpv-wgs { position: absolute; inset: 0; }
+    .dpv-wg { position: absolute; box-sizing: border-box; border-radius: 9px; padding: 6px 7px 7px; background: rgba(24, 28, 34, 0.62); box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); color: #eef1f5; overflow: hidden; }
+    .dpv-wg-h { display: flex; align-items: center; gap: 4px; font-size: 7.5px; letter-spacing: .04em; text-transform: uppercase; color: rgba(238,241,245,.66); font-weight: 600; }
+    .dpv-wg-h ha-icon { --mdc-icon-size: 9px; display: block; }
+    .dpv-wg-h span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .dpv-wg-b { margin-top: 5px; }
+    .dpv-wg[data-collapsed] .dpv-wg-b { display: none; }
+    .dpv-cells { display: grid; grid-template-columns: repeat(var(--n, 3), 1fr); gap: 3px; }
+    .dpv-cells span { background: rgba(255,255,255,.07); border-radius: 5px; padding: 4px 3px; font-size: 11px; font-weight: 600; text-align: center; }
+    .dpv-cells small { font-size: 6px; font-weight: 500; }
+    .dpv-cells i { display: block; height: 7px; margin-top: 2px; background: linear-gradient(transparent 40%, rgba(24,188,242,.35)), repeating-linear-gradient(90deg, transparent 0 3px, rgba(24,188,242,.0) 3px 4px); border-bottom: 1px solid rgba(24,188,242,.8); clip-path: polygon(0 80%, 15% 55%, 30% 70%, 45% 30%, 60% 60%, 75% 40%, 100% 65%, 100% 100%, 0 100%); }
+    .dpv-cells u { display: block; height: 3px; margin-top: 4px; border-radius: 2px; background: linear-gradient(90deg, #18bcf2 59%, rgba(255,255,255,.15) 59%); }
+    .dpv-wg p { height: 7px; margin: 5px 0 0; border-radius: 3px; background: rgba(255,255,255,.1); }
+    .dpv-wg .dpv-big { font-size: 20px; font-weight: 300; line-height: 1.1; }
+    .dpv-wg .dpv-small { font-size: 7px; opacity: .7; }
+    .dpv-wg .dpv-card { height: 34px; border-radius: 7px; background: var(--card-background-color, #1c1f24); display: flex; align-items: center; gap: 5px; padding: 0 7px; font-size: 8px; color: var(--primary-text-color, #e6e6e6); }
+    .dpv-wg .dpv-card ha-icon { --mdc-icon-size: 13px; color: var(--state-icon-color, #44739e); }
+    .dpv-wg .dpv-row { display: flex; align-items: center; gap: 4px; font-size: 7px; margin-top: 4px; opacity: .85; white-space: nowrap; overflow: hidden; }
+    .dpv-wg .dpv-row ha-icon { --mdc-icon-size: 9px; }
+    .dpv-tb { position: absolute; left: 0; right: 0; bottom: 0; height: var(--dpv-tb); display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      align-items: center; padding: 0 6px; background: var(--dpv-tb-bg, rgba(18, 21, 26, 0.74)); backdrop-filter: blur(10px); box-shadow: 0 -1px 0 rgba(255,255,255,.08); }
+    .dpv[data-pos="top"] .dpv-tb { top: 0; bottom: auto; }
+    .dpv[data-clear] .dpv-tb { background: transparent; backdrop-filter: none; box-shadow: none; }
+    .dpv-apps { display: flex; align-items: center; gap: 5px; }
+    .dpv[data-align="left"] .dpv-apps { grid-column: 1; justify-self: start; }
+    .dpv[data-align="center"] .dpv-apps { grid-column: 2; }
+    .dpv[data-align="right"] .dpv-tb { display: flex; }
+    .dpv[data-align="right"] .dpv-apps { margin-left: auto; }
+    .dpv-apps .dpv-tile { width: calc(var(--dpv-tb) * 0.66); height: calc(var(--dpv-tb) * 0.66); border-radius: 6px; }
+    .dpv-apps .dpv-tile ha-icon { --mdc-icon-size: calc(var(--dpv-tb) * 0.42); }
+    .dpv-start { color: #18BCF2; display: grid; place-items: center; }
+    .dpv-start ha-icon { --mdc-icon-size: calc(var(--dpv-tb) * 0.74); display: block; }
+    .dpv-tray { grid-column: 3; justify-self: end; display: flex; align-items: center; gap: 6px; }
+    .dpv-chips { display: flex; gap: 6px; align-items: center; }
+    .dpv-chip { display: inline-flex; align-items: center; gap: 2px; }
+    .dpv-chip ha-icon { --mdc-icon-size: 13px; display: block; }
+    .dpv-chip small { font-size: 9px; }
+    .dpv-clock { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.1; }
+    .dpv-clock b { font-size: 10px; font-weight: 500; }
+    .dpv-clock small { font-size: 8px; opacity: .7; }
+    .dpv-clock small[hidden] { display: none; }
+    .dpv[data-peek] .dpv-tray::after { content: ""; width: 4px; height: 60%; border-left: 1px solid rgba(255,255,255,.2); }
     .mpv[data-many] .mpv-grid { display: flex; flex-wrap: wrap; margin: 0 -1px -1px 0; }
     .mpv[data-many] .mpv-cell { flex: 1 1 110px; border-inline-start: 0; border-inline-end: 1px solid var(--divider-color);
       border-bottom: 1px solid var(--divider-color); }
@@ -10159,6 +10524,7 @@
       this._applyNarrow();
       this._selectTab(this._tab);
       Object.keys(this._secs).forEach((group) => this._selectSection(group, this._secs[group], false));
+      this._gotoFromDesktop();
       this._accordionTidy();
       this._applyViews();
       this._applyHeaderView();
@@ -10661,6 +11027,8 @@
         zoom: Number.isFinite(zoom) ? Math.min(160, Math.max(80, zoom)) : 100,
         no_overscroll: raw.no_overscroll === true,
         no_select: raw.no_select === true,
+        // 1.6.4: Desktop-Ansicht statt Einstellungsseite
+        desktop: raw.desktop === true,
       };
     }
 
@@ -10760,7 +11128,11 @@
             : `${t.diag_header_none} · ${d.header.lastSeen ? t.diag_header_last.replace("{page}", d.header.lastSeen) : t.diag_header_never}`
         } · ${t.diag_header_hidden} ${yes(d.header.hidden)} · ${t.diag_header_pos} ${d.header.position === "bottom" ? t.header_pos_bottom : t.header_pos_top}`,
         `Theme: ${t.diag_active} ${yes(d.theme.on)} · ${t.diag_theme_used} ${d.theme.active ? d.theme.active : t.diag_no}`,
-        `${t.diag_device}: Zoom ${d.device.zoom} % · ${t.diag_no_overscroll} ${yes(d.device.no_overscroll)} · ${t.diag_no_select} ${yes(d.device.no_select)}`,
+        `${t.diag_device}: Zoom ${d.device.zoom} % · ${t.diag_no_overscroll} ${yes(d.device.no_overscroll)} · ${t.diag_no_select} ${yes(d.device.no_select)} · ${t.diag_desktop} ${yes(d.device.desktop)}`,
+        // 1.6.4: Desktop-Ansicht - geladen, gerade sichtbar, offene Fenster
+        ...(d.desktop && d.desktop.version
+          ? [`${t.diag_desktop}: ${t.diag_active} ${yes(d.desktop.active)} · ${t.diag_windows} ${(d.desktop.windows || []).length}`]
+          : []),
         `${t.diag_others}: ${d.others.length ? d.others.join(", ") : t.diag_none}`,
       ];
       const text = lines.join("\n");
@@ -11268,6 +11640,796 @@
      * oder eine Tabelle; angeklickt wird Menuepunkte, Favoriten-Leiste oder
      * Systemmonitor. Rechts die Felder des gewaehlten Themas.
      */
+    /* ------------------------------------- 1.6.4: Desktop-Ansicht */
+
+    /** 1.6.4: "Desktop gestalten" im Startmenue - gleich die Unterseite Desktop zeigen. */
+    _gotoFromDesktop() {
+      let goto = "";
+      try {
+        goto = window.sessionStorage.getItem(GOTO_KEY) || "";
+        window.sessionStorage.removeItem(GOTO_KEY);
+      } catch (err) {
+        goto = "";
+      }
+      if (goto === "settings:desktop") {
+        this._selectTab("settings");
+        this._selectSection("settings", "desktop", true);
+      }
+    }
+
+    /** Die Felder der Desktop-Ansicht (Unterseite "Desktop" von HA-Settings). */
+    _desktopFields() {
+      const t = this._t;
+      const tray = DESKTOP_TRAY_KEYS.map(
+        (key) => `
+          <label class="check count-item">
+            <input type="checkbox" data-desk-tray="${key}" />
+            <span>${escapeHtml(t[`tray_${key}`])}</span>
+          </label>`
+      ).join("");
+      const widgetTypes = DESKTOP_WIDGET_TYPES.map((type) => `<option value="${type}">${escapeHtml(t[`desktop_w_${type}`])}</option>`).join("");
+      return `
+        <div id="desk-editor">
+          <p class="hint">${escapeHtml(t.desktop_hint)}</p>
+          <label class="check desk-on">
+            <input type="checkbox" data-device="desktop" />
+            <span>${escapeHtml(t.desktop_on)}<span class="sub">${escapeHtml(t.desktop_on_hint)}</span></span>
+          </label>
+          ${this._grp("settings:desk-taskbar", t.desktop_taskbar, `
+            <div class="stack">
+              ${this._seg("settings.desktop_taskbar_position", t.desktop_position, [
+                ["bottom", t.desktop_bottom],
+                ["top", t.desktop_top],
+              ])}
+              ${this._seg("settings.desktop_taskbar_align", t.desktop_align, [
+                ["left", t.desktop_align_left],
+                ["center", t.desktop_align_center],
+                ["right", t.desktop_align_right],
+              ])}
+              ${this._range("settings.desktop_taskbar_size", t.desktop_size, 36, 72, "px")}
+              ${this._check("settings.desktop_taskbar_transparent", t.desktop_transparent, t.desktop_transparent_hint)}
+              <div data-hide-when="settings.desktop_taskbar_transparent">
+                ${this._color("settings.desktop_taskbar_background", t.desktop_taskbar_color, null, t.desktop_auto)}
+              </div>
+            </div>`, { open: true })}
+          ${this._grp("settings:desk-wall", t.desktop_wall, `
+            <div class="stack">
+              ${this._color("settings.desktop_background", t.desktop_wall_color, null, t.desktop_wall_default)}
+              ${this._color("settings.desktop_background2", t.desktop_wall_color2, null, t.desktop_wall_none)}
+              <div id="desk-angle">${this._range("settings.desktop_background_angle", t.desktop_wall_angle, 0, 360, "°")}</div>
+              <small class="field-hint">${escapeHtml(t.desktop_wall_hint)}</small>
+              ${this._check("settings.desktop_logo", t.desktop_logo, t.desktop_logo_hint)}
+              ${this._field("settings.desktop_image", t.desktop_image, "text", 'placeholder="/local/wallpaper.jpg" spellcheck="false" autocomplete="off" maxlength="500"')}
+              <small class="field-hint">${escapeHtml(t.desktop_image_hint)}</small>
+              ${this._check("settings.desktop_sidebar", t.desktop_sidebar, t.desktop_sidebar_hint)}
+              ${this._check("settings.desktop_multi_window", t.desktop_multi, t.desktop_multi_hint)}
+            </div>`, { open: true })}
+          ${this._grp("settings:desk-tray", t.desktop_tray, `
+            <p class="hint">${escapeHtml(t.desktop_tray_hint)}</p>
+            <div class="count-grid">${tray}</div>
+            ${this._check("settings.desktop_clock_date", t.desktop_clock_date)}
+            ${this._check("settings.desktop_clock_seconds", t.desktop_clock_seconds)}
+            <div class="card-head hlinks-head">
+              <h3>${escapeHtml(t.desktop_tray_entities)}</h3>
+              <span class="badge-ext" id="desk-ent-count"></span>
+              <button type="button" class="icon-btn" data-desk-act="ent-add" title="${escapeHtml(t.desktop_entity_add)}">${glyph("mdi:plus", "+")}</button>
+            </div>
+            <p class="hint">${escapeHtml(t.desktop_tray_entities_hint)}</p>
+            <ul class="desk-list" id="desk-tray-entities"></ul>`, { open: false })}
+          ${this._grp("settings:desk-apps", t.desktop_apps, `
+            <p class="hint">${escapeHtml(t.desktop_apps_hint)}</p>
+            <h4 class="desk-cap">${escapeHtml(t.desktop_pinned)}</h4>
+            <ul class="mlist desk-apps" data-desk-list="desktop_pinned"></ul>
+            <select class="desk-add" data-desk-add="desktop_pinned" aria-label="${escapeHtml(t.desktop_app_add)}"></select>
+            <h4 class="desk-cap">${escapeHtml(t.desktop_icons)}</h4>
+            <ul class="mlist desk-apps" data-desk-list="desktop_icons"></ul>
+            <select class="desk-add" data-desk-add="desktop_icons" aria-label="${escapeHtml(t.desktop_app_add)}"></select>`, { open: false })}
+          ${this._grp("settings:desk-widgets", t.desktop_widgets, `
+            <p class="hint">${escapeHtml(t.desktop_widgets_hint)}</p>
+            <ul class="desk-widgets" id="desk-widgets"></ul>
+            <select class="desk-add" data-desk-add="widget" aria-label="${escapeHtml(t.desktop_widget_add)}">
+              <option value="">${escapeHtml(t.desktop_widget_add)} …</option>${widgetTypes}<option value="card">${escapeHtml(t.desktop_card_add)}</option>
+            </select>`, { open: false })}
+          ${this._grp("settings:desk-explorer", t.desktop_explorer, `
+            <p class="hint">${escapeHtml(t.desktop_explorer_hint)}</p>
+            <div class="count-grid">
+              <label class="check count-item"><input type="checkbox" checked disabled /><span>config</span></label>
+              ${DESKTOP_EXPLORER_ROOTS.map((key) => `
+              <label class="check count-item">
+                <input type="checkbox" data-desk-root="${key}" />
+                <span>${key}</span>
+              </label>`).join("")}
+            </div>
+            ${this._check("settings.desktop_explorer_hidden", t.desktop_explorer_hidden, t.desktop_explorer_hidden_hint)}`, { open: false })}
+          <small class="field-hint">${escapeHtml(t.desktop_note)}</small>
+        </div>`;
+    }
+
+    /** Das Vorschaubild der Desktop-Ansicht (nur angedeutet). */
+    _desktopStage() {
+      const t = this._t;
+      const tile = (color, icon) => `<span class="dpv-tile" style="--c:${color}">${glyph(icon, "")}</span>`;
+      const apps = [
+        ["#0D47A1", "mdi:devices", t.desktop_demo_window],
+        ["#518C43", "mdi:robot-outline", t.desktop_demo_auto],
+        ["#B1345C", "mdi:view-dashboard", "Dashboards"],
+        ["#3B808E", "mdi:update", t.desktop_w_updates],
+      ];
+      return `
+        <div class="dpv" id="desktop-preview">
+          <div class="dpv-wall">
+            <div class="dpv-logo">${glyph("mdi:home-assistant", "")}</div>
+            <div class="dpv-icons">${apps.map(([c, i, n]) => `<span class="dpv-icon">${tile(c, i)}<small>${escapeHtml(n)}</small></span>`).join("")}</div>
+            <div class="dpv-win">
+              <div class="dpv-bar">${tile("#0D47A1", "mdi:devices")}<span>${escapeHtml(t.desktop_demo_window)}</span><i></i><i></i><i></i></div>
+              <div class="dpv-body"><div class="dpv-page"></div></div>
+            </div>
+            <div class="dpv-wgs"></div>
+          </div>
+          <div class="dpv-tb">
+            <div class="dpv-apps"><span class="dpv-start">${glyph("mdi:home-assistant", "")}</span>${apps.map(([c, i]) => tile(c, i)).join("")}</div>
+            <div class="dpv-tray"><span class="dpv-chips"></span><span class="dpv-clock"><b>12:42</b><small>20.12.2026</small></span></div>
+          </div>
+        </div>`;
+    }
+
+    /** Vorschau der Desktop-Ansicht mit den Werten aus dem Panel. */
+    _updateDesktopPreview() {
+      const root = this.shadowRoot;
+      const box = root && root.getElementById("desktop-preview");
+      if (!box || !this._config) {
+        return;
+      }
+      const cfg = (this._before ? this._saved.settings : this._config.settings) || DEFAULT_SETTINGS;
+      const stage = box.closest('[data-stage="settings"]');
+      box.dataset.pos = cfg.desktop_taskbar_position === "top" ? "top" : "bottom";
+      box.dataset.align = ["left", "center", "right"].indexOf(cfg.desktop_taskbar_align) >= 0 ? cfg.desktop_taskbar_align : "center";
+      const size = Math.max(36, Math.min(72, Math.round(Number(cfg.desktop_taskbar_size) || 48)));
+      box.style.setProperty("--dpv-tb", `${Math.round(size * 0.62)}px`);
+      box.toggleAttribute("data-clear", cfg.desktop_taskbar_transparent === true);
+      const color = (raw) => (typeof raw === "string" && raw.trim() && !/[;{}<>\\]/.test(raw) ? raw.trim() : "");
+      const tb = color(cfg.desktop_taskbar_background);
+      if (tb && cfg.desktop_taskbar_transparent !== true) {
+        box.style.setProperty("--dpv-tb-bg", tb);
+      } else {
+        box.style.removeProperty("--dpv-tb-bg");
+      }
+      const one = color(cfg.desktop_background);
+      const two = color(cfg.desktop_background2);
+      const angle = Math.max(0, Math.min(360, Math.round(Number(cfg.desktop_background_angle)) || 0));
+      const wall = one && two ? `linear-gradient(${angle}deg, ${one}, ${two})` : one || two;
+      const angleBox = this.shadowRoot.getElementById("desk-angle");
+      if (angleBox) {
+        angleBox.hidden = !(one && two);
+      }
+      box.toggleAttribute("data-logo", cfg.desktop_logo !== false);
+      const image = typeof cfg.desktop_image === "string" && /^(\/(?!\/)|https?:\/\/)[^\s"'()\\<>]+$/i.test(cfg.desktop_image.trim()) ? cfg.desktop_image.trim() : "";
+      const layers = [];
+      if (image) {
+        layers.push(`url("${image}")`);
+      }
+      if (wall) {
+        layers.push(wall);
+      }
+      if (layers.length) {
+        box.style.setProperty("--dpv-wall", layers.join(", "));
+      } else {
+        box.style.removeProperty("--dpv-wall");
+      }
+      if (stage) {
+        stage.toggleAttribute("data-desk-full", cfg.desktop_sidebar !== true);
+      }
+      const tray = Array.isArray(cfg.desktop_tray) ? cfg.desktop_tray : [];
+      const icons = { notifications: "mdi:bell-outline", updates: "mdi:package-up", repairs: "mdi:wrench-outline", cpu: "mdi:cpu-64-bit", ram: "mdi:memory", user: "mdi:account-circle" };
+      const entities = Array.isArray(cfg.desktop_tray_entities) ? cfg.desktop_tray_entities.length : 0;
+      const chips = [];
+      for (let i = 0; i < Math.min(4, entities); i += 1) {
+        chips.push(`<span class="dpv-chip">${glyph("mdi:thermometer", "")}<small>21°</small></span>`);
+      }
+      DESKTOP_TRAY_KEYS.forEach((key) => {
+        if (tray.indexOf(key) >= 0 && icons[key]) {
+          chips.push(`<span class="dpv-chip">${glyph(icons[key], "")}</span>`);
+        }
+      });
+      const chipBox = box.querySelector(".dpv-chips");
+      const html = chips.join("");
+      if (chipBox && chipBox.__html !== html) {
+        chipBox.innerHTML = html;
+        chipBox.__html = html;
+      }
+      const clock = box.querySelector(".dpv-clock");
+      if (clock) {
+        clock.querySelector("b").textContent = cfg.desktop_clock_seconds === true ? "12:42:08" : "12:42";
+        clock.querySelector("small").hidden = cfg.desktop_clock_date === false;
+      }
+      box.toggleAttribute("data-peek", tray.indexOf("peek") >= 0);
+      // 1.6.4: Fenster mit der Seite Geraete & Dienste, Widgets wie eingestellt
+      const page = box.querySelector(".dpv-page");
+      const list = root.getElementById("list-preview");
+      if (page && list) {
+        const copy = list.cloneNode(true);
+        copy.removeAttribute("id");
+        copy.removeAttribute("data-spot");
+        copy.querySelectorAll("[id], [data-spot], [data-sel]").forEach((one) => {
+          one.removeAttribute("id");
+          one.removeAttribute("data-spot");
+          one.removeAttribute("data-sel");
+        });
+        page.replaceChildren(copy);
+      }
+      this._desktopPreviewWidgets(box, cfg);
+      if (!this._dpvObserver && typeof window.ResizeObserver === "function") {
+        // Erst sichtbar (Tab gewechselt) hat die Vorschau eine Groesse
+        this._dpvObserver = new window.ResizeObserver(() => {
+          const now = this.shadowRoot && this.shadowRoot.getElementById("desktop-preview");
+          if (now && this._config) {
+            this._desktopPreviewWidgets(now, (this._before ? this._saved.settings : this._config.settings) || DEFAULT_SETTINGS);
+          }
+        });
+      }
+      if (this._dpvObserver && box.__observed !== true) {
+        box.__observed = true;
+        this._dpvObserver.observe(box);
+      }
+    }
+
+    /**
+     * 1.6.4: Die Widgets der Vorschau - Inhalt angedeutet, Lage wie auf dem
+     * Desktop (Spalten, die nach oben fallen; eingeklappt nur die Kopfzeile).
+     */
+    _desktopPreviewWidgets(box, cfg) {
+      const layer = box.querySelector(".dpv-wgs");
+      if (!layer) {
+        return;
+      }
+      const t = this._t;
+      const widgets = (Array.isArray(cfg.desktop_widgets) ? cfg.desktop_widgets : []).filter((w) => w && typeof w === "object");
+      const legacy = { 220: 240, 260: 240, 300: 320, 340: 320, 400: 420, 440: 420, 600: 560 };
+      const meta = {
+        system: ["mdi:chart-areaspline", t.desktop_w_system],
+        updates: ["mdi:package-up", t.desktop_w_updates],
+        repairs: ["mdi:wrench-outline", t.desktop_w_repairs],
+        entities: ["mdi:format-list-bulleted", t.desktop_w_entities],
+        clock: ["mdi:clock-outline", t.desktop_w_clock],
+        card: ["mdi:cards-outline", t.desktop_w_card],
+      };
+      const sig = JSON.stringify([widgets, this._de]);
+      if (layer.__sig !== sig) {
+        layer.__sig = sig;
+        layer.innerHTML = widgets
+          .map((w) => {
+            const [icon, label] = meta[w.type] || meta.clock;
+            const card = w.type === "card" && w.card && typeof w.card === "object" ? w.card : null;
+            const raw = card && typeof card.type === "string" ? card.type : "";
+            let kind = raw.replace(/^custom:/, "");
+            if (raw && raw.indexOf("custom:") !== 0 && this._hass && typeof this._hass.localize === "function") {
+              kind = this._hass.localize(`ui.panel.lovelace.editor.card.${raw}.name`) || kind;
+            }
+            kind = kind.replace(/[-_]+/g, " ").replace(/^./, (c) => c.toUpperCase());
+            const name = w.title || (card ? kind || label : label);
+            const items = Array.isArray(w.items) ? w.items : [];
+            let body = "";
+            if (w.type === "system") {
+              const keys = items.length ? DESKTOP_SYSTEM_ITEMS.filter((key) => items.indexOf(key) >= 0) : DESKTOP_SYSTEM_ITEMS;
+              const sample = { cpu: "23", ram: "48", disk: "59" };
+              body = `<div class="dpv-cells" style="--n:${keys.length}">${keys
+                .map((key) => `<span>${sample[key]}<small>%</small>${key === "disk" ? "<u></u>" : w.chart === false ? "" : "<i></i>"}</span>`)
+                .join("")}</div>`;
+            } else if (w.type === "clock") {
+              body = `<div class="dpv-big">12:42</div><div class="dpv-small">${escapeHtml(this._de ? "Sonntag, 20. Dezember" : "Sunday, December 20")}</div>`;
+            } else if (w.type === "entities") {
+              body = (items.length ? items.slice(0, 5) : ["sensor.temperature"])
+                .map((id) => `<div class="dpv-row">${glyph("mdi:circle-medium", "")}<span>${escapeHtml(String(id))}</span></div>`)
+                .join("");
+            } else if (w.type === "card") {
+              body = `<div class="dpv-card">${glyph("mdi:cards-outline", "")}<span>${escapeHtml(kind || t.desktop_w_card)}</span></div>`;
+            } else if (w.type === "repairs") {
+              body = "<p></p>";
+            } else {
+              body = "<p></p><p></p><p></p>";
+            }
+            const tools = `${w.type === "card" ? glyph("mdi:pencil", "") : ""}${glyph(w.collapsed === true ? "mdi:chevron-down" : "mdi:chevron-up", "")}`;
+            const width = legacy[Math.round(Number(w.w) || 0)] || Math.round(Number(w.w) || 320);
+            return `<div class="dpv-wg" data-w="${width}" data-x="${Number(w.x) || 0}" data-y="${Number(w.y) || 0}"${w.collapsed === true ? " data-collapsed" : ""}><div class="dpv-wg-h">${glyph(icon, "")}<span>${escapeHtml(name)}</span>${tools}</div><div class="dpv-wg-b">${body}</div></div>`;
+          })
+          .join("");
+      }
+      const width = layer.clientWidth;
+      const height = layer.clientHeight;
+      if (!width || !height) {
+        return;
+      }
+      // Wie auf einem 1440 px breiten Bildschirm
+      const scale = width / 1440;
+      const pad = 12 * scale;
+      const gap = 12 * scale;
+      const items = [...layer.querySelectorAll(".dpv-wg")].map((node) => {
+        const w = Math.max(40, Number(node.dataset.w) * scale);
+        node.style.width = `${w}px`;
+        const left = Math.min(Math.max(Number(node.dataset.x) * width, pad), Math.max(pad, width - w - pad));
+        return { node, w, left, key: Number(node.dataset.y) * height };
+      });
+      items.forEach((one) => {
+        one.h = one.node.offsetHeight;
+      });
+      items.sort((a, b) => a.key - b.key || a.left - b.left);
+      const placed = [];
+      items.forEach((one) => {
+        let top = pad;
+        placed.forEach((other) => {
+          if (one.left < other.left + other.w && other.left < one.left + one.w) {
+            top = Math.max(top, other.top + other.h + gap);
+          }
+        });
+        one.top = top;
+        placed.push(one);
+        one.node.style.left = `${Math.round(one.left)}px`;
+        one.node.style.top = `${Math.round(top)}px`;
+      });
+    }
+
+    /** Was der Desktop ueber die Seiten weiss - fuer Namen und die Auswahl. */
+    _desktopApps() {
+      const out = [];
+      const seen = new Set();
+      const add = (group, one) => {
+        if (one && typeof one.path === "string" && LINK_PATH.test(one.path) && !seen.has(one.path)) {
+          seen.add(one.path);
+          out.push({ group, path: one.path, name: String(one.name || one.path).slice(0, 60) });
+        }
+      };
+      let cached = null;
+      try {
+        cached = JSON.parse(window.localStorage.getItem(DESKTOP_APPS_KEY) || "null");
+      } catch (err) {
+        cached = null;
+      }
+      const t = this._t;
+      if (cached && typeof cached === "object") {
+        ["settings", "system", "more"].forEach((key) => (Array.isArray(cached[key]) ? cached[key] : []).forEach((one) => add(key, one)));
+      }
+      if (!out.length) {
+        this._menuGroups().forEach((group) => group.forEach((one) => add("settings", one)));
+      }
+      const hass = this._hass;
+      if (hass && hass.panels) {
+        Object.values(hass.panels).forEach((panel) => {
+          if (!panel || typeof panel.url_path !== "string" || panel.url_path === "config" || panel.url_path === "profile") {
+            return;
+          }
+          const title = panel.title ? (hass.localize && hass.localize(`panel.${panel.title}`)) || panel.title : "";
+          if (title) {
+            add("panels", { path: `/${panel.url_path}`, name: title });
+          }
+        });
+      }
+      // 1.6.4: Tools des Desktops
+      DESKTOP_TOOLS.forEach((id) => {
+        const path = `tool:${id}`;
+        if (!seen.has(path)) {
+          seen.add(path);
+          out.push({ group: "tools", path, name: t[`desktop_tool_${id}`] });
+        }
+      });
+      return out.map((one) => Object.assign(one, { label: one.name }));
+    }
+
+    _desktopAppName(path) {
+      // 1.6.4: Ordner des Desktops (folder:<id>) mit ihrem Namen
+      const folder = /^folder:([a-z0-9]{1,16})$/.exec(String(path));
+      if (folder) {
+        const settings = this._config && this._config.settings;
+        const list = settings && Array.isArray(settings.desktop_folders) ? settings.desktop_folders : [];
+        const hit = list.find((one) => one && one.id === folder[1]);
+        return `${this._t.desktop_folder}: ${(hit && hit.name) || this._t.desktop_folder}`;
+      }
+      const hit = this._desktopApps().find((one) => one.path === path);
+      return hit ? hit.name : path;
+    }
+
+    /** Listen der Desktop-Ansicht neu zeichnen (Infobereich, Programme, Widgets). */
+    _renderDesktopLists() {
+      const root = this.shadowRoot;
+      const editor = root && root.getElementById("desk-editor");
+      if (!editor || !this._config) {
+        return;
+      }
+      const t = this._t;
+      const cfg = this._config.settings;
+      const states = (this._hass && this._hass.states) || {};
+      // Infobereich
+      const tray = Array.isArray(cfg.desktop_tray) ? cfg.desktop_tray : [];
+      editor.querySelectorAll("[data-desk-tray]").forEach((box) => {
+        box.checked = tray.indexOf(box.dataset.deskTray) >= 0;
+      });
+      const roots = Array.isArray(cfg.desktop_explorer_roots) ? cfg.desktop_explorer_roots : [];
+      editor.querySelectorAll("[data-desk-root]").forEach((box) => {
+        box.checked = roots.indexOf(box.dataset.deskRoot) >= 0;
+      });
+      const ents = Array.isArray(cfg.desktop_tray_entities) ? cfg.desktop_tray_entities : [];
+      const entList = root.getElementById("desk-tray-entities");
+      entList.innerHTML =
+        ents
+          .map((id, index) => {
+            const state = states[id];
+            const unit = state && state.attributes && state.attributes.unit_of_measurement;
+            const now = state ? `${state.state}${unit ? ` ${unit}` : ""}` : t.monitor_sensor_missing;
+            return `
+              <li class="desk-row" data-index="${index}">
+                <input type="text" list="sh-entities" data-desk-ent value="${escapeHtml(id)}" placeholder="sensor.outside_temperature" spellcheck="false" aria-label="${escapeHtml(t.desktop_tray_entities)}" />
+                <small class="sensor-now">${escapeHtml(now)}</small>
+                <button type="button" class="icon-btn warn" data-desk-act="ent-remove" title="${escapeHtml(t.desktop_entity_remove)}">${glyph("mdi:trash-can-outline", "&#10005;")}</button>
+              </li>`;
+          })
+          .join("") || `<li class="sensor-empty">${escapeHtml(t.desktop_none)}</li>`;
+      const count = root.getElementById("desk-ent-count");
+      if (count) {
+        count.textContent = `${ents.length} / 4`;
+      }
+      const addEnt = editor.querySelector('[data-desk-act="ent-add"]');
+      if (addEnt) {
+        addEnt.disabled = ents.length >= 4;
+      }
+      // Angeheftet und Symbole
+      const apps = this._desktopApps();
+      const groupName = { settings: t.desktop_pinned, system: "System", more: "…", panels: "Dashboards", tools: t.desktop_tools };
+      ["desktop_pinned", "desktop_icons"].forEach((key) => {
+        const list = Array.isArray(cfg[key]) ? cfg[key] : [];
+        const ul = editor.querySelector(`[data-desk-list="${key}"]`);
+        ul.innerHTML =
+          list
+            .map(
+              (path, index) => `
+              <li class="mentry" data-index="${index}">
+                <span class="row-title"><strong>${escapeHtml(this._desktopAppName(path))}</strong><small>${escapeHtml(path)}</small></span>
+                <button type="button" class="icon-btn" data-desk-act="app-up" ${index === 0 ? "disabled" : ""} title="up">${glyph("mdi:arrow-up", "&#9650;")}</button>
+                <button type="button" class="icon-btn" data-desk-act="app-down" ${index === list.length - 1 ? "disabled" : ""} title="down">${glyph("mdi:arrow-down", "&#9660;")}</button>
+                <button type="button" class="icon-btn warn" data-desk-act="app-remove" title="${escapeHtml(t.desktop_widget_remove)}">${glyph("mdi:trash-can-outline", "&#10005;")}</button>
+              </li>`
+            )
+            .join("") || `<li class="sensor-empty">${escapeHtml(t.desktop_none)}</li>`;
+        const select = editor.querySelector(`[data-desk-add="${key}"]`);
+        const max = key === "desktop_pinned" ? DESKTOP_PINNED_MAX : DESKTOP_ICONS_MAX;
+        const free = apps.filter((one) => list.indexOf(one.path) < 0);
+        const groups = ["settings", "system", "more", "panels", "tools"]
+          .map((group) => {
+            const items = free.filter((one) => one.group === group);
+            if (!items.length) {
+              return "";
+            }
+            const label = group === "settings" ? t.pane_page : groupName[group];
+            return `<optgroup label="${escapeHtml(label)}">${items.map((one) => `<option value="${escapeHtml(one.path)}">${escapeHtml(one.name)}</option>`).join("")}</optgroup>`;
+          })
+          .join("");
+        select.innerHTML = `<option value="">${escapeHtml(t.desktop_app_add)}</option>${groups}`;
+        select.disabled = list.length >= max || !free.length;
+      });
+      // Widgets
+      const widgets = Array.isArray(cfg.desktop_widgets) ? cfg.desktop_widgets : [];
+      const wl = root.getElementById("desk-widgets");
+      wl.innerHTML =
+        widgets
+          .map((w, index) => {
+            if (w.type === "card") {
+              const card = w.card && typeof w.card === "object" ? w.card : {};
+              const kind = typeof card.type === "string" ? card.type : "";
+              return `
+              <li class="desk-wg" data-index="${index}">
+                <div class="desk-wg-head">
+                  <strong>${escapeHtml(w.title || kind || t.desktop_w_card)}</strong>
+                  <button type="button" class="icon-btn" data-desk-act="wg-up" ${index === 0 ? "disabled" : ""} title="up">${glyph("mdi:arrow-up", "&#9650;")}</button>
+                  <button type="button" class="icon-btn" data-desk-act="wg-down" ${index === widgets.length - 1 ? "disabled" : ""} title="down">${glyph("mdi:arrow-down", "&#9660;")}</button>
+                  <button type="button" class="icon-btn warn" data-desk-act="wg-remove" title="${escapeHtml(t.desktop_widget_remove)}">${glyph("mdi:trash-can-outline", "&#10005;")}</button>
+                </div>
+                <div class="grid3 desk-wg-fields">
+                  <label class="field"><span>${escapeHtml(t.desktop_widget_type)}</span><input type="text" value="${escapeHtml(t.desktop_w_card + (kind ? ` · ${kind}` : ""))}" readonly /></label>
+                  <label class="field"><span>${escapeHtml(t.desktop_widget_title)}</span><input type="text" data-desk-wg="title" maxlength="40" value="${escapeHtml(w.title || "")}" placeholder="${escapeHtml(kind || t.desktop_w_card)}" /></label>
+                  <label class="field"><span>${escapeHtml(t.desktop_widget_width)}</span><input type="number" data-desk-wg="w" min="180" max="${DESKTOP_CARD_WIDTH_MAX}" step="10" value="${escapeHtml(String(w.w || 320))}" /></label>
+                </div>
+                <button type="button" class="btn sm" data-desk-act="wg-card-edit">${glyph("mdi:card-bulleted-settings-outline", "")}${escapeHtml(t.desktop_card_edit)}</button>
+              </li>`;
+            }
+            const type = DESKTOP_WIDGET_TYPES.indexOf(w.type) >= 0 ? w.type : "clock";
+            const items = Array.isArray(w.items) ? w.items : [];
+            let extra = "";
+            if (type === "system") {
+              extra = `
+                <div class="desk-wg-items"><span class="cap">${escapeHtml(t.desktop_widget_values)}</span>${DESKTOP_SYSTEM_ITEMS.map(
+                  (key) => `<label class="check"><input type="checkbox" data-desk-sys="${key}" ${!items.length || items.indexOf(key) >= 0 ? "checked" : ""} /><span>${escapeHtml(t[`desktop_sys_${key}`])}</span></label>`
+                ).join("")}<label class="check"><input type="checkbox" data-desk-chart ${w.chart === false ? "" : "checked"} /><span>${escapeHtml(t.desktop_widget_chart)}</span></label></div>`;
+            } else if (type === "entities") {
+              extra = `
+                <div class="desk-wg-ents"><span class="cap">${escapeHtml(t.desktop_widget_entities)}</span>
+                  ${items
+                    .map(
+                      (id, i) => `<div class="desk-row" data-ent="${i}"><input type="text" list="sh-entities" data-desk-wgent value="${escapeHtml(id)}" spellcheck="false" placeholder="sensor.outside_temperature" aria-label="${escapeHtml(t.desktop_widget_entities)}" /><button type="button" class="icon-btn warn" data-desk-act="wg-ent-remove" title="${escapeHtml(t.desktop_entity_remove)}">${glyph("mdi:trash-can-outline", "&#10005;")}</button></div>`
+                    )
+                    .join("")}
+                  <button type="button" class="btn sm" data-desk-act="wg-ent-add" ${items.length >= 8 ? "disabled" : ""}>${glyph("mdi:plus", "+")}${escapeHtml(t.desktop_widget_entity_add)}</button>
+                </div>`;
+            }
+            return `
+              <li class="desk-wg" data-index="${index}">
+                <div class="desk-wg-head">
+                  <strong>${escapeHtml(w.title || t[`desktop_w_${type}`])}</strong>
+                  <button type="button" class="icon-btn" data-desk-act="wg-up" ${index === 0 ? "disabled" : ""} title="up">${glyph("mdi:arrow-up", "&#9650;")}</button>
+                  <button type="button" class="icon-btn" data-desk-act="wg-down" ${index === widgets.length - 1 ? "disabled" : ""} title="down">${glyph("mdi:arrow-down", "&#9660;")}</button>
+                  <button type="button" class="icon-btn warn" data-desk-act="wg-remove" title="${escapeHtml(t.desktop_widget_remove)}">${glyph("mdi:trash-can-outline", "&#10005;")}</button>
+                </div>
+                <div class="grid3 desk-wg-fields">
+                  <label class="field"><span>${escapeHtml(t.desktop_widget_type)}</span><select data-desk-wg="type">${DESKTOP_WIDGET_TYPES.map((one) => `<option value="${one}"${one === type ? " selected" : ""}>${escapeHtml(t[`desktop_w_${one}`])}</option>`).join("")}</select></label>
+                  <label class="field"><span>${escapeHtml(t.desktop_widget_title)}</span><input type="text" data-desk-wg="title" maxlength="40" value="${escapeHtml(w.title || "")}" placeholder="${escapeHtml(t[`desktop_w_${type}`])}" /></label>
+                  <label class="field"><span>${escapeHtml(t.desktop_widget_width)}</span><input type="number" data-desk-wg="w" min="180" max="${DESKTOP_CARD_WIDTH_MAX}" step="10" value="${escapeHtml(String(w.w || 320))}" /></label>
+                </div>
+                ${extra}
+              </li>`;
+          })
+          .join("") || `<li class="sensor-empty">${escapeHtml(t.desktop_none)}</li>`;
+      const wAdd = editor.querySelector('[data-desk-add="widget"]');
+      if (wAdd) {
+        wAdd.disabled = widgets.length >= DESKTOP_WIDGETS_MAX;
+      }
+    }
+
+    /** Klicks und Eingaben im Bereich der Desktop-Ansicht. */
+    _desktopEvent(event) {
+      const cfg = this._config && this._config.settings;
+      if (!cfg) {
+        return;
+      }
+      const target = event.target;
+      const list = (key) => (Array.isArray(cfg[key]) ? cfg[key].slice() : []);
+      const done = (rerender) => {
+        if (rerender) {
+          this._renderDesktopLists();
+        }
+        this._touch();
+      };
+      if (event.type === "click") {
+        const act = target.closest && target.closest("[data-desk-act]");
+        if (!act || act.disabled) {
+          return;
+        }
+        const name = act.dataset.deskAct;
+        const row = act.closest("li[data-index]");
+        const index = row ? Number(row.dataset.index) : -1;
+        const move = (arr, from, step) => {
+          const to = from + step;
+          if (from < 0 || to < 0 || to >= arr.length) {
+            return false;
+          }
+          [arr[from], arr[to]] = [arr[to], arr[from]];
+          return true;
+        };
+        if (name === "ent-add") {
+          const ents = list("desktop_tray_entities");
+          if (ents.length < 4) {
+            ents.push("");
+            cfg.desktop_tray_entities = ents;
+            this._renderDesktopLists();
+            const fields = this.shadowRoot.querySelectorAll("#desk-tray-entities [data-desk-ent]");
+            if (fields.length) {
+              fields[fields.length - 1].focus();
+            }
+          }
+          return;
+        }
+        if (name === "ent-remove") {
+          const ents = list("desktop_tray_entities");
+          ents.splice(index, 1);
+          cfg.desktop_tray_entities = ents;
+          done(true);
+          return;
+        }
+        if (name.indexOf("app-") === 0) {
+          const key = act.closest("[data-desk-list]").dataset.deskList;
+          const arr = list(key);
+          if (name === "app-remove") {
+            arr.splice(index, 1);
+          } else if (!move(arr, index, name === "app-up" ? -1 : 1)) {
+            return;
+          }
+          cfg[key] = arr;
+          done(true);
+          return;
+        }
+        if (name === "wg-card-edit") {
+          this._cardDialog(index);
+          return;
+        }
+        const widgets = list("desktop_widgets").map((w) => Object.assign({}, w, { items: Array.isArray(w.items) ? w.items.slice() : [] }));
+        if (name === "wg-remove") {
+          widgets.splice(index, 1);
+        } else if (name === "wg-up" || name === "wg-down") {
+          if (!move(widgets, index, name === "wg-up" ? -1 : 1)) {
+            return;
+          }
+        } else if (name === "wg-ent-add") {
+          if (widgets[index].items.length >= 8) {
+            return;
+          }
+          widgets[index].items.push("");
+        } else if (name === "wg-ent-remove") {
+          const at = Number(act.closest("[data-ent]").dataset.ent);
+          widgets[index].items.splice(at, 1);
+        } else {
+          return;
+        }
+        cfg.desktop_widgets = widgets;
+        done(true);
+        return;
+      }
+      // input / change
+      if (target.matches("[data-desk-tray]")) {
+        const chosen = [...this.shadowRoot.querySelectorAll("[data-desk-tray]")].filter((one) => one.checked).map((one) => one.dataset.deskTray);
+        cfg.desktop_tray = DESKTOP_TRAY_KEYS.filter((key) => chosen.indexOf(key) >= 0);
+        done(false);
+        return;
+      }
+      if (target.matches("[data-desk-root]")) {
+        const chosen = [...this.shadowRoot.querySelectorAll("[data-desk-root]")].filter((one) => one.checked).map((one) => one.dataset.deskRoot);
+        cfg.desktop_explorer_roots = DESKTOP_EXPLORER_ROOTS.filter((key) => chosen.indexOf(key) >= 0);
+        done(false);
+        return;
+      }
+      if (target.matches("[data-desk-ent]")) {
+        const row = target.closest("li[data-index]");
+        const ents = list("desktop_tray_entities");
+        ents[Number(row.dataset.index)] = target.value.trim();
+        cfg.desktop_tray_entities = ents;
+        done(event.type === "change");
+        return;
+      }
+      if (target.matches("[data-desk-add]")) {
+        if (event.type !== "change" || !target.value) {
+          return;
+        }
+        const key = target.dataset.deskAdd;
+        if (key === "widget" && target.value === "card") {
+          target.value = "";
+          this._cardDialog(-1);
+          return;
+        }
+        if (key === "widget") {
+          const widgets = list("desktop_widgets");
+          if (widgets.length < DESKTOP_WIDGETS_MAX && DESKTOP_WIDGET_TYPES.indexOf(target.value) >= 0) {
+            const id = Math.random().toString(36).slice(2, 10);
+            const n = widgets.length;
+            widgets.push({ id, type: target.value, x: +(0.08 + (n % 4) * 0.2).toFixed(4), y: +(0.06 + Math.floor(n / 4) * 0.3).toFixed(4), w: target.value === "clock" ? 240 : 320, title: "", items: [] });
+            cfg.desktop_widgets = widgets;
+          }
+        } else {
+          const arr = list(key);
+          if (arr.indexOf(target.value) < 0 && (LINK_PATH.test(target.value) || DESKTOP_TOOL_ID.test(target.value))) {
+            arr.push(target.value);
+            cfg[key] = arr;
+          }
+        }
+        target.value = "";
+        done(true);
+        return;
+      }
+      const wgRow = target.closest && target.closest("li.desk-wg");
+      if (wgRow) {
+        const index = Number(wgRow.dataset.index);
+        const widgets = list("desktop_widgets").map((w) => Object.assign({}, w, { items: Array.isArray(w.items) ? w.items.slice() : [] }));
+        const w = widgets[index];
+        if (!w) {
+          return;
+        }
+        let rerender = false;
+        if (target.matches('[data-desk-wg="type"]')) {
+          if (event.type !== "change") {
+            return;
+          }
+          w.type = target.value;
+          w.items = [];
+          rerender = true;
+        } else if (target.matches('[data-desk-wg="title"]')) {
+          w.title = target.value.slice(0, 40);
+          rerender = event.type === "change";
+        } else if (target.matches('[data-desk-wg="w"]')) {
+          const width = Math.round(Number(target.value));
+          if (!Number.isFinite(width)) {
+            return;
+          }
+          w.w = Math.max(180, Math.min(DESKTOP_CARD_WIDTH_MAX, width));
+        } else if (target.matches("[data-desk-sys]")) {
+          const chosen = [...wgRow.querySelectorAll("[data-desk-sys]")].filter((one) => one.checked).map((one) => one.dataset.deskSys);
+          // Alle drei = leer (Vorgabe); keiner geht nicht
+          w.items = chosen.length === DESKTOP_SYSTEM_ITEMS.length || !chosen.length ? [] : chosen;
+          rerender = !chosen.length;
+        } else if (target.matches("[data-desk-chart]")) {
+          // 1.6.4: Verlauf unter Prozessor und Arbeitsspeicher
+          if (target.checked) {
+            delete w.chart;
+          } else {
+            w.chart = false;
+          }
+        } else if (target.matches("[data-desk-wgent]")) {
+          const at = Number(target.closest("[data-ent]").dataset.ent);
+          w.items[at] = target.value.trim();
+          rerender = event.type === "change";
+        } else {
+          return;
+        }
+        cfg.desktop_widgets = widgets;
+        done(rerender);
+      }
+    }
+
+    /**
+     * 1.6.4: Eine Karte aus Home Assistant als Widget waehlen bzw. bearbeiten
+     * (index -1 = neu). Der Dialog kommt aus der Desktop-Ansicht - laeuft sie
+     * im Hauptfenster, oeffnet er sich dort ueber dem ganzen Desktop.
+     */
+    async _cardDialog(index) {
+      const cfg = this._config && this._config.settings;
+      if (!cfg) {
+        return;
+      }
+      const t = this._t;
+      const widgets = Array.isArray(cfg.desktop_widgets) ? cfg.desktop_widgets : [];
+      const w = index >= 0 ? widgets[index] : null;
+      if ((w && w.type !== "card") || (!w && widgets.length >= DESKTOP_WIDGETS_MAX)) {
+        return;
+      }
+      let others = 0;
+      widgets.forEach((one, i) => {
+        if (one && one.type === "card" && one.card && i !== index) {
+          try {
+            others += new TextEncoder().encode(JSON.stringify(one.card)).length;
+          } catch (err) {
+            /* egal */
+          }
+        }
+      });
+      let hub = null;
+      try {
+        hub = window.top && window.top !== window && window.top.__sidebarHub && window.top.__sidebarHub.desktop && window.top.__sidebarHub.desktop.active ? window.top.__sidebarHub : null;
+      } catch (err) {
+        hub = null;
+      }
+      hub = hub || window.__sidebarHub;
+      if (!hub || typeof hub.openCardDialog !== "function") {
+        this._flash(t.desktop_card_failed, true);
+        return;
+      }
+      try {
+        await hub.openCardDialog({
+          card: w ? w.card : null,
+          title: w ? w.title : "",
+          width: w ? w.w : 320,
+          others,
+          onSave: (result) => {
+            const now = this._config && this._config.settings;
+            if (!now) {
+              return;
+            }
+            const list = (Array.isArray(now.desktop_widgets) ? now.desktop_widgets : []).map((one) => Object.assign({}, one));
+            if (w) {
+              const at = list.findIndex((one) => one.id === w.id);
+              if (at < 0) {
+                return;
+              }
+              Object.assign(list[at], { card: result.card, title: result.title, w: result.width });
+            } else {
+              if (list.length >= DESKTOP_WIDGETS_MAX) {
+                return;
+              }
+              const n = list.length;
+              list.push({ id: Math.random().toString(36).slice(2, 10), type: "card", x: +(0.08 + (n % 4) * 0.2).toFixed(4), y: +(0.06 + Math.floor(n / 4) * 0.3).toFixed(4), w: result.width, title: result.title, items: [], card: result.card });
+            }
+            now.desktop_widgets = list;
+            this._renderDesktopLists();
+            this._touch();
+          },
+        });
+      } catch (err) {
+        this._flash(`${t.desktop_card_failed}: ${(err && err.message) || err}`, true);
+      }
+    }
+
     _pageSettings() {
       const t = this._t;
       const blank = ' data-blank placeholder="' + escapeHtml(t.settings_standard) + '"';
@@ -11444,6 +12606,7 @@
               <div hidden>${monitorBoxes}${backupBox}${countsBox}</div>
             </div>
             <div class="sp-pane" data-pane="list"><div class="lpv" id="list-preview" data-spot="list">${lcards}</div>${entriesPage}</div>
+            <div class="sp-pane" data-pane="desktop">${this._desktopStage()}</div>
             <div class="sp-pane" data-pane="tables">
               <div class="tpv" id="table-preview" data-spot="tables">
                 <div class="tpv-head"><span>${escapeHtml(t.settings_table_col_name)}</span><span>${escapeHtml(t.settings_table_col_area)}</span><span>${escapeHtml(t.table_col_state)}</span></div>
@@ -11454,6 +12617,9 @@
         </div>`;
       const panels = `
         ${panel("menu", t.settings_icons_title_short, `
+          <div class="desk-switch">
+            <button type="button" class="btn sm" data-desk-goto>${glyph("mdi:monitor-dashboard", "")}${escapeHtml(t.desktop_setup)}</button>
+          </div>
           ${this._check("settings.icon_box", t.settings_icon_box, t.settings_icon_box_hint)}
           ${this._range("settings.icon_radius", t.settings_icon_radius_short, 0, 60, "px", "settings.icon_box")}
           <div class="rows">
@@ -11606,6 +12772,7 @@
             </div>
             <small class="field-hint">${escapeHtml(t.table_rows_hint)}</small>`, { open: true })}
           <small class="field-hint">${escapeHtml(t.settings_table_note)}</small>`)}
+        ${panel("desktop", t.desktop_title, this._desktopFields())}
         <div class="fields-note"><p>${escapeHtml(t.settings_hint)}</p><p>${escapeHtml(t.settings_note)}</p></div>`;
       const head = `
         <h2 class="fields-title">${escapeHtml(t.tab_settings)}</h2>
@@ -11618,6 +12785,7 @@
           <button type="button" data-pane-btn="page"><span>${escapeHtml(t.pane_page)}</span></button>
           <button type="button" data-pane-btn="list"><span>${escapeHtml(t.pane_list)}</span></button>
           <button type="button" data-pane-btn="tables"><span>${escapeHtml(t.pane_tables)}</span></button>
+          <button type="button" data-pane-btn="desktop"><span>${escapeHtml(t.pane_desktop)}</span></button>
         </div>
         <h3 class="fields-topic" id="settings-topic-title"></h3>`;
       return `
@@ -11644,6 +12812,7 @@
       this._syncDashImage();
       this._updateHeaderPreview();
       this._updateSettingsPreview();
+      this._updateDesktopPreview();
       this._renderSidebarPreview();
       const targets = this.shadowRoot.querySelectorAll("[data-theme-vars]");
       if (!targets.length) {
@@ -13587,6 +14756,10 @@
           this._toggleHint(hintButton.closest("[data-hint]"));
           return;
         }
+        if (target.closest("[data-desk-goto]")) {
+          this._selectSection("settings", "desktop", true);
+          return;
+        }
         const pane = target.closest("[data-pane-btn]");
         if (pane) {
           const which = pane.dataset.paneBtn;
@@ -13788,6 +14961,8 @@
         });
       });
       on("changes-close", "click", () => this._closeChanges());
+      // 1.6.4: Desktop-Ansicht
+      ["click", "input", "change"].forEach((type) => on("desk-editor", type, (event) => this._desktopEvent(event)));
       // Eigene Werte im Systemmonitor (1.4.8)
       on("add-sensor", "click", () => this._sensorAction(-1, "add"));
       on("sensor-list", "click", (event) => {
@@ -14945,6 +16120,7 @@
       this._renderLinkList("hmenu");
       this._renderMenuEntries();
       this._renderSensorList();
+      this._renderDesktopLists();
       this._renderInspector();
       this._renderSidebarPreview();
       this._applyViews();
@@ -15354,6 +16530,7 @@
         monitor_counts_items: COUNT_ITEMS.slice(),
         menu_items: {},
         monitor_sensors: [],
+        ...desktopLists(null),
       });
       bekannt.forEach((key) => {
         const standard = DEFAULT_SETTINGS[key];
@@ -15370,6 +16547,9 @@
           neu[key] = cleanSensors(wert);
         } else if (key === "monitor_counts_items") {
           neu[key] = Array.isArray(wert) ? COUNT_ITEMS.filter((one) => wert.indexOf(one) >= 0) : COUNT_ITEMS.slice();
+        } else if (DESKTOP_LIST_KEYS.indexOf(key) >= 0 || key === "desktop_icon_grid" || key === "desktop_icon_colors") {
+          // 1.6.4: geprueft wird beim Speichern (store.py)
+          neu[key] = desktopLists({ [key]: wert })[key];
         } else if (Array.isArray(standard)) {
           neu[key] = cleanPaths(wert);
         } else if (typeof standard === "boolean") {
@@ -17287,6 +18467,10 @@ ${[
                   <input type="checkbox" data-device="no_select" />
                   <span>${escapeHtml(t.device_no_select)}</span>
                 </label>
+                <label class="check">
+                  <input type="checkbox" data-device="desktop" />
+                  <span>${escapeHtml(t.desktop_on)}</span>
+                </label>
               </div>
               <div class="card info-switch diag-card">
                 <h2>${escapeHtml(t.diag_title)}</h2>
@@ -18136,9 +19320,14 @@ ${[
         if (head) {
           head.textContent = title;
         }
-        const pane = key === "list" || key === "tables" ? key : "page";
+        const pane = key === "list" || key === "tables" || key === "desktop" ? key : "page";
         if (pane === "page") {
           this._pageTopic = key;
+        }
+        // 1.6.4: Auf dem Desktop gibt es keine Kopfzeile der Einstellungsseite
+        const stageEl = root.querySelector('[data-stage="settings"]');
+        if (stageEl) {
+          stageEl.dataset.paneCur = pane;
         }
         root.querySelectorAll(".sp-pane").forEach((one) => {
           one.toggleAttribute("data-current", one.dataset.pane === pane);
@@ -18156,7 +19345,7 @@ ${[
         const paneTitle = root.querySelector("[data-pane-title]");
         if (paneTitle) {
           const t = this._t;
-          paneTitle.textContent = pane === "list" ? t.pane_list : pane === "tables" ? t.pane_tables : t.preview_settings;
+          paneTitle.textContent = pane === "list" ? t.pane_list : pane === "tables" ? t.pane_tables : pane === "desktop" ? t.desktop_title : t.preview_settings;
         }
         if (scroll) {
           const body = root.querySelector('[data-fields="settings"] .fields-body');
@@ -21139,6 +22328,7 @@ ${[
       window.dispatchEvent(new CustomEvent(EVENT_RELOAD));
       if (this._ready && this._config) {
         this._syncInfo();
+        this._gotoFromDesktop();
       }
       // Wieder eingehaengt: die Groessen wieder beobachten
       if (this._ready && !this._resizeObserver) {

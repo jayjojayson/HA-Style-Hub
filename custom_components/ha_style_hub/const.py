@@ -7,7 +7,7 @@ from typing import Any, Final
 
 DOMAIN: Final = "ha_style_hub"
 NAME: Final = "HA Style Hub"
-VERSION: Final = "1.6.3"
+VERSION: Final = "1.6.4"
 
 # Storage
 STORAGE_KEY: Final = f"{DOMAIN}.config"
@@ -24,6 +24,8 @@ HISTORY_MAX: Final = 10
 URL_BASE: Final = f"/{DOMAIN}-static"
 INJECTOR_FILE: Final = "ha-style-hub.js"
 PANEL_FILE: Final = "ha-style-hub-panel.js"
+# 1.6.4: Desktop-Ansicht, laedt der Injector nur bei Bedarf.
+DESKTOP_FILE: Final = "ha-style-hub-desktop.js"
 PANEL_URL_PATH: Final = "ha-style-hub"
 PANEL_TITLE: Final = "HA Style Hub"
 PANEL_ICON: Final = "mdi:dock-left"
@@ -36,6 +38,8 @@ EVENT_UPDATED: Final = f"{DOMAIN}_updated"
 # Websocket commands
 WS_TYPE_GET: Final = f"{DOMAIN}/get"
 WS_TYPE_SAVE: Final = f"{DOMAIN}/save"
+# 1.6.4: Der Desktop speichert angeheftete Programme, Symbole und Widgets.
+WS_TYPE_DESKTOP: Final = f"{DOMAIN}/desktop"
 WS_TYPE_RESET: Final = f"{DOMAIN}/reset"
 WS_TYPE_HISTORY: Final = f"{DOMAIN}/history"
 # Belegung des Datentraegers mit der Konfiguration (Systemmonitor), fuer
@@ -411,7 +415,113 @@ DEFAULT_SETTINGS: Final[dict[str, Any]] = {
     "list_entries_row_height": 0,
     # Farbe der Tabellenzeilen (1.4.2); jede zweite bekommt table_zebra.
     "table_row_background": "",
+    # 1.6.4: Desktop-Ansicht der Einstellungsseite. Ob sie gilt, merkt sich
+    # jeder Browser selbst (localStorage); hier steht nur, wie sie aussieht.
+    # Taskleiste: oben/unten, Programme links/mittig/rechts, Hoehe in px,
+    # eigene Farbe (leer = passend zu hell/dunkel) oder durchsichtig.
+    "desktop_taskbar_position": "bottom",
+    "desktop_taskbar_align": "center",
+    "desktop_taskbar_size": 48,
+    "desktop_taskbar_background": "",
+    "desktop_taskbar_transparent": False,
+    # Hintergrund des Desktops: Farbe oder Verlauf (leer = eigener Verlauf),
+    # dazu auf Wunsch ein Bild (Pfad in Home Assistant oder http(s)).
+    "desktop_background": "",
+    # 1.6.4: zweite Farbe = Verlauf (Richtung in Grad), Logo in der Mitte.
+    "desktop_background2": "",
+    "desktop_background_angle": 135,
+    "desktop_logo": True,
+    "desktop_image": "",
+    # Seitenleiste von Home Assistant neben dem Desktop zeigen.
+    "desktop_sidebar": False,
+    # Mehrere Fenster gleichzeitig (jedes weitere laedt Home Assistant neu).
+    "desktop_multi_window": True,
+    # Infobereich neben der Uhr (DESKTOP_TRAY) und bis zu 4 Entitaeten.
+    "desktop_tray": ["notifications", "updates", "repairs"],
+    "desktop_tray_entities": [],
+    "desktop_clock_date": True,
+    "desktop_clock_seconds": False,
+    # Angeheftete Programme der Taskleiste und Symbole auf dem Desktop
+    # (Pfade der Seiten).
+    "desktop_pinned": ["/config/integrations", "/config/automation", "/config/areas", "/config/system"],
+    "desktop_icons": ["/config/integrations", "/config/automation", "/config/lovelace/dashboards", "/config/updates"],
+    # 1.6.4: Lage der Symbole im Raster {Programm: [Spalte, Zeile]}; ohne
+    # Eintrag kommt ein Symbol in die naechste freie Zelle.
+    "desktop_icon_grid": {},
+    # 1.6.4: eigene Farben der Programm-Symbole {Programm: "#rrggbb"}.
+    "desktop_icon_colors": {},
+    # 1.6.4: Ordner des Desktops {id, name, icon, color, items (Programme)};
+    # auf dem Desktop als "folder:<id>". Ihre Dateien liegen in den Medien
+    # unter ha-style-hub/folders/<id>/.
+    "desktop_folders": [],
+    # 1.6.4: Explorer - weitere Speicherorte neben config (EXPLORER_EXTRA_ROOTS)
+    # und versteckte Eintraege (Namen mit Punkt, z. B. .storage).
+    "desktop_explorer_roots": [],
+    "desktop_explorer_hidden": False,
+    # Widgets: {id, type, x, y (0-1, Anteil der Flaeche), w (px), title,
+    # items (system: cpu/ram/disk, entities: Entitaets-IDs)}.
+    "desktop_widgets": [
+        {"id": "system", "type": "system", "x": 0.7, "y": 0.04, "w": 320, "title": "", "items": []},
+        {"id": "updates", "type": "updates", "x": 0.7, "y": 0.4, "w": 320, "title": "", "items": []},
+    ],
 }
+
+#: 1.6.4: Desktop-Ansicht - erlaubte Werte.
+DESKTOP_POSITIONS: Final = ("bottom", "top")
+DESKTOP_ALIGNS: Final = ("left", "center", "right")
+DESKTOP_TRAY: Final = ("notifications", "updates", "repairs", "cpu", "ram", "user", "peek")
+DESKTOP_WIDGET_TYPES: Final = ("system", "updates", "repairs", "entities", "clock", "card")
+# 1.6.4: a card of Home Assistant as a widget - each card at most POPUP_CARD_MAX
+# bytes and all cards together at most DESKTOP_CARDS_MAX. Every widget may be
+# up to DESKTOP_CARD_WIDTH_MAX wide (one size scale for all widgets).
+DESKTOP_CARD_WIDTH_MAX: Final = 640
+DESKTOP_CARDS_MAX: Final = 204800
+DESKTOP_SYSTEM_ITEMS: Final = ("cpu", "ram", "disk")
+DESKTOP_WIDGETS_MAX: Final = 12
+DESKTOP_PINNED_MAX: Final = 24
+DESKTOP_ICONS_MAX: Final = 40
+DESKTOP_TRAY_ENTITIES_MAX: Final = 4
+#: Diese Werte darf der Desktop selbst speichern (Befehl ha_style_hub/desktop).
+DESKTOP_SELF_KEYS: Final = (
+    "desktop_pinned",
+    "desktop_icons",
+    "desktop_widgets",
+    "desktop_icon_grid",
+    "desktop_icon_colors",
+    "desktop_folders",
+    "desktop_explorer_roots",
+    "desktop_explorer_hidden",
+)
+#: 1.6.4: Speicherorte des Explorers, die man zu config dazuschalten kann.
+EXPLORER_EXTRA_ROOTS: Final = ("media", "addons", "addon_configs")
+#: 1.6.4: Ordner des Desktops.
+DESKTOP_FOLDERS_MAX: Final = 24
+DESKTOP_FOLDER_ITEMS_MAX: Final = 60
+FOLDER_SUBDIR: Final = "folders"
+FOLDER_FILE_MAX_BYTES: Final = 100 * 1024 * 1024
+FOLDER_FILES_MAX: Final = 500
+FOLDER_FILE_URL: Final = f"/api/{DOMAIN}/folder_file"
+WS_TYPE_FOLDER_FILES: Final = f"{DOMAIN}/folder_files"
+WS_TYPE_FOLDER_FILE_DELETE: Final = f"{DOMAIN}/folder_file_delete"
+WS_TYPE_FOLDER_IMPORT: Final = f"{DOMAIN}/folder_import"
+WS_TYPE_FOLDER_RELEASE: Final = f"{DOMAIN}/folder_release"
+DESKTOP_COLORS_MAX: Final = 100
+#: 1.6.4: Tools des Desktops - stehen als "tool:<name>" in Taskleiste und Symbolen.
+DESKTOP_TOOLS: Final = ("calculator", "notes", "screenshot", "draw", "explorer")
+DESKTOP_GRID_MAX: Final = 60
+#: 1.6.4: Notizen (eigene Speicherdatei) und Screenshots (Medienordner).
+NOTES_STORAGE_KEY: Final = f"{DOMAIN}.notes"
+NOTES_STORAGE_VERSION: Final = 1
+NOTES_MAX: Final = 200
+NOTES_TEXT_MAX: Final = 20000
+SCREENSHOT_DIR: Final = "ha-style-hub"
+SCREENSHOT_MAX_BYTES: Final = 40 * 1024 * 1024
+SCREENSHOT_RECENT: Final = 12
+SCREENSHOT_URL: Final = f"/api/{DOMAIN}/screenshot"
+WS_TYPE_NOTES: Final = f"{DOMAIN}/notes"
+WS_TYPE_NOTE_SAVE: Final = f"{DOMAIN}/note_save"
+WS_TYPE_NOTE_DELETE: Final = f"{DOMAIN}/note_delete"
+WS_TYPE_SCREENSHOTS: Final = f"{DOMAIN}/screenshots"
 
 #: Wo die Favoriten und der Systemmonitor stehen koennen.
 FAVORITES_PLACES: Final = ("page", "header")

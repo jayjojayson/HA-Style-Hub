@@ -26,6 +26,7 @@ from homeassistant.core import HomeAssistant
 
 from .const import (
     DOMAIN,
+    DESKTOP_FILE,
     INJECTOR_FILE,
     PANEL_COMPONENT_NAME,
     PANEL_FILE,
@@ -47,6 +48,9 @@ from .media import (
 from .store import SidebarHubStore
 from .theme import SidebarHubTheme
 from .websocket_api import async_register as async_register_websocket_api
+from .desktop_tools import async_register as async_register_desktop_tools
+from .desktop_tools import get_notes_store
+from .explorer import async_register as async_register_explorer
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -77,6 +81,20 @@ def _asset_url(name: str) -> str:
     except OSError:
         return f"{URL_BASE}/{name}?v={VERSION}"
     return f"{URL_BASE}/{name}?v={VERSION}-{digest}"
+
+
+def _panel_exists(hass: HomeAssistant, url_path: str) -> bool:
+    """Is a panel with this address registered?
+
+    frontend.async_panel_exists exists since Home Assistant 2026.5. Before
+    that the panels are in hass.data["frontend_panels"] - 1.6.4 asks there,
+    so the integration sets up again on older versions.
+    """
+    exists = getattr(frontend, "async_panel_exists", None)
+    if callable(exists):
+        return bool(exists(hass, url_path))
+    panels = hass.data.get("frontend_panels")
+    return isinstance(panels, dict) and url_path in panels
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
@@ -126,10 +144,12 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     injector_url = await hass.async_add_executor_job(_asset_url, INJECTOR_FILE)
     panel_url = await hass.async_add_executor_job(_asset_url, PANEL_FILE)
     data[DATA_INJECTOR_URL] = injector_url
+    # 1.6.4: die Desktop-Ansicht laedt der Injector nur, wenn sie an ist.
+    data["desktop_url"] = await hass.async_add_executor_job(_asset_url, DESKTOP_FILE)
     frontend.add_extra_js_url(hass, injector_url)
 
     # 4. Register the configuration panel ------------------------------------
-    if not frontend.async_panel_exists(hass, PANEL_URL_PATH):
+    if not _panel_exists(hass, PANEL_URL_PATH):
         await panel_custom.async_register_panel(
             hass,
             frontend_url_path=PANEL_URL_PATH,
@@ -144,6 +164,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     # 5. Websocket API -------------------------------------------------------
     if not data.get(DATA_WS):
         async_register_websocket_api(hass)
+        # 1.6.4: Notizen und Screenshots der Desktop-Ansicht
+        async_register_desktop_tools(hass)
+        # 1.6.4: Explorer der Desktop-Ansicht
+        async_register_explorer(hass)
         data[DATA_WS] = True
 
     # 6. Theme ---------------------------------------------------------------
@@ -188,6 +212,11 @@ async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
     store = data.get(DATA_STORE)
     if isinstance(store, SidebarHubStore):
         await store.async_remove()
+    # 1.6.4: die Notizen des Desktops (Screenshots bleiben in den Medien)
+    try:
+        await get_notes_store(hass).async_remove()
+    except Exception:  # noqa: BLE001 - never block removing the integration
+        _LOGGER.exception("Could not remove the notes")
     try:
         await hass.async_add_executor_job(remove_all, media_dir(hass))
         # 1.6.2: falls noch etwas im alten, oeffentlichen Ordner liegt

@@ -31,6 +31,23 @@ from .const import (
     DEFAULT_ITEM,
     DEFAULT_LAYOUT,
     DEFAULT_SETTINGS,
+    DESKTOP_ALIGNS,
+    DESKTOP_COLORS_MAX,
+    DESKTOP_GRID_MAX,
+    DESKTOP_TOOLS,
+    EXPLORER_EXTRA_ROOTS,
+    DESKTOP_ICONS_MAX,
+    DESKTOP_FOLDERS_MAX,
+    DESKTOP_FOLDER_ITEMS_MAX,
+    DESKTOP_PINNED_MAX,
+    DESKTOP_POSITIONS,
+    DESKTOP_SYSTEM_ITEMS,
+    DESKTOP_TRAY,
+    DESKTOP_TRAY_ENTITIES_MAX,
+    DESKTOP_WIDGET_TYPES,
+    DESKTOP_WIDGETS_MAX,
+    DESKTOP_CARD_WIDTH_MAX,
+    DESKTOP_CARDS_MAX,
     LIST_SHADOW_MAX,
     HIDE_FOR_MAX,
     INFO_TEMPLATE_MAX,
@@ -398,6 +415,236 @@ def _clean_paths(raw: Any) -> list[str]:
     return paths
 
 
+_DESKTOP_WIDGET_ID = re.compile(r"[a-z0-9]{1,12}")
+_HEX_COLOR6 = re.compile(r"#[0-9a-fA-F]{6}")
+
+
+def _clean_css_text(raw: Any, limit: int = 400) -> str:
+    """A CSS value that cannot break out of its rule (like cssValue in the desktop)."""
+    text = raw.strip() if isinstance(raw, str) else ""
+    if not text or len(text) > limit or any(char in text for char in ";{}<>\\\n\r") or "/*" in text:
+        return ""
+    depth = 0
+    for char in text:
+        if char == "(":
+            depth += 1
+        elif char == ")":
+            depth -= 1
+            if depth < 0:
+                return ""
+    return text if depth == 0 else ""
+
+
+def _clean_list(raw: Any, limit: int, test: Any) -> list[str]:
+    """Strings that pass test, each once, at most limit."""
+    out: list[str] = []
+    if not isinstance(raw, list):
+        return out
+    for one in raw:
+        if isinstance(one, str) and test(one) and one not in out:
+            out.append(one)
+            if len(out) >= limit:
+                break
+    return out
+
+
+_FOLDER_ID = re.compile(r"[a-z0-9]{1,16}")
+_MDI_ICON = re.compile(r"mdi:[a-z0-9-]{1,60}")
+
+
+def _desktop_path(value: str) -> bool:
+    """A page of Home Assistant, (1.6.4) a tool or a folder of the desktop."""
+    if value.startswith("tool:"):
+        return value[5:] in DESKTOP_TOOLS
+    if value.startswith("folder:"):
+        return bool(_FOLDER_ID.fullmatch(value[7:]))
+    return len(value) <= 200 and value != "/" and bool(_LINK_PATH.fullmatch(value))
+
+
+def _clean_desktop_widgets(raw: Any) -> list[dict[str, Any]]:
+    """Return the widgets of the desktop view (1.6.4) as a clean list.
+
+    A widget of the type "card" carries a card of Home Assistant (the
+    configuration as the card editor made it). It needs a "type", may take at
+    most POPUP_CARD_MAX bytes and all cards together at most DESKTOP_CARDS_MAX;
+    a card beyond that is dropped with its widget.
+    """
+    widgets: list[dict[str, Any]] = []
+    if not isinstance(raw, list):
+        return widgets
+    seen: set[str] = set()
+    cards_size = 0
+    for one in raw:
+        if len(widgets) >= DESKTOP_WIDGETS_MAX:
+            break
+        if not isinstance(one, dict) or one.get("type") not in DESKTOP_WIDGET_TYPES:
+            continue
+        kind = one["type"]
+        card: dict[str, Any] | None = None
+        if kind == "card":
+            card = one.get("card")
+            try:
+                size = len(json.dumps(card, ensure_ascii=False).encode("utf-8"))
+            except (TypeError, ValueError):
+                continue
+            if (
+                not isinstance(card, dict)
+                or not isinstance(card.get("type"), str)
+                or not card["type"].strip()
+                or len(card["type"]) > 200
+                or size > POPUP_CARD_MAX
+                or cards_size + size > DESKTOP_CARDS_MAX
+            ):
+                continue
+            cards_size += size
+        wid = one.get("id")
+        if not isinstance(wid, str) or not _DESKTOP_WIDGET_ID.fullmatch(wid) or wid in seen:
+            counter = len(widgets)
+            wid = f"w{counter}"
+            while wid in seen:
+                counter += 1
+                wid = f"w{counter}"
+        seen.add(wid)
+
+        def _frac(value: Any, fallback: float) -> float:
+            if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
+                return fallback
+            return round(min(1.0, max(0.0, float(value))), 4)
+
+        width = one.get("w")
+        width = int(width) if isinstance(width, (int, float)) and not isinstance(width, bool) and math.isfinite(width) else 300
+        title = one.get("title")
+        if kind == "system":
+            items = _clean_list(one.get("items"), len(DESKTOP_SYSTEM_ITEMS), lambda v: v in DESKTOP_SYSTEM_ITEMS)
+        elif kind == "entities":
+            items = _clean_list(one.get("items"), 8, lambda v: len(v) <= 255 and bool(_ENTITY_ID.fullmatch(v)))
+        else:
+            items = []
+        entry: dict[str, Any] = {
+            "id": wid,
+            "type": kind,
+            "x": _frac(one.get("x"), 0.6),
+            "y": _frac(one.get("y"), 0.05),
+            "w": max(180, min(DESKTOP_CARD_WIDTH_MAX, width)),
+            "title": title.strip()[:40] if isinstance(title, str) else "",
+            "items": items,
+        }
+        if card is not None:
+            entry["card"] = card
+        if one.get("collapsed") is True:
+            entry["collapsed"] = True
+        if kind == "system" and one.get("chart") is False:
+            entry["chart"] = False
+        widgets.append(entry)
+    return widgets
+
+
+def _clean_desktop(settings: dict[str, Any]) -> None:
+    """Check the values of the desktop view (1.6.4), in place."""
+    if settings.get("desktop_taskbar_position") not in DESKTOP_POSITIONS:
+        settings["desktop_taskbar_position"] = DEFAULT_SETTINGS["desktop_taskbar_position"]
+    if settings.get("desktop_taskbar_align") not in DESKTOP_ALIGNS:
+        settings["desktop_taskbar_align"] = DEFAULT_SETTINGS["desktop_taskbar_align"]
+    size = settings.get("desktop_taskbar_size")
+    size = int(size) if isinstance(size, (int, float)) and not isinstance(size, bool) and math.isfinite(size) else 48
+    settings["desktop_taskbar_size"] = max(36, min(72, size))
+    for key in ("desktop_taskbar_background", "desktop_background", "desktop_background2"):
+        settings[key] = _clean_css_text(settings.get(key))
+    angle = settings.get("desktop_background_angle")
+    angle = int(angle) if isinstance(angle, (int, float)) and not isinstance(angle, bool) and math.isfinite(angle) else 135
+    settings["desktop_background_angle"] = max(0, min(360, angle))
+    image = settings.get("desktop_image")
+    image = image.strip() if isinstance(image, str) else ""
+    if image and not (
+        (len(image) <= 500 and _LINK_PATH.fullmatch(image)) or (len(image) <= EXTERNAL_URL_MAX and _EXTERNAL_URL.fullmatch(image))
+    ):
+        image = ""
+    settings["desktop_image"] = image
+    for key in (
+        "desktop_taskbar_transparent",
+        "desktop_sidebar",
+        "desktop_multi_window",
+        "desktop_clock_date",
+        "desktop_clock_seconds",
+        "desktop_logo",
+        "desktop_explorer_hidden",
+    ):
+        if not isinstance(settings.get(key), bool):
+            settings[key] = DEFAULT_SETTINGS[key]
+    settings["desktop_tray"] = (
+        _clean_list(settings.get("desktop_tray"), len(DESKTOP_TRAY), lambda v: v in DESKTOP_TRAY)
+        if isinstance(settings.get("desktop_tray"), list)
+        else list(DEFAULT_SETTINGS["desktop_tray"])
+    )
+    settings["desktop_tray_entities"] = _clean_list(
+        settings.get("desktop_tray_entities"),
+        DESKTOP_TRAY_ENTITIES_MAX,
+        lambda v: len(v) <= 255 and bool(_ENTITY_ID.fullmatch(v)),
+    )
+    # 1.6.4: Explorer - zugeschaltete Speicherorte
+    settings["desktop_explorer_roots"] = _clean_list(
+        settings.get("desktop_explorer_roots"), len(EXPLORER_EXTRA_ROOTS), lambda v: v in EXPLORER_EXTRA_ROOTS
+    )
+    # 1.6.4: Ordner - darin Programme (keine Ordner im Ordner)
+    folders: list[dict[str, Any]] = []
+    raw_folders = settings.get("desktop_folders")
+    for one in raw_folders if isinstance(raw_folders, list) else []:
+        if len(folders) >= DESKTOP_FOLDERS_MAX:
+            break
+        if not isinstance(one, dict) or not isinstance(one.get("id"), str) or not _FOLDER_ID.fullmatch(one["id"]):
+            continue
+        if any(f["id"] == one["id"] for f in folders):
+            continue
+        name = one.get("name")
+        icon = one.get("icon")
+        color = one.get("color")
+        folders.append(
+            {
+                "id": one["id"],
+                "name": name.strip()[:40] if isinstance(name, str) else "",
+                "icon": icon if isinstance(icon, str) and _MDI_ICON.fullmatch(icon) else "mdi:folder",
+                "color": color.lower() if isinstance(color, str) and _HEX_COLOR6.fullmatch(color) else "",
+                "items": _clean_list(
+                    one.get("items"),
+                    DESKTOP_FOLDER_ITEMS_MAX,
+                    lambda v: _desktop_path(v) and not v.startswith("folder:"),
+                ),
+            }
+        )
+    settings["desktop_folders"] = folders
+    folder_ids = {f["id"] for f in folders}
+
+    def _known(value: str) -> bool:
+        return _desktop_path(value) and (not value.startswith("folder:") or value[7:] in folder_ids)
+
+    settings["desktop_pinned"] = _clean_list(settings.get("desktop_pinned"), DESKTOP_PINNED_MAX, _known)
+    settings["desktop_icons"] = _clean_list(settings.get("desktop_icons"), DESKTOP_ICONS_MAX, _known)
+    settings["desktop_widgets"] = _clean_desktop_widgets(settings.get("desktop_widgets"))
+    # 1.6.4: Lage der Symbole - nur fuer Symbole, die auf dem Desktop liegen
+    grid = settings.get("desktop_icon_grid")
+    clean_grid: dict[str, list[int]] = {}
+    if isinstance(grid, dict):
+        for key, cell in grid.items():
+            if (
+                key in settings["desktop_icons"]
+                and isinstance(cell, list)
+                and len(cell) == 2
+                and all(isinstance(n, int) and not isinstance(n, bool) and 0 <= n < DESKTOP_GRID_MAX for n in cell)
+            ):
+                clean_grid[key] = [cell[0], cell[1]]
+    settings["desktop_icon_grid"] = clean_grid
+    # 1.6.4: eigene Farben der Symbole - nur #rrggbb, nur fuer Programme
+    colors = settings.get("desktop_icon_colors")
+    clean_colors: dict[str, str] = {}
+    if isinstance(colors, dict):
+        for key, value in colors.items():
+            if len(clean_colors) >= DESKTOP_COLORS_MAX:
+                break
+            if isinstance(key, str) and _desktop_path(key) and isinstance(value, str) and _HEX_COLOR6.fullmatch(value):
+                clean_colors[key] = value.lower()
+    settings["desktop_icon_colors"] = clean_colors
+
+
 # 1.6.0: Farben der Bewegung - Hex, rgb()/hsl(), Namen oder var(--x); nichts,
 # was eine CSS-Angabe beenden koennte (wie MOTION_COLOR im Injector).
 _MOTION_COLOR = re.compile(r"[#a-zA-Z0-9(),.%\s/-]{1,80}")
@@ -586,6 +833,7 @@ def normalize(data: Any) -> dict[str, Any]:
     if len(shadow) > LIST_SHADOW_MAX or any(char in shadow for char in ";{}<>\\\n\r") or "/*" in shadow:
         shadow = ""
     config["settings"]["list_shadow"] = shadow
+    _clean_desktop(config["settings"])
     config["theme"] = _merge_theme(data.get("theme"))
 
     order = data.get("order")
