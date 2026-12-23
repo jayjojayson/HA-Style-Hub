@@ -1,6 +1,6 @@
 /*
  * HA Style Hub - ha-style-hub-panel.js
- * Version: 1.6.4
+ * Version: 1.6.5
  *
  * Configuration panel for the sidebar. Registered by the Python part of the
  * integration through panel_custom, so Home Assistant sets the properties
@@ -22,7 +22,7 @@
 (() => {
   "use strict";
 
-  const VERSION = "1.6.4";
+  const VERSION = "1.6.5";
   // Das Logo liegt neben dieser Datei im Ordner www (siehe URL_BASE in const.py).
   const LOGO_URL = `/ha_style_hub-static/ha-style-hub-logo.png?v=${VERSION}`;
   const EVENT_PREVIEW = "ha-style-hub-preview";
@@ -166,6 +166,38 @@
     desktop_clock_seconds: false,
     desktop_pinned: ["/config/integrations", "/config/automation", "/config/areas", "/config/system"],
     desktop_icons: ["/config/integrations", "/config/automation", "/config/lovelace/dashboards", "/config/updates"],
+    // 1.6.5: Vorschau der Fenster, Reihenfolge im Startmenue, Partikel
+    desktop_taskbar_preview: true,
+    desktop_start_order: {},
+    desktop_particles: false,
+    desktop_particles_number: 50,
+    desktop_particles_color: "",
+    desktop_particles_multicolor: false,
+    desktop_particles_shape: "circle",
+    desktop_particles_sides: 5,
+    desktop_particles_image: "",
+    desktop_particles_stroke_width: 0,
+    desktop_particles_stroke_color: "",
+    desktop_particles_size: 5,
+    desktop_particles_size_random: true,
+    desktop_particles_size_anim: false,
+    desktop_particles_opacity: 50,
+    desktop_particles_opacity_random: false,
+    desktop_particles_opacity_anim: false,
+    desktop_particles_lines: true,
+    desktop_particles_line_distance: 150,
+    desktop_particles_line_color: "",
+    desktop_particles_line_opacity: 40,
+    desktop_particles_line_width: 1,
+    desktop_particles_move: true,
+    desktop_particles_speed: 4,
+    desktop_particles_direction: "none",
+    desktop_particles_straight: false,
+    desktop_particles_out_mode: "out",
+    desktop_particles_attract: false,
+    desktop_particles_hover: "repulse",
+    desktop_particles_click: "push",
+    desktop_particles_distance: 120,
     desktop_icon_grid: {},
     desktop_icon_colors: {},
     desktop_folders: [],
@@ -179,7 +211,7 @@
   };
   const DESKTOP_LIST_KEYS = ["desktop_tray", "desktop_tray_entities", "desktop_pinned", "desktop_icons", "desktop_widgets", "desktop_folders", "desktop_explorer_roots"];
   const DESKTOP_TRAY_KEYS = ["notifications", "updates", "repairs", "cpu", "ram", "user", "peek"];
-  const DESKTOP_WIDGET_TYPES = ["system", "updates", "repairs", "entities", "clock"];
+  const DESKTOP_WIDGET_TYPES = ["system", "updates", "repairs", "entities", "clock", "camera"];
   const DESKTOP_SYSTEM_ITEMS = ["cpu", "ram", "disk"];
   const DESKTOP_WIDGETS_MAX = 12;
   // 1.6.4: Widgets bis 640 px breit (eine Groessenskala fuer alle, auch Karten)
@@ -202,13 +234,27 @@
     out.desktop_icon_grid = grid && typeof grid === "object" && !Array.isArray(grid) ? JSON.parse(JSON.stringify(grid)) : {};
     const colors = settings && settings.desktop_icon_colors;
     out.desktop_icon_colors = colors && typeof colors === "object" && !Array.isArray(colors) ? JSON.parse(JSON.stringify(colors)) : {};
+    const order = settings && settings.desktop_start_order;
+    out.desktop_start_order = order && typeof order === "object" && !Array.isArray(order) ? JSON.parse(JSON.stringify(order)) : {};
     return out;
   };
   // 1.6.4: Tools des Desktops
-  const DESKTOP_TOOLS = ["calculator", "notes", "screenshot", "draw", "explorer"];
+  const DESKTOP_TOOLS = ["calculator", "notes", "screenshot", "draw", "explorer", "games", "youtube", "pixelshop"];
+  // 1.6.5: Radio = der Radio Browser im Medienbrowser
+  const DESKTOP_RADIO = "/media-browser/browser/app%2Cmedia-source%3A%2F%2Fradio_browser";
   // 1.6.4: Speicherorte des Explorers neben config
-  const DESKTOP_EXPLORER_ROOTS = ["media", "addons", "addon_configs"];
-  const DESKTOP_TOOL_ID = /^tool:(calculator|notes|screenshot|draw|explorer)$/;
+  const DESKTOP_EXPLORER_ROOTS = ["media", "share", "ssl"];
+  const DESKTOP_TOOL_ID = /^tool:(calculator|notes|screenshot|draw|explorer|games|youtube|pixelshop)$/;
+
+  // 1.6.5: Partikel des Desktops - Vorlagen (was fehlt, ist die Vorgabe)
+  const PARTICLES_URL = "/ha_style_hub-static/ha-style-hub-particles.js";
+  const PARTICLE_PRESETS = {
+    net: {},
+    stars: { number: 120, size: 2, opacity: 90, opacity_random: true, opacity_anim: true, lines: false, speed: 1, hover: "bubble", click: "push" },
+    snow: { number: 120, color: "#ffffff", size: 6, opacity: 70, opacity_random: true, lines: false, speed: 3, direction: "bottom", hover: "none", click: "push" },
+    bubbles: { number: 24, multicolor: true, size: 40, size_anim: true, opacity: 25, opacity_random: true, lines: false, speed: 2, direction: "top", hover: "bubble", click: "push", distance: 160 },
+    polygons: { number: 40, shape: "polygon", sides: 6, size: 14, opacity: 35, line_opacity: 25, speed: 2, out_mode: "bounce", hover: "grab", click: "repulse", distance: 180 },
+  };
 
   const DEFAULT_SETTINGS = {
     icon_box: false,
@@ -2200,6 +2246,36 @@
     dash_motion_color1: "",
     dash_motion_color2: "",
     dash_motion_color3: "",
+    // 1.6.5: Partikel ueber dem Hintergrund (zeichnet der Injector)
+    dash_particles: false,
+    dash_particles_number: "50",
+    dash_particles_color: "",
+    dash_particles_multicolor: false,
+    dash_particles_shape: "circle",
+    dash_particles_sides: "5",
+    dash_particles_image: "",
+    dash_particles_stroke_width: "0",
+    dash_particles_stroke_color: "",
+    dash_particles_size: "5",
+    dash_particles_size_random: true,
+    dash_particles_size_anim: false,
+    dash_particles_opacity: "20",
+    dash_particles_opacity_random: false,
+    dash_particles_opacity_anim: false,
+    dash_particles_lines: true,
+    dash_particles_line_distance: "150",
+    dash_particles_line_color: "",
+    dash_particles_line_opacity: "20",
+    dash_particles_line_width: "1",
+    dash_particles_move: true,
+    dash_particles_speed: "3",
+    dash_particles_direction: "none",
+    dash_particles_straight: false,
+    dash_particles_out_mode: "out",
+    dash_particles_attract: false,
+    dash_particles_hover: "repulse",
+    dash_particles_click: "push",
+    dash_particles_distance: "120",
     // 1.6.0: eigenen Hintergrund der Dashboards durch den des Themes ersetzen
     dash_override: false,
   };
@@ -3599,6 +3675,81 @@
       desktop_transparent_hint: "Only the symbols on the background, no bar.",
       desktop_taskbar_color: "Color of the taskbar",
       desktop_auto: "matching light / dark",
+      desktop_preview: "Preview of the windows",
+      desktop_preview_hint: "Pointing at an open program shows a small picture of its window above the taskbar. The name always appears at once.",
+      desktop_particles: "Particles",
+      pt_on: "Show particles on the desktop",
+      pt_dash_on: "Show particles on the dashboards",
+      pt_dash_hint: "Animated particles between the background and the cards - above a color, gradient, image or motion. Separate for dark and light. The particles are not part of the theme itself: HA Style Hub draws them while this theme is active, that is why they are missing in the YAML export. Cards with some transparency let them shine through.",
+      pt_dash_click: "When clicking on a free spot",
+      pt_on_hint: "Animated particles above the background color, the gradient or the background image. They pause while a maximized window covers the desktop.",
+      pt_presets: "Templates",
+      pt_preset_net: "Network",
+      pt_preset_stars: "Stars",
+      pt_preset_snow: "Snow",
+      pt_preset_bubbles: "Bubbles",
+      pt_preset_polygons: "Polygons",
+      pt_look: "Look",
+      pt_number: "Number",
+      pt_shape: "Shape",
+      pt_shape_circle: "Circle",
+      pt_shape_edge: "Square",
+      pt_shape_triangle: "Triangle",
+      pt_shape_polygon: "Polygon",
+      pt_shape_star: "Star",
+      pt_shape_image: "Own image",
+      pt_sides: "Corners",
+      pt_image: "Image of the particles",
+      pt_image_hint: "A path in Home Assistant (e.g. /local/icon.png) or http(s)://… Without an image circles are drawn.",
+      pt_color: "Color",
+      pt_auto: "matching the background",
+      pt_multicolor: "Random colors",
+      pt_size: "Size",
+      pt_size_random: "Different sizes",
+      pt_size_anim: "Size changes",
+      pt_opacity: "Opacity",
+      pt_opacity_random: "Different opacity",
+      pt_opacity_anim: "Opacity changes (twinkle)",
+      pt_stroke: "Outline",
+      pt_stroke_color: "Color of the outline",
+      pt_lines_cap: "Connecting lines",
+      pt_lines: "Connect particles with lines",
+      pt_line_distance: "Distance up to which lines appear",
+      pt_line_color: "Color of the lines",
+      pt_line_opacity: "Opacity of the lines",
+      pt_line_width: "Width of the lines",
+      pt_move_cap: "Movement",
+      pt_move: "Particles move",
+      pt_speed: "Speed",
+      pt_direction: "Direction",
+      pt_dir_none: "all directions",
+      pt_dir_top: "up",
+      pt_dir_top_right: "up right",
+      pt_dir_right: "right",
+      pt_dir_bottom_right: "down right",
+      pt_dir_bottom: "down",
+      pt_dir_bottom_left: "down left",
+      pt_dir_left: "left",
+      pt_dir_top_left: "up left",
+      pt_straight: "Straight",
+      pt_straight_hint: "All particles move exactly in the chosen direction. Needs a direction.",
+      pt_out: "At the edge",
+      pt_out_out: "Fly out",
+      pt_out_bounce: "Bounce",
+      pt_attract: "Particles attract each other",
+      pt_mouse_cap: "Mouse and finger",
+      pt_hover: "When pointing",
+      pt_click: "When clicking on the free desktop",
+      pt_mode_none: "nothing",
+      pt_mode_grab: "Connect",
+      pt_mode_bubble: "Enlarge",
+      pt_mode_repulse: "Push away",
+      pt_mode_push: "Add particles",
+      pt_mode_remove: "Remove particles",
+      pt_distance: "Reach",
+      pt_note: "Many particles with lines need computing power. On weak devices use fewer particles or switch the lines off. If your system is set to reduced motion, the particles stand still.",
+      pt_credit: "The particles are based on",
+      pt_credit_by: "by Vincent Garreau (MIT license).",
       desktop_wall: "Desktop",
       desktop_wall_color: "Background color",
       desktop_wall_color2: "Second color (gradient)",
@@ -3614,10 +3765,18 @@
       desktop_tool_screenshot: "Screenshot",
       desktop_tool_draw: "Draw",
       desktop_explorer: "Explorer",
-      desktop_explorer_hint: "The Explorer under Tools always opens the configuration folder of Home Assistant. Switch on further storage locations here. Only administrators can use the Explorer.",
+      desktop_explorer_hint: "The Explorer under Tools always opens the configuration folder of Home Assistant. Switch on further storage locations here - it lists what Home Assistant can see plus the folders you release in configuration.yaml (allowlist_external_dirs, media_dirs). ssl holds your certificates and is for viewing and downloading only. Only administrators can use the Explorer.",
       desktop_explorer_hidden: "Show hidden files and folders",
       desktop_explorer_hidden_hint: "Names starting with a dot, for example .storage. Changes there can break Home Assistant – only move or delete what you know.",
       desktop_tool_explorer: "Explorer",
+      desktop_tool_games: "Games",
+      desktop_tool_youtube: "YouTube",
+      desktop_tool_radio: "Radio",
+      desktop_tool_pixelshop: "Pixelshop",
+      desktop_w_camera: "Camera",
+      desktop_camera_choose: "Choose camera",
+      desktop_camera_none: "No camera found",
+      desktop_camera_live: "Live video (otherwise a still every 10 seconds)",
       desktop_folder: "Folder",
       desktop_image: "Background image",
       desktop_image_hint: "Address of an image: a path in Home Assistant (e.g. /local/wallpaper.jpg) or http(s)://… Empty = only the background above.",
@@ -3654,7 +3813,7 @@
       desktop_widget_title: "Title",
       desktop_widget_width: "Width (px)",
       desktop_widget_values: "Values",
-      desktop_widget_chart: "Show the history",
+      desktop_widget_chart: "Show history and bar",
       desktop_widget_entities: "Entities",
       desktop_widget_entity_add: "Add entity",
       desktop_w_system: "System monitor",
@@ -3782,6 +3941,8 @@
       ts_small: "Secondary text, a bit smaller",
       ts_link: "A link",
       ts_dash: "Dashboard background",
+      ts_dash_all: "Show all elements",
+      ts_dash_free: "Show background only",
       ts_energy: "Energy",
       ts_history: "History",
       ts_media: "Media",
@@ -4882,6 +5043,81 @@
       desktop_transparent_hint: "Nur die Symbole auf dem Hintergrund, keine Leiste.",
       desktop_taskbar_color: "Farbe der Taskleiste",
       desktop_auto: "passend zu hell / dunkel",
+      desktop_preview: "Vorschau der Fenster",
+      desktop_preview_hint: "Beim Zeigen auf ein offenes Programm erscheint über der Taskleiste ein kleines Bild seines Fensters. Der Name steht immer sofort da.",
+      desktop_particles: "Partikel",
+      pt_on: "Partikel auf dem Desktop zeigen",
+      pt_dash_on: "Partikel auf den Dashboards zeigen",
+      pt_dash_hint: "Animierte Partikel zwischen Hintergrund und Karten – über Farbe, Verlauf, Bild oder Bewegung. Getrennt für Dunkel und Hell. Die Partikel sind nicht Bestandteil des Themes selbst: HA Style Hub zeichnet sie, solange dieses Theme aktiv ist, deshalb fehlen sie im YAML-Export. Karten mit etwas Transparenz lassen sie durchscheinen.",
+      pt_dash_click: "Beim Klick auf eine freie Stelle",
+      pt_on_hint: "Animierte Partikel über der Hintergrundfarbe, dem Verlauf oder dem Hintergrundbild. Sie pausieren, solange ein maximiertes Fenster den Desktop verdeckt.",
+      pt_presets: "Vorlagen",
+      pt_preset_net: "Netz",
+      pt_preset_stars: "Sterne",
+      pt_preset_snow: "Schnee",
+      pt_preset_bubbles: "Blasen",
+      pt_preset_polygons: "Vielecke",
+      pt_look: "Aussehen",
+      pt_number: "Anzahl",
+      pt_shape: "Form",
+      pt_shape_circle: "Kreis",
+      pt_shape_edge: "Quadrat",
+      pt_shape_triangle: "Dreieck",
+      pt_shape_polygon: "Vieleck",
+      pt_shape_star: "Stern",
+      pt_shape_image: "Eigenes Bild",
+      pt_sides: "Ecken",
+      pt_image: "Bild der Partikel",
+      pt_image_hint: "Ein Pfad in Home Assistant (z. B. /local/icon.png) oder http(s)://… Ohne Bild werden Kreise gezeichnet.",
+      pt_color: "Farbe",
+      pt_auto: "passend zum Hintergrund",
+      pt_multicolor: "Zufällige Farben",
+      pt_size: "Größe",
+      pt_size_random: "Unterschiedlich groß",
+      pt_size_anim: "Größe ändert sich",
+      pt_opacity: "Deckkraft",
+      pt_opacity_random: "Unterschiedlich deckend",
+      pt_opacity_anim: "Deckkraft ändert sich (Funkeln)",
+      pt_stroke: "Rand",
+      pt_stroke_color: "Farbe des Rands",
+      pt_lines_cap: "Verbindungslinien",
+      pt_lines: "Partikel mit Linien verbinden",
+      pt_line_distance: "Abstand, bis zu dem Linien erscheinen",
+      pt_line_color: "Farbe der Linien",
+      pt_line_opacity: "Deckkraft der Linien",
+      pt_line_width: "Breite der Linien",
+      pt_move_cap: "Bewegung",
+      pt_move: "Partikel bewegen sich",
+      pt_speed: "Geschwindigkeit",
+      pt_direction: "Richtung",
+      pt_dir_none: "alle Richtungen",
+      pt_dir_top: "nach oben",
+      pt_dir_top_right: "nach oben rechts",
+      pt_dir_right: "nach rechts",
+      pt_dir_bottom_right: "nach unten rechts",
+      pt_dir_bottom: "nach unten",
+      pt_dir_bottom_left: "nach unten links",
+      pt_dir_left: "nach links",
+      pt_dir_top_left: "nach oben links",
+      pt_straight: "Geradeaus",
+      pt_straight_hint: "Alle Partikel ziehen genau in die gewählte Richtung. Braucht eine Richtung.",
+      pt_out: "Am Rand",
+      pt_out_out: "Hinausfliegen",
+      pt_out_bounce: "Abprallen",
+      pt_attract: "Partikel ziehen sich an",
+      pt_mouse_cap: "Maus und Finger",
+      pt_hover: "Beim Zeigen",
+      pt_click: "Beim Klick auf den freien Desktop",
+      pt_mode_none: "nichts",
+      pt_mode_grab: "Verbinden",
+      pt_mode_bubble: "Vergrößern",
+      pt_mode_repulse: "Wegschieben",
+      pt_mode_push: "Partikel hinzufügen",
+      pt_mode_remove: "Partikel entfernen",
+      pt_distance: "Reichweite",
+      pt_note: "Viele Partikel mit Linien brauchen Rechenleistung. Auf schwachen Geräten weniger Partikel nehmen oder die Linien ausschalten. Ist im System „Bewegung reduzieren“ eingestellt, stehen die Partikel still.",
+      pt_credit: "Die Partikel basieren auf",
+      pt_credit_by: "von Vincent Garreau (MIT-Lizenz).",
       desktop_wall: "Desktop",
       desktop_wall_color: "Hintergrundfarbe",
       desktop_wall_color2: "Zweite Farbe (Verlauf)",
@@ -4897,10 +5133,18 @@
       desktop_tool_screenshot: "Screenshot",
       desktop_tool_draw: "Draw",
       desktop_explorer: "Explorer",
-      desktop_explorer_hint: "Der Explorer unter Tools öffnet immer den Konfigurationsordner von Home Assistant. Hier schaltest du weitere Speicherorte dazu. Den Explorer können nur Administratoren nutzen.",
+      desktop_explorer_hint: "Der Explorer unter Tools öffnet immer den Konfigurationsordner von Home Assistant. Hier schaltest du weitere Speicherorte dazu – aufgeführt ist, was Home Assistant sehen kann, dazu die Ordner, die du in configuration.yaml freigibst (allowlist_external_dirs, media_dirs). ssl enthält deine Zertifikate und lässt sich nur ansehen und herunterladen. Den Explorer können nur Administratoren nutzen.",
       desktop_explorer_hidden: "Versteckte Dateien und Ordner zeigen",
       desktop_explorer_hidden_hint: "Namen mit Punkt am Anfang, zum Beispiel .storage. Änderungen dort können Home Assistant beschädigen – nur verschieben oder löschen, was du kennst.",
       desktop_tool_explorer: "Explorer",
+      desktop_tool_games: "Games",
+      desktop_tool_youtube: "YouTube",
+      desktop_tool_radio: "Radio",
+      desktop_tool_pixelshop: "Pixelshop",
+      desktop_w_camera: "Kamera",
+      desktop_camera_choose: "Kamera wählen",
+      desktop_camera_none: "Keine Kamera gefunden",
+      desktop_camera_live: "Live-Video (sonst Standbild alle 10 Sekunden)",
       desktop_folder: "Ordner",
       desktop_image: "Hintergrundbild",
       desktop_image_hint: "Adresse eines Bildes: ein Pfad in Home Assistant (z. B. /local/wallpaper.jpg) oder http(s)://… Leer = nur der Hintergrund oben.",
@@ -4937,7 +5181,7 @@
       desktop_widget_title: "Titel",
       desktop_widget_width: "Breite (px)",
       desktop_widget_values: "Werte",
-      desktop_widget_chart: "Verlauf anzeigen",
+      desktop_widget_chart: "Verlauf und Balken anzeigen",
       desktop_widget_entities: "Entitäten",
       desktop_widget_entity_add: "Entität hinzufügen",
       desktop_w_system: "Systemmonitor",
@@ -5065,6 +5309,8 @@
       ts_small: "Nebentext, etwas kleiner",
       ts_link: "Ein Link",
       ts_dash: "Dashboard-Hintergrund",
+      ts_dash_all: "Alle Elemente zeigen",
+      ts_dash_free: "Hintergrund frei zeigen",
       ts_energy: "Energie",
       ts_history: "Verlauf",
       ts_media: "Medien",
@@ -6106,14 +6352,15 @@
       Object.keys(THEME_EXTRAS).forEach((key) => {
         const value = values[key];
         if (typeof THEME_EXTRAS[key] === "boolean") {
-          out[mode][key] = !!value;
+          // Fehlt ein Schalter, gilt seine Vorgabe (1.6.5: Partikel haben welche, die an sind)
+          out[mode][key] = value === undefined || value === null ? THEME_EXTRAS[key] : !!value;
         } else {
           out[mode][key] =
             typeof value === "number"
               ? String(value)
-              : typeof value === "string"
+              : typeof value === "string" && value
                 ? value
-                : "";
+                : THEME_EXTRAS[key];
         }
       });
     });
@@ -7663,6 +7910,8 @@
       display: block; position: absolute; inset: 0; z-index: -1; pointer-events: none;
       background: var(--lovelace-background, var(--primary-background-color));
     }
+    /* 1.6.5: Partikel zwischen Hintergrund und Karten */
+    .ts-pt { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
     .ts-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
     .ts-card { padding: 12px 14px; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
     .ts-card .pv-card-head { font-size: 1em; font-weight: 700; margin: 0; }
@@ -7740,7 +7989,8 @@
     .ts-p { font-size: 1em; }
     .ts-s { font-size: .86em; color: var(--secondary-text-color); }
     .ts-a { color: var(--primary-color); text-decoration: underline; font-size: .93em; }
-    .ts-dash-tag { position: absolute; right: 14px; bottom: 14px; }
+    .ts-dash-tag { position: absolute; right: 14px; bottom: 14px; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+    .ts-dash[data-free] .ts-grid > :nth-child(n + 4) { display: none; }
 
     /* Kopfzeile im Vorschaubild */
     #header-preview .hm-main { background: var(--lovelace-background, var(--primary-background-color)); }
@@ -8740,6 +8990,8 @@
     }
     .dpv-wall { position: absolute; inset: 0 0 var(--dpv-tb) 0; }
     .dpv[data-pos="top"] .dpv-wall { inset: var(--dpv-tb) 0 0 0; }
+    .dpv-pt { position: absolute; inset: 0; pointer-events: none; }
+    .pt-presets { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
     .dpv-icons { position: absolute; left: 10px; top: 10px; display: grid; gap: 10px; z-index: 1; }
     .dpv-logo { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -54%); display: none; color: #18BCF2;
       filter: drop-shadow(0 0 14px rgba(24, 188, 242, 0.5)); }
@@ -8777,6 +9029,8 @@
     .dpv-wg p { height: 7px; margin: 5px 0 0; border-radius: 3px; background: rgba(255,255,255,.1); }
     .dpv-wg .dpv-big { font-size: 20px; font-weight: 300; line-height: 1.1; }
     .dpv-wg .dpv-small { font-size: 7px; opacity: .7; }
+    .dpv-wg .dpv-cam { aspect-ratio: 16 / 9; margin: 0 -6px -6px; background: linear-gradient(180deg, #5f7f99, #2f4a3c); display: grid; place-items: center; color: rgba(255,255,255,.8); }
+    .dpv-wg .dpv-cam ha-icon { --mdc-icon-size: 20px; }
     .dpv-wg .dpv-card { height: 34px; border-radius: 7px; background: var(--card-background-color, #1c1f24); display: flex; align-items: center; gap: 5px; padding: 0 7px; font-size: 8px; color: var(--primary-text-color, #e6e6e6); }
     .dpv-wg .dpv-card ha-icon { --mdc-icon-size: 13px; color: var(--state-icon-color, #44739e); }
     .dpv-wg .dpv-row { display: flex; align-items: center; gap: 4px; font-size: 7px; margin-top: 4px; opacity: .85; white-space: nowrap; overflow: hidden; }
@@ -9197,7 +9451,9 @@
     // Die erste Gruppe wird aufgeklappt, die anderen stehen zugeklappt mit zur
     // Auswahl (Reihenfolge rechts wie in THEME_GROUPS). Grundfarben (1.4.7):
     // bei Karten und Card-Design, nicht mehr bei Regler und Badges.
-    cards: ["Backgrounds", "Cards", "States and icons", "Base colors"],
+    // 1.6.5: der Dashboard-Hintergrund (Verlauf, Bild, Bewegung, Partikel) steht
+    // gleich in der ersten Uebersicht.
+    cards: ["Backgrounds", "Dashboard background", "Cards", "States and icons", "Base colors"],
     sliders: ["Sliders and badges"],
     states: ["State colors: devices", "State colors: climate", "State colors: security", "State colors: weather"],
     weather: ["State colors: weather"],
@@ -9217,6 +9473,7 @@
     design: ["Cards", "Base colors"],
     calendar: ["Calendar", "Base colors", "Text"],
   };
+  const DASH_GRP = `theme:${THEME_GROUPS.findIndex((group) => group.id === "dashboard")}`;
   const PROJECT_LINKS = {
     github: "https://github.com/jayjojayson/ha_style_hub",
     issues: "https://github.com/jayjojayson/ha_style_hub/issues",
@@ -10520,6 +10777,8 @@
         el.setAttribute("role", "button");
       });
       this._bind();
+      this._bindParticlePresets();
+      this._bindDashStage();
       this._applyMode();
       this._applyNarrow();
       this._selectTab(this._tab);
@@ -10908,6 +11167,30 @@
                 </div>`;
     }
 
+    /**
+     * 1.6.5: Solange der Dashboard-Hintergrund bearbeitet wird, zeigt die
+     * Vorschau nur die oberen Karten - sonst verdecken die Kacheln Farbe, Bild,
+     * Bewegung und Partikel. Der Knopf unten rechts holt alle Elemente zurueck.
+     */
+    _setDashFree(free) {
+      const root = this.shadowRoot;
+      const dash = root && root.querySelector(".ts-dash");
+      this._dashFree = !!free;
+      if (!dash) {
+        return;
+      }
+      if (dash.hasAttribute("data-free") !== !!free) {
+        dash.toggleAttribute("data-free", !!free);
+        dash.scrollTop = 0;
+      }
+      const button = root.querySelector("[data-dash-free]");
+      if (button) {
+        button.hidden = !this._grpOpen[DASH_GRP];
+        button.textContent = free ? this._t.ts_dash_all : this._t.ts_dash_free;
+        button.setAttribute("aria-pressed", String(!!free));
+      }
+    }
+
     /** 1.6.0: Bewegung des Dashboard-Hintergrunds in der Theme-Vorschau. */
     _previewMotion(values) {
       const root = this.shadowRoot;
@@ -11255,6 +11538,9 @@
           ${this._color(p("dash_motion_color2"), t.dash_motion_color2, `${p("dash_motion")}:blobs|hue`, t.dash_motion_color_auto)}
           ${this._color(p("dash_motion_color3"), t.dash_motion_color3, `${p("dash_motion")}:hue`, t.dash_motion_color_auto)}
           <small class="field-hint">${escapeHtml(t.dash_motion_hint)}</small>
+        </div>
+        <div class="sub-box">
+          ${this._particleFields(p("dash_particles"), { on: t.pt_dash_on, hint: t.pt_dash_hint, click: t.pt_dash_click })}
         </div>
         <div class="sub-box">
           ${this._check(p("app_frame"), t.app_frame, t.app_frame_hint)}
@@ -11691,6 +11977,7 @@
               <div data-hide-when="settings.desktop_taskbar_transparent">
                 ${this._color("settings.desktop_taskbar_background", t.desktop_taskbar_color, null, t.desktop_auto)}
               </div>
+              ${this._check("settings.desktop_taskbar_preview", t.desktop_preview, t.desktop_preview_hint)}
             </div>`, { open: true })}
           ${this._grp("settings:desk-wall", t.desktop_wall, `
             <div class="stack">
@@ -11704,6 +11991,7 @@
               ${this._check("settings.desktop_sidebar", t.desktop_sidebar, t.desktop_sidebar_hint)}
               ${this._check("settings.desktop_multi_window", t.desktop_multi, t.desktop_multi_hint)}
             </div>`, { open: true })}
+          ${this._grp("settings:desk-particles", t.desktop_particles, this._particleFields(), { open: false })}
           ${this._grp("settings:desk-tray", t.desktop_tray, `
             <p class="hint">${escapeHtml(t.desktop_tray_hint)}</p>
             <div class="count-grid">${tray}</div>
@@ -11734,15 +12022,170 @@
             <p class="hint">${escapeHtml(t.desktop_explorer_hint)}</p>
             <div class="count-grid">
               <label class="check count-item"><input type="checkbox" checked disabled /><span>config</span></label>
-              ${DESKTOP_EXPLORER_ROOTS.map((key) => `
-              <label class="check count-item">
-                <input type="checkbox" data-desk-root="${key}" />
-                <span>${key}</span>
-              </label>`).join("")}
+              <span id="desk-roots" style="display: contents"></span>
             </div>
             ${this._check("settings.desktop_explorer_hidden", t.desktop_explorer_hidden, t.desktop_explorer_hidden_hint)}`, { open: false })}
           <small class="field-hint">${escapeHtml(t.desktop_note)}</small>
         </div>`;
+    }
+
+    /**
+     * 1.6.5: Partikel ueber Hintergrundfarbe oder Bild - die Felder von
+     * particles.js, fuer den Desktop und fuer die Dashboards (im Theme).
+     */
+    _particleFields(root = "settings.desktop_particles", texts = {}) {
+      const t = this._t;
+      const k = (name) => `${root}_${name}`;
+      const when = (name, values, body) => `<div class="stack" data-show-when="${k(name)}"${values ? ` data-show-values="${values}"` : ""}>${body}</div>`;
+      const opts = (prefix, list) => list.map((one) => [one, t[`${prefix}_${one.replace("-", "_")}`]]);
+      return `
+        <div class="stack">
+          ${this._check(root, texts.on || t.pt_on, texts.hint || t.pt_on_hint)}
+          <div class="stack" data-show-when="${root}">
+            <div><span class="cap">${escapeHtml(t.pt_presets)}</span>
+            <div class="pt-presets">${Object.keys(PARTICLE_PRESETS).map((id) => `<button type="button" class="btn sm" data-pt-preset="${id}" data-pt-root="${root}">${escapeHtml(t[`pt_preset_${id}`])}</button>`).join("")}</div></div>
+            <h4 class="desk-cap">${escapeHtml(t.pt_look)}</h4>
+            ${this._range(k("number"), t.pt_number, 1, 200)}
+            ${this._select(k("shape"), t.pt_shape, opts("pt_shape", ["circle", "edge", "triangle", "polygon", "star", "image"]))}
+            ${when("shape", "polygon|star", this._range(k("sides"), t.pt_sides, 3, 12))}
+            ${when("shape", "image", `${this._field(k("image"), t.pt_image, "text", 'placeholder="/local/icon.png" spellcheck="false" autocomplete="off" maxlength="500"')}<small class="field-hint">${escapeHtml(t.pt_image_hint)}</small>`)}
+            <div class="stack" data-hide-when="${k("multicolor")}">${this._color(k("color"), t.pt_color, null, t.pt_auto)}</div>
+            ${this._check(k("multicolor"), t.pt_multicolor)}
+            ${this._range(k("size"), t.pt_size, 1, 60, "px")}
+            ${this._check(k("size_random"), t.pt_size_random)}
+            ${this._check(k("size_anim"), t.pt_size_anim)}
+            ${this._range(k("opacity"), t.pt_opacity, 5, 100, "%")}
+            ${this._check(k("opacity_random"), t.pt_opacity_random)}
+            ${this._check(k("opacity_anim"), t.pt_opacity_anim)}
+            ${this._range(k("stroke_width"), t.pt_stroke, 0, 10, "px")}
+            ${this._color(k("stroke_color"), t.pt_stroke_color, null, t.pt_auto)}
+            <h4 class="desk-cap">${escapeHtml(t.pt_lines_cap)}</h4>
+            ${this._check(k("lines"), t.pt_lines)}
+            ${when("lines", "", `
+              ${this._range(k("line_distance"), t.pt_line_distance, 20, 400, "px")}
+              ${this._color(k("line_color"), t.pt_line_color, null, t.pt_auto)}
+              ${this._range(k("line_opacity"), t.pt_line_opacity, 5, 100, "%")}
+              ${this._range(k("line_width"), t.pt_line_width, 1, 10, "px")}`)}
+            <h4 class="desk-cap">${escapeHtml(t.pt_move_cap)}</h4>
+            ${this._check(k("move"), t.pt_move)}
+            ${when("move", "", `
+              ${this._range(k("speed"), t.pt_speed, 1, 20)}
+              ${this._select(k("direction"), t.pt_direction, opts("pt_dir", ["none", "top", "top-right", "right", "bottom-right", "bottom", "bottom-left", "left", "top-left"]))}
+              ${this._check(k("straight"), t.pt_straight, t.pt_straight_hint)}
+              ${this._seg(k("out_mode"), t.pt_out, [["out", t.pt_out_out], ["bounce", t.pt_out_bounce]])}
+              ${this._check(k("attract"), t.pt_attract)}`)}
+            <h4 class="desk-cap">${escapeHtml(t.pt_mouse_cap)}</h4>
+            ${this._select(k("hover"), t.pt_hover, opts("pt_mode", ["none", "grab", "bubble", "repulse"]))}
+            ${this._select(k("click"), texts.click || t.pt_click, opts("pt_mode", ["none", "push", "remove", "bubble", "repulse"]))}
+            ${this._range(k("distance"), t.pt_distance, 30, 400, "px")}
+            <small class="field-hint">${escapeHtml(t.pt_note)}</small>
+          </div>
+          <small class="field-hint">${escapeHtml(t.pt_credit)} <a href="https://github.com/VincentGarreau/particles.js" target="_blank" rel="noopener noreferrer">particles.js</a> ${escapeHtml(t.pt_credit_by)}</small>
+        </div>`;
+    }
+
+    /** Vorlage der Partikel: alle Werte, ein eigenes Bild bleibt stehen. */
+    _particlePreset(root, id) {
+      const preset = PARTICLE_PRESETS[id];
+      const dash = root.indexOf("theme.") === 0;
+      const at = root.lastIndexOf(".");
+      const target = this._readPath(root.slice(0, at));
+      const prefix = `${root.slice(at + 1)}_`;
+      const defaults = dash ? THEME_EXTRAS : DEFAULT_DESKTOP;
+      if (!preset || !target) {
+        return;
+      }
+      Object.keys(defaults).forEach((key) => {
+        const short = key.indexOf(prefix) === 0 ? key.slice(prefix.length) : "";
+        if (!short || short === "image") {
+          return;
+        }
+        let value = short in preset ? preset[short] : defaults[key];
+        if (dash && short in preset && typeof value === "number") {
+          // Hinter Karten dezenter als auf dem Desktop; im Theme als Text
+          value = String(short === "opacity" || short === "line_opacity" ? Math.max(5, Math.round(value * 0.4)) : value);
+        }
+        target[key] = value;
+      });
+      this._fillInputs();
+      this._touch();
+    }
+
+    /** Partikel in der Vorschau des Desktops. */
+    _desktopPreviewParticles(box, cfg) {
+      const one = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(String(cfg.desktop_background || "").trim());
+      const light = !!one && !cfg.desktop_image && (parseInt(one[1], 16) * 0.299 + parseInt(one[2], 16) * 0.587 + parseInt(one[3], 16) * 0.114) / 255 > 0.55;
+      this._previewParticles("desk", box.querySelector(".dpv-pt"), box, cfg.desktop_particles === true ? cfg : null, { dark: !light, scale: 0.6 });
+    }
+
+    /** Partikel in der Vorschau des Themes (Dashboard). */
+    _dashPreviewParticles(values) {
+      const root = this.shadowRoot;
+      const dash = root.querySelector(".ts-dash");
+      if (!dash) {
+        return;
+      }
+      const show = (now) => this._previewParticles("dash", dash.querySelector(".ts-pt"), dash, now.dash_particles === true ? now : null, { prefix: "dash_particles_", dark: this._mode !== "light" });
+      this._dashPtValues = values;
+      show(values);
+      if (dash.__ptWatch !== true && typeof window.ResizeObserver === "function") {
+        // Erst sichtbar (Seite gewechselt) hat die Vorschau eine Groesse
+        dash.__ptWatch = true;
+        new window.ResizeObserver(() => dash.isConnected && this._dashPtValues && show(this._dashPtValues)).observe(dash);
+      }
+    }
+
+    /** Dieselbe Datei wie auf dem Desktop und den Dashboards, verkleinert. */
+    _previewParticles(id, layer, target, cfg, o) {
+      this._pts = this._pts || {};
+      const now = this._pts[id];
+      const stop = () => {
+        if (now) {
+          now.one.destroy();
+        }
+        delete this._pts[id];
+      };
+      if (!layer || !cfg || !layer.clientWidth) {
+        stop();
+        return;
+      }
+      const lib = window.__haStyleHubParticles;
+      if (!lib) {
+        if (!this._ptLoad) {
+          this._ptLoad = import(`${PARTICLES_URL}?v=${VERSION}`)
+            .then(() => this._config && this.shadowRoot && this._updatePreview())
+            .catch(() => null);
+        }
+        return;
+      }
+      const still = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+      const params = lib.params(cfg, Object.assign({ still }, o));
+      const sig = JSON.stringify(params);
+      if (now && now.sig === sig && now.layer === layer && layer.firstChild) {
+        return;
+      }
+      // Beim Aendern eines Werts bleiben die Partikel, wo sie sind
+      const before = now && now.layer === layer ? now.one.pJS : null;
+      const old = before ? before.particles.array.slice() : [];
+      stop();
+      const one = lib(layer, target, params);
+      this._pts[id] = { sig, layer, one };
+      if (before && before.canvas.w === one.pJS.canvas.w && before.canvas.h === one.pJS.canvas.h) {
+        one.pJS.particles.array.forEach((particle, index) => {
+          const from = old[index];
+          if (!from) {
+            return;
+          }
+          particle.x = from.x;
+          particle.y = from.y;
+          if (params.particles.size.random && before.particles.size.random && !params.particles.size.anim.enable) {
+            particle.radius = (from.radius / (before.particles.size.value || 1)) * one.pJS.particles.size.value;
+          }
+          if (params.particles.color.value === "random" && before.particles.color.value === "random") {
+            particle.color = from.color;
+          }
+        });
+      }
     }
 
     /** Das Vorschaubild der Desktop-Ansicht (nur angedeutet). */
@@ -11758,6 +12201,7 @@
       return `
         <div class="dpv" id="desktop-preview">
           <div class="dpv-wall">
+            <div class="dpv-pt"></div>
             <div class="dpv-logo">${glyph("mdi:home-assistant", "")}</div>
             <div class="dpv-icons">${apps.map(([c, i, n]) => `<span class="dpv-icon">${tile(c, i)}<small>${escapeHtml(n)}</small></span>`).join("")}</div>
             <div class="dpv-win">
@@ -11858,12 +12302,15 @@
         page.replaceChildren(copy);
       }
       this._desktopPreviewWidgets(box, cfg);
+      this._desktopPreviewParticles(box, cfg);
       if (!this._dpvObserver && typeof window.ResizeObserver === "function") {
         // Erst sichtbar (Tab gewechselt) hat die Vorschau eine Groesse
         this._dpvObserver = new window.ResizeObserver(() => {
           const now = this.shadowRoot && this.shadowRoot.getElementById("desktop-preview");
           if (now && this._config) {
-            this._desktopPreviewWidgets(now, (this._before ? this._saved.settings : this._config.settings) || DEFAULT_SETTINGS);
+            const values = (this._before ? this._saved.settings : this._config.settings) || DEFAULT_SETTINGS;
+            this._desktopPreviewWidgets(now, values);
+            this._desktopPreviewParticles(now, values);
           }
         });
       }
@@ -11892,6 +12339,7 @@
         entities: ["mdi:format-list-bulleted", t.desktop_w_entities],
         clock: ["mdi:clock-outline", t.desktop_w_clock],
         card: ["mdi:cards-outline", t.desktop_w_card],
+        camera: ["mdi:cctv", t.desktop_w_camera],
       };
       const sig = JSON.stringify([widgets, this._de]);
       if (layer.__sig !== sig) {
@@ -11906,14 +12354,15 @@
               kind = this._hass.localize(`ui.panel.lovelace.editor.card.${raw}.name`) || kind;
             }
             kind = kind.replace(/[-_]+/g, " ").replace(/^./, (c) => c.toUpperCase());
-            const name = w.title || (card ? kind || label : label);
             const items = Array.isArray(w.items) ? w.items : [];
+            const camera = w.type === "camera" && this._hass && this._hass.states && this._hass.states[items[0]];
+            const name = w.title || (card ? kind || label : (camera && camera.attributes.friendly_name) || label);
             let body = "";
             if (w.type === "system") {
               const keys = items.length ? DESKTOP_SYSTEM_ITEMS.filter((key) => items.indexOf(key) >= 0) : DESKTOP_SYSTEM_ITEMS;
               const sample = { cpu: "23", ram: "48", disk: "59" };
               body = `<div class="dpv-cells" style="--n:${keys.length}">${keys
-                .map((key) => `<span>${sample[key]}<small>%</small>${key === "disk" ? "<u></u>" : w.chart === false ? "" : "<i></i>"}</span>`)
+                .map((key) => `<span>${sample[key]}<small>%</small>${w.chart === false ? "" : key === "disk" ? "<u></u>" : "<i></i>"}</span>`)
                 .join("")}</div>`;
             } else if (w.type === "clock") {
               body = `<div class="dpv-big">12:42</div><div class="dpv-small">${escapeHtml(this._de ? "Sonntag, 20. Dezember" : "Sunday, December 20")}</div>`;
@@ -11923,6 +12372,8 @@
                 .join("");
             } else if (w.type === "card") {
               body = `<div class="dpv-card">${glyph("mdi:cards-outline", "")}<span>${escapeHtml(kind || t.desktop_w_card)}</span></div>`;
+            } else if (w.type === "camera") {
+              body = `<div class="dpv-cam">${glyph("mdi:cctv", "")}</div>`;
             } else if (w.type === "repairs") {
               body = "<p></p>";
             } else {
@@ -12003,7 +12454,11 @@
           }
         });
       }
-      // 1.6.4: Tools des Desktops
+      // 1.6.4: Tools des Desktops; 1.6.5: dazu Radio (Integration Radio Browser)
+      const parts = this._hass && this._hass.config && this._hass.config.components;
+      if (Array.isArray(parts) && parts.indexOf("radio_browser") >= 0) {
+        add("tools", { path: DESKTOP_RADIO, name: t.desktop_tool_radio });
+      }
       DESKTOP_TOOLS.forEach((id) => {
         const path = `tool:${id}`;
         if (!seen.has(path)) {
@@ -12043,9 +12498,26 @@
         box.checked = tray.indexOf(box.dataset.deskTray) >= 0;
       });
       const roots = Array.isArray(cfg.desktop_explorer_roots) ? cfg.desktop_explorer_roots : [];
-      editor.querySelectorAll("[data-desk-root]").forEach((box) => {
-        box.checked = roots.indexOf(box.dataset.deskRoot) >= 0;
-      });
+      // 1.6.5: Speicherorte, die es hier gibt (vom Server), samt freigegebenen Ordnern
+      const places = this._exPlaces || DESKTOP_EXPLORER_ROOTS.map((id) => ({ id, name: id, abs: "" }));
+      const rootBox = editor.querySelector("#desk-roots");
+      if (rootBox) {
+        rootBox.innerHTML = places
+          .concat(roots.filter((id) => !places.some((one) => one.id === id)).map((id) => ({ id, name: id, abs: "" })))
+          .map((one) => `<label class="check count-item" title="${escapeHtml(one.abs)}"><input type="checkbox" data-desk-root="${escapeHtml(one.id)}" ${roots.indexOf(one.id) >= 0 ? "checked" : ""} /><span>${escapeHtml(one.name)}</span></label>`)
+          .join("");
+      }
+      if (!this._exPlaces && !this._exAsked && this._hass && typeof this._hass.callWS === "function") {
+        this._exAsked = true;
+        this._hass
+          .callWS({ type: "ha_style_hub/explorer_roots" })
+          .then((result) => {
+            const found = (Array.isArray(result && result.roots) ? result.roots : []).filter((one) => one && one.id !== "config" && one.available);
+            this._exPlaces = found.map((one) => ({ id: String(one.id), name: String(one.name || one.id), abs: String(one.abs || "") }));
+            this._renderDesktopLists();
+          })
+          .catch(() => null);
+      }
       const ents = Array.isArray(cfg.desktop_tray_entities) ? cfg.desktop_tray_entities : [];
       const entList = root.getElementById("desk-tray-entities");
       entList.innerHTML =
@@ -12137,6 +12609,21 @@
                 <div class="desk-wg-items"><span class="cap">${escapeHtml(t.desktop_widget_values)}</span>${DESKTOP_SYSTEM_ITEMS.map(
                   (key) => `<label class="check"><input type="checkbox" data-desk-sys="${key}" ${!items.length || items.indexOf(key) >= 0 ? "checked" : ""} /><span>${escapeHtml(t[`desktop_sys_${key}`])}</span></label>`
                 ).join("")}<label class="check"><input type="checkbox" data-desk-chart ${w.chart === false ? "" : "checked"} /><span>${escapeHtml(t.desktop_widget_chart)}</span></label></div>`;
+            } else if (type === "camera") {
+              const cams = Object.keys(states)
+                .filter((id) => id.indexOf("camera.") === 0)
+                .map((id) => ({ id, name: states[id].attributes.friendly_name || id }))
+                .sort((a, b) => a.name.localeCompare(b.name));
+              if (items[0] && !cams.some((one) => one.id === items[0])) {
+                cams.unshift({ id: items[0], name: items[0] });
+              }
+              extra = `
+                <div class="desk-wg-ents"><span class="cap">${escapeHtml(t.desktop_w_camera)}</span>
+                  <select data-desk-cam aria-label="${escapeHtml(t.desktop_camera_choose)}"><option value="">${escapeHtml(cams.length ? `${t.desktop_camera_choose} …` : t.desktop_camera_none)}</option>${cams
+                    .map((one) => `<option value="${escapeHtml(one.id)}"${one.id === items[0] ? " selected" : ""}>${escapeHtml(one.name)}</option>`)
+                    .join("")}</select>
+                  <label class="check"><input type="checkbox" data-desk-live ${w.live === false ? "" : "checked"} /><span>${escapeHtml(t.desktop_camera_live)}</span></label>
+                </div>`;
             } else if (type === "entities") {
               extra = `
                 <div class="desk-wg-ents"><span class="cap">${escapeHtml(t.desktop_widget_entities)}</span>
@@ -12169,6 +12656,34 @@
       if (wAdd) {
         wAdd.disabled = widgets.length >= DESKTOP_WIDGETS_MAX;
       }
+    }
+
+    /** 1.6.5: Vorschau des Dashboards - Hintergrund beim Scrollen und beim Bearbeiten. */
+    _bindDashStage() {
+      const root = this.shadowRoot;
+      const dash = root.querySelector(".ts-dash");
+      if (!dash) {
+        return;
+      }
+      // Wie auf dem Dashboard: der Hintergrund bleibt beim Scrollen stehen
+      dash.addEventListener("scroll", () => {
+        dash.querySelectorAll(".ts-bg, .ts-pt").forEach((layer) => {
+          layer.style.transform = dash.scrollTop ? `translateY(${dash.scrollTop}px)` : "";
+        });
+      }, { passive: true });
+      const group = root.querySelector(`.grp[data-grp="${DASH_GRP}"]`);
+      if (group) {
+        // Wer dort etwas aendert, will es auch sehen
+        ["input", "change"].forEach((type) => group.addEventListener(type, () => !this._dashFree && this._setDashFree(true)));
+      }
+      this._setDashFree(!!this._grpOpen[DASH_GRP]);
+    }
+
+    /** 1.6.5: Vorlagen der Partikel (Desktop und Theme). */
+    _bindParticlePresets() {
+      this.shadowRoot.querySelectorAll("[data-pt-preset]").forEach((button) =>
+        button.addEventListener("click", () => this._particlePreset(button.dataset.ptRoot, button.dataset.ptPreset))
+      );
     }
 
     /** Klicks und Eingaben im Bereich der Desktop-Ansicht. */
@@ -12268,7 +12783,7 @@
       }
       if (target.matches("[data-desk-root]")) {
         const chosen = [...this.shadowRoot.querySelectorAll("[data-desk-root]")].filter((one) => one.checked).map((one) => one.dataset.deskRoot);
-        cfg.desktop_explorer_roots = DESKTOP_EXPLORER_ROOTS.filter((key) => chosen.indexOf(key) >= 0);
+        cfg.desktop_explorer_roots = chosen;
         done(false);
         return;
       }
@@ -12345,6 +12860,16 @@
             delete w.chart;
           } else {
             w.chart = false;
+          }
+        } else if (target.matches("[data-desk-cam]")) {
+          // 1.6.5: Kamera des Widgets
+          w.items = target.value ? [target.value] : [];
+          rerender = event.type === "change";
+        } else if (target.matches("[data-desk-live]")) {
+          if (target.checked) {
+            delete w.live;
+          } else {
+            w.live = false;
           }
         } else if (target.matches("[data-desk-wgent]")) {
           const at = Number(target.closest("[data-ent]").dataset.ent);
@@ -12825,6 +13350,7 @@
       this._syncCardSliders();
       // 1.6.0: bewegter Hintergrund in der Vorschau
       this._previewMotion(values);
+      this._dashPreviewParticles(values);
       // 1.6.0: eigene Variablen - auf der Vorschau (fuer var(--...) in den
       // Feldern) und im Feldbereich des jeweiligen Modus (fuer die Farbfelder).
       const ownVars = customVarMap(((view.theme && view.theme.custom) || {})[mode]);
@@ -16547,7 +17073,7 @@
           neu[key] = cleanSensors(wert);
         } else if (key === "monitor_counts_items") {
           neu[key] = Array.isArray(wert) ? COUNT_ITEMS.filter((one) => wert.indexOf(one) >= 0) : COUNT_ITEMS.slice();
-        } else if (DESKTOP_LIST_KEYS.indexOf(key) >= 0 || key === "desktop_icon_grid" || key === "desktop_icon_colors") {
+        } else if (DESKTOP_LIST_KEYS.indexOf(key) >= 0 || key === "desktop_icon_grid" || key === "desktop_icon_colors" || key === "desktop_start_order") {
           // 1.6.4: geprueft wird beim Speichern (store.py)
           neu[key] = desktopLists({ [key]: wert })[key];
         } else if (Array.isArray(standard)) {
@@ -18105,7 +18631,7 @@
               <span class="grow"></span>
               <button type="button" class="goto" data-goto="header">${escapeHtml(t.goto_header)} &#8599;</button>
             </div>
-            <div class="ts-dash" data-spot="dash"><div class="ts-bg" aria-hidden="true"></div>
+            <div class="ts-dash" data-spot="dash"><div class="ts-bg" aria-hidden="true"></div><div class="ts-pt" aria-hidden="true"></div>
               <div class="ts-grid">
                 <div class="pv-card ts-card" data-spot="cards">
                   <div class="pv-card-head"${ctl("card_head")}>${escapeHtml(t.ts_light)}</div>
@@ -18199,7 +18725,10 @@ ${[
               </div>
             </div>
             <button type="button" class="goto stage-side-goto" data-goto="layout">&#8598; ${escapeHtml(t.goto_sidebar)}</button>
-            <button type="button" class="goto ts-dash-tag" data-spot-tag="dash">${escapeHtml(t.ts_dash)}</button>
+            <div class="ts-dash-tag">
+              <button type="button" class="goto" data-dash-free hidden></button>
+              <button type="button" class="goto" data-spot-tag="dash">${escapeHtml(t.ts_dash)}</button>
+            </div>
           </div>
         </div>`;
     }
@@ -19103,6 +19632,14 @@ ${[
     /** Eine Gruppe auf- oder zuklappen. remember: per Hand, also merken. */
     _setGrp(id, open, remember) {
       this._grpOpen[id] = !!open;
+      if (id.indexOf("theme:") === 0) {
+        // 1.6.5: Dashboard-Hintergrund offen - die Vorschau macht ihn frei
+        if (id === DASH_GRP) {
+          this._setDashFree(!!open);
+        } else if (open) {
+          this._setDashFree(false);
+        }
+      }
       if (remember) {
         this._grpUser[id] = !!open;
         writeGroups(this._grpUser);
@@ -21281,6 +21818,10 @@ ${[
           this._selectControl(control.dataset.ctl, control);
           return true;
         }
+        if (target.closest("[data-dash-free]")) {
+          this._setDashFree(!this._dashFree);
+          return true;
+        }
         const spot = target.closest("[data-spot-tag], [data-spot]");
         if (spot) {
           this._selectSpot(spot.dataset.spotTag || spot.dataset.spot);
@@ -22368,6 +22909,9 @@ ${[
     }
 
     disconnectedCallback() {
+      // 1.6.5: Partikel der Vorschau beenden
+      Object.values(this._pts || {}).forEach((now) => now.one.destroy());
+      this._pts = {};
       // 1.5.9: die Abos der Infozeilen beenden - sie kommen beim naechsten
       // Oeffnen wieder.
       window.clearTimeout(this._infoTimer);

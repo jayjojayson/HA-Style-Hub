@@ -1,6 +1,6 @@
 /*
  * HA Style Hub - ha-style-hub-desktop.js
- * Version: 1.6.4
+ * Version: 1.6.5
  *
  * Desktop view of the settings page (1.6.4).
  *
@@ -30,7 +30,7 @@
 (() => {
   "use strict";
 
-  const VERSION = "1.6.4";
+  const VERSION = "1.6.5";
   if (typeof window.__haStyleHubDesktop === "function") {
     return;
   }
@@ -77,7 +77,7 @@
       size_l: "Groß",
       size_xl: "Sehr groß",
       widget_collapse: "Einklappen",
-      widget_chart: "Verlauf anzeigen",
+      widget_chart: "Verlauf und Balken anzeigen",
       widget_expand: "Ausklappen",
       widget_edit: "Im HA Style Hub bearbeiten",
       w_system: "Systemmonitor",
@@ -129,6 +129,128 @@
       tool_screenshot: "Screenshot",
       tool_draw: "Draw",
       tool_explorer: "Explorer",
+      tool_games: "Games",
+      tool_youtube: "YouTube",
+      tool_radio: "Radio",
+      tool_pixelshop: "Pixelshop",
+      windows: "Fenster",
+      folder_put_menu: "In Ordner legen",
+      w_camera: "Kamera",
+      cam_window: "In Fenster öffnen",
+      cam_choose: "Kamera wählen",
+      cam_live: "Live-Video (sonst Standbild alle 10 Sekunden)",
+      cam_none: "Keine Kamera in Home Assistant gefunden",
+      cam_none_chosen: "Keine Kamera gewählt. Rechtsklick (oder langes Drücken) auf das Widget › Kamera wählen.",
+      cam_loading: "Kamera wird geladen …",
+      yt_home: "Zur Übersicht",
+      yt_input: "Suchen oder Link zu Video, Kanal oder Playlist einfügen",
+      yt_fav: "Zu den Favoriten",
+      yt_unfav: "Aus den Favoriten entfernen",
+      yt_open: "Auf YouTube öffnen",
+      yt_open_hint: "Öffnet YouTube in einem neuen Tab des Browsers",
+      yt_hero: "YouTube auf dem Desktop",
+      yt_hint: "Oben einen Suchbegriff eingeben und das Video direkt hier ansehen. Ein Link zu einem Video, einer Playlist oder einem Kanal geht auch ohne API-Schlüssel – einfügen oder aus einem anderen Tab hierher ziehen.",
+      yt_to_channel: "Zurück zum Kanal",
+      yt_chs: "Kanäle",
+      yt_ch_add: "Kanal hinzufügen",
+      yt_ch_how: "Link des Kanals oben einfügen, zum Beispiel https://www.youtube.com/@name – oder nur @name.",
+      yt_ch_follow: "Kanal merken",
+      yt_ch_on: "Gemerkt",
+      yt_ch_all: "Alle Videos abspielen",
+      yt_ch_added: "Kanal gemerkt – seine neuen Videos stehen in der Übersicht.",
+      yt_ch_full: "Es sind schon 30 Kanäle gemerkt. Bitte erst einen entfernen.",
+      yt_ch_newest: "Neueste Videos",
+      yt_ch_loading: "Videos werden geladen …",
+      yt_news: "Neu aus deinen Kanälen",
+      yt_new: "NEU",
+      yt_refresh: "Aktualisieren",
+      yt_clear: "Verlauf löschen",
+      yt_clear_sure: "Wirklich alle löschen?",
+      yt_err_channel_none: "Diesen Kanal gibt es nicht. Bitte den Link prüfen.",
+      yt_err_channel_failed: "Der Kanal ließ sich gerade nicht laden. Bitte später noch einmal versuchen oder den Link mit der Kanal-ID einfügen (youtube.com/channel/UC…).",
+      yt_favs: "Favoriten",
+      yt_recent: "Zuletzt angesehen",
+      yt_playlist: "Playlist",
+      yt_remove: "Entfernen",
+      yt_privacy: "Hier läuft nur der offizielle Player von YouTube, abgeschottet von Home Assistant. Bilder und Videos kommen direkt von den Servern von YouTube, es gelten deren Bedingungen.",
+      yt_only: "Dieses Fenster öffnet nur YouTube.",
+      yt_page: "Diese Seite lässt YouTube nicht einbetten. Bitte den Link zu einem Video, einem Kanal oder einer Playlist einfügen.",
+      yt_setup: "Suche einrichten",
+      yt_setup_why: "Für die Suche verlangt YouTube einen eigenen API-Schlüssel. Er ist kostenlos, einmal angelegt gilt er für alle Benutzer dieses Home Assistant und reicht im Normalfall für 100 Suchen am Tag.",
+      yt_setup_user: "Die Suche ist noch nicht eingerichtet. Das kann ein Administrator hier im YouTube-Fenster erledigen.",
+      yt_step1: "Mit dem Google-Konto anmelden, ein Projekt anlegen (Name egal) und auf „Aktivieren“ klicken:",
+      yt_step1_link: "YouTube Data API v3",
+      yt_step2: "„Anmeldedaten erstellen“ › „API-Schlüssel“ wählen. Am besten den Schlüssel auf die „YouTube Data API v3“ beschränken:",
+      yt_step2_link: "Anmeldedaten",
+      yt_step3: "Den Schlüssel hier einfügen:",
+      yt_key: "API-Schlüssel",
+      yt_key_there: "Ein Schlüssel ist gespeichert – hier ersetzen",
+      yt_key_save: "Prüfen und speichern",
+      yt_key_save_go: "Speichern und suchen",
+      yt_key_drop: "Schlüssel löschen",
+      yt_key_note: "Der Schlüssel bleibt in deinem Home Assistant und wird an keinen Browser gesendet. Suchbegriffe gehen an YouTube.",
+      yt_terms: "Nutzungsbedingungen von YouTube",
+      yt_policy: "Datenschutzerklärung von Google",
+      yt_checking: "Schlüssel wird geprüft …",
+      yt_ready: "Die Suche ist eingerichtet.",
+      yt_to_results: "Zurück zu den Ergebnissen",
+      yt_results: "Ergebnisse für „{q}“",
+      yt_outside: "Auf YouTube suchen",
+      yt_outside_once: "Ohne Einrichtung auf YouTube suchen (neuer Tab)",
+      yt_loading: "Suche läuft …",
+      yt_empty: "Keine Videos gefunden.",
+      yt_more: "Mehr laden",
+      yt_live: "LIVE",
+      yt_views: "{n} Aufrufe",
+      yt_err_failed: "Die Suche hat nicht geklappt. Bitte später noch einmal versuchen.",
+      yt_err_offline: "Home Assistant erreicht YouTube gerade nicht.",
+      yt_err_quota: "Das Tageslimit deines API-Schlüssels ist erreicht. Es beginnt um Mitternacht pazifischer Zeit neu (in Deutschland meist 9 Uhr).",
+      yt_err_key_invalid: "Der API-Schlüssel ist ungültig. Bitte über das Zahnrad prüfen.",
+      yt_err_api_off: "Die „YouTube Data API v3“ ist im Google-Projekt noch nicht aktiviert (Schritt 1). Nach dem Aktivieren dauert es ein paar Minuten.",
+      yt_err_key_blocked: "Der API-Schlüssel darf die Suche nicht nutzen. Bitte seine Einschränkungen prüfen (keine Beschränkung auf Webseiten, API: „YouTube Data API v3“).",
+      yt_err_no_key: "Die Suche ist noch nicht eingerichtet.",
+      yt_err_unauthorized: "Das dürfen nur Administratoren.",
+      yt_blocked: "Dieses Video lässt sich nicht einbetten oder ist nicht verfügbar. „Auf YouTube öffnen“ zeigt es in einem neuen Tab.",
+      ex_readonly: "nur ansehen und herunterladen",
+      ex_about_media: "Medien, auch Netzwerkspeicher für Medien",
+      ex_about_share: "gemeinsamer Ordner für Apps, auch Netzwerkspeicher",
+      gm_back: "Alle Spiele",
+      gm_restart: "Neu starten",
+      gm_full: "Vollbild",
+      gm_sektornull: "SEKTOR NULL 3D",
+      gm_sektornull_d: "3D-Shooter in der Polarstation",
+      px_dirty: "Pixelshop: Das Bild ist noch nicht exportiert",
+      px_discard: "Verwerfen und schließen",
+      order: "Reihenfolge",
+      order_first: "An den Anfang",
+      order_prev: "Ein Platz nach vorn",
+      order_next: "Ein Platz nach hinten",
+      order_last: "Ans Ende",
+      order_reset: "Standard-Reihenfolge",
+      gm_count: "{n} Spiele",
+      gm_note: "Kleine Spiele aus der Community - mit Tastatur, Maus oder Finger spielbar.",
+      gm_tetris: "Tetris",
+      gm_tetris_d: "Klassisches Blockstapeln",
+      gm_defender: "Defender",
+      gm_defender_d: "Neon-Weltraum-Shooter",
+      gm_asteroids: "Asteroids",
+      gm_asteroids_d: "Neon Edition",
+      gm_centipede: "Centipede",
+      gm_centipede_d: "Neon-Vektor-Edition",
+      gm_pacman: "Pac-Man",
+      gm_pacman_d: "Klassisches Labyrinth",
+      gm_spaceinvaders: "Space Invaders",
+      gm_spaceinvaders_d: "Pixel-Art-Edition",
+      gm_snake: "Snake",
+      gm_snake_d: "Klassisches Schlangen-Spiel",
+      gm_mastermind: "Mastermind",
+      gm_mastermind_d: "Knack den Code!",
+      gm_minesweeper: "Minesweeper",
+      gm_minesweeper_d: "Minen räumen",
+      gm_frogger: "Frogger",
+      gm_frogger_d: "Überquere die Straße!",
+      gm_g2048: "2048",
+      gm_g2048_d: "Verbinde die Kacheln",
       ex_new: "Neu",
       ex_new_folder: "Ordner",
       ex_new_file: "Leere Datei",
@@ -163,7 +285,7 @@
       ex_refresh: "Aktualisieren (F5)",
       ex_search: "In „{name}“ suchen",
       ex_settings: "Speicherorte",
-      ex_settings_hint: "config ist immer da. Die anderen Speicherorte gibt es nur, wenn Home Assistant sie bereitstellt (z. B. Home Assistant OS).",
+      ex_settings_hint: "config ist immer da. Weitere Speicherorte stehen hier, wenn Home Assistant sie sehen kann. Eigene Ordner gibst du in configuration.yaml mit allowlist_external_dirs oder media_dirs frei.",
       ex_hidden: "Versteckte Dateien und Ordner",
       ex_hidden_hint: "Namen mit Punkt, z. B. .storage – Änderungen dort können Home Assistant beschädigen.",
       ex_quick: "Schnellzugriff",
@@ -290,7 +412,6 @@
       folder_upload_failed: "Hochladen fehlgeschlagen",
       folder_to_desktop: "Auf den Desktop",
       folder_remove: "Aus dem Ordner nehmen",
-      folder_put: "In Ordner „{name}“ legen",
       folder_delete: "Ordner löschen …",
       folder_delete_confirm: "Ordner wirklich löschen",
       folder_deleted: "Ordner gelöscht – Programme liegen wieder auf dem Desktop, Dateien in Medien › ha-style-hub",
@@ -343,7 +464,7 @@
       size_l: "Large",
       size_xl: "Extra large",
       widget_collapse: "Collapse",
-      widget_chart: "Show the history",
+      widget_chart: "Show history and bar",
       widget_expand: "Expand",
       widget_edit: "Edit in HA Style Hub",
       w_system: "System monitor",
@@ -395,6 +516,128 @@
       tool_screenshot: "Screenshot",
       tool_draw: "Draw",
       tool_explorer: "Explorer",
+      tool_games: "Games",
+      tool_youtube: "YouTube",
+      tool_radio: "Radio",
+      tool_pixelshop: "Pixelshop",
+      windows: "Windows",
+      folder_put_menu: "Put into folder",
+      w_camera: "Camera",
+      cam_window: "Open in a window",
+      cam_choose: "Choose camera",
+      cam_live: "Live video (otherwise a still every 10 seconds)",
+      cam_none: "No camera found in Home Assistant",
+      cam_none_chosen: "No camera chosen. Right-click (or long press) the widget › Choose camera.",
+      cam_loading: "Loading the camera …",
+      yt_home: "Back to the overview",
+      yt_input: "Search or paste a video, channel or playlist link",
+      yt_fav: "Add to favourites",
+      yt_unfav: "Remove from favourites",
+      yt_open: "Open on YouTube",
+      yt_open_hint: "Opens YouTube in a new browser tab",
+      yt_hero: "YouTube on the desktop",
+      yt_hint: "Type a search above and watch the video right here. The link of a video, playlist or channel works too, even without an API key - paste it or drag it here from another tab.",
+      yt_to_channel: "Back to the channel",
+      yt_chs: "Channels",
+      yt_ch_add: "Add a channel",
+      yt_ch_how: "Paste the link of the channel above, for example https://www.youtube.com/@name - or just @name.",
+      yt_ch_follow: "Remember channel",
+      yt_ch_on: "Remembered",
+      yt_ch_all: "Play all videos",
+      yt_ch_added: "Channel remembered - its new videos appear in the overview.",
+      yt_ch_full: "There are already 30 channels. Please remove one first.",
+      yt_ch_newest: "Newest videos",
+      yt_ch_loading: "Loading videos …",
+      yt_news: "New from your channels",
+      yt_new: "NEW",
+      yt_refresh: "Refresh",
+      yt_clear: "Clear history",
+      yt_clear_sure: "Really delete all?",
+      yt_err_channel_none: "There is no such channel. Please check the link.",
+      yt_err_channel_failed: "The channel could not be loaded right now. Please try again later or paste the link with the channel id (youtube.com/channel/UC…).",
+      yt_favs: "Favourites",
+      yt_recent: "Watched recently",
+      yt_playlist: "Playlist",
+      yt_remove: "Remove",
+      yt_privacy: "Only the official YouTube player runs here, sealed off from Home Assistant. Pictures and videos come straight from YouTube's servers and their terms apply.",
+      yt_only: "This window only opens YouTube.",
+      yt_page: "YouTube does not allow this page to be embedded. Please paste the link of a video, channel or playlist.",
+      yt_setup: "Set up the search",
+      yt_setup_why: "YouTube requires an API key of your own for searching. It is free, created once it works for all users of this Home Assistant and normally allows 100 searches a day.",
+      yt_setup_user: "The search is not set up yet. An administrator can do that here in the YouTube window.",
+      yt_step1: "Sign in with your Google account, create a project (any name) and click \"Enable\":",
+      yt_step1_link: "YouTube Data API v3",
+      yt_step2: "Choose \"Create credentials\" › \"API key\". It is best to restrict the key to the \"YouTube Data API v3\":",
+      yt_step2_link: "Credentials",
+      yt_step3: "Paste the key here:",
+      yt_key: "API key",
+      yt_key_there: "A key is stored - replace it here",
+      yt_key_save: "Check and save",
+      yt_key_save_go: "Save and search",
+      yt_key_drop: "Delete the key",
+      yt_key_note: "The key stays in your Home Assistant and is never sent to a browser. Search terms go to YouTube.",
+      yt_terms: "YouTube Terms of Service",
+      yt_policy: "Google Privacy Policy",
+      yt_checking: "Checking the key …",
+      yt_ready: "The search is ready.",
+      yt_to_results: "Back to the results",
+      yt_results: "Results for \"{q}\"",
+      yt_outside: "Search on YouTube",
+      yt_outside_once: "Search on YouTube without setup (new tab)",
+      yt_loading: "Searching …",
+      yt_empty: "No videos found.",
+      yt_more: "Load more",
+      yt_live: "LIVE",
+      yt_views: "{n} views",
+      yt_err_failed: "The search did not work. Please try again later.",
+      yt_err_offline: "Home Assistant cannot reach YouTube right now.",
+      yt_err_quota: "The daily limit of your API key is reached. It starts anew at midnight Pacific Time.",
+      yt_err_key_invalid: "The API key is not valid. Please check it with the gear.",
+      yt_err_api_off: "The \"YouTube Data API v3\" is not enabled in the Google project yet (step 1). After enabling it takes a few minutes.",
+      yt_err_key_blocked: "The API key may not use the search. Please check its restrictions (no restriction to websites, API: \"YouTube Data API v3\").",
+      yt_err_no_key: "The search is not set up yet.",
+      yt_err_unauthorized: "Only administrators may do that.",
+      yt_blocked: "This video cannot be embedded or is not available. \"Open on YouTube\" shows it in a new tab.",
+      ex_readonly: "view and download only",
+      ex_about_media: "media, including network storage for media",
+      ex_about_share: "shared folder for apps, including network storage",
+      gm_back: "All games",
+      gm_restart: "Restart",
+      gm_full: "Full screen",
+      gm_sektornull: "SEKTOR NULL 3D",
+      gm_sektornull_d: "3D shooter in a polar station",
+      px_dirty: "Pixelshop: the picture is not exported yet",
+      px_discard: "Discard and close",
+      order: "Order",
+      order_first: "To the start",
+      order_prev: "One place forward",
+      order_next: "One place back",
+      order_last: "To the end",
+      order_reset: "Default order",
+      gm_count: "{n} games",
+      gm_note: "Small games from the community - play them with keyboard, mouse or finger.",
+      gm_tetris: "Tetris",
+      gm_tetris_d: "Classic block stacker",
+      gm_defender: "Defender",
+      gm_defender_d: "Neon space shooter",
+      gm_asteroids: "Asteroids",
+      gm_asteroids_d: "Neon edition",
+      gm_centipede: "Centipede",
+      gm_centipede_d: "Neon vector edition",
+      gm_pacman: "Pac-Man",
+      gm_pacman_d: "Classic maze",
+      gm_spaceinvaders: "Space Invaders",
+      gm_spaceinvaders_d: "Pixel art edition",
+      gm_snake: "Snake",
+      gm_snake_d: "Classic snake game",
+      gm_mastermind: "Mastermind",
+      gm_mastermind_d: "Crack the code!",
+      gm_minesweeper: "Minesweeper",
+      gm_minesweeper_d: "Clear the mines",
+      gm_frogger: "Frogger",
+      gm_frogger_d: "Cross the road!",
+      gm_g2048: "2048",
+      gm_g2048_d: "Join the tiles",
       ex_new: "New",
       ex_new_folder: "Folder",
       ex_new_file: "Empty file",
@@ -429,7 +672,7 @@
       ex_refresh: "Refresh (F5)",
       ex_search: "Search {name}",
       ex_settings: "Storage locations",
-      ex_settings_hint: "config is always there. The other locations only exist when Home Assistant provides them (e.g. Home Assistant OS).",
+      ex_settings_hint: "config is always there. Further locations are listed when Home Assistant can see them. Release your own folders in configuration.yaml with allowlist_external_dirs or media_dirs.",
       ex_hidden: "Hidden files and folders",
       ex_hidden_hint: "Names starting with a dot such as .storage – changes there can break Home Assistant.",
       ex_quick: "Quick access",
@@ -556,7 +799,6 @@
       folder_upload_failed: "Upload failed",
       folder_to_desktop: "To the desktop",
       folder_remove: "Take out of the folder",
-      folder_put: "Put into folder \"{name}\"",
       folder_delete: "Delete folder …",
       folder_delete_confirm: "Really delete the folder",
       folder_deleted: "Folder deleted - programs are back on the desktop, files in Media › ha-style-hub",
@@ -588,7 +830,7 @@
   const MIN_WIDTH = 900;
   const HA_BLUE = "#18BCF2";
   const TRAY_KEYS = ["notifications", "updates", "repairs", "cpu", "ram", "user", "peek"];
-  const WIDGET_TYPES = ["system", "updates", "repairs", "entities", "clock", "card"];
+  const WIDGET_TYPES = ["system", "updates", "repairs", "entities", "clock", "camera", "card"];
   // 1.6.4: eine Groessenskala fuer alle Widgets (auch Karten) - "Mittel" ist
   // bei jedem Widget gleich breit. Alte Breiten werden darauf abgebildet.
   const WIDGET_SIZES = { s: 240, m: 320, l: 420, xl: 560 };
@@ -621,18 +863,72 @@
   const ICON_NAME = /^[a-z0-9-]+:[a-z0-9-]+$/i;
   const SVG_PATH = /^[MmLlHhVvCcSsQqTtAaZz0-9eE.,\s-]{1,6000}$/;
   // Tools des Desktops (keine Seite von Home Assistant): eigene Fenster
-  const TOOLS = ["calculator", "notes", "screenshot", "draw", "explorer"];
-  const TOOL_ID = /^tool:(calculator|notes|screenshot|draw|explorer)$/;
+  const TOOLS = ["calculator", "notes", "screenshot", "draw", "explorer", "games", "youtube", "pixelshop"];
+  const TOOL_ID = /^tool:(calculator|notes|screenshot|draw|explorer|games|youtube|pixelshop)$/;
+  // 1.6.5: Radio unter Tools = der Radio Browser im Medienbrowser von Home Assistant
+  const RADIO_PATH = "/media-browser/browser/app%2Cmedia-source%3A%2F%2Fradio_browser";
+  const RADIO_LOOK = ["mdi:radio", "#e2574c"];
+  // 1.6.5: Kamera als Widget und in einem eigenen Fenster
+  const CAMERA_ID = /^camera\.[a-z0-9_]{1,240}$/;
+  const CAMERA_WIN = /^camera:(camera\.[a-z0-9_]{1,240})$/;
+  const CAMERA_SIZE = [860, 520];
+  const CAMERA_COLOR = "#3f7fbf";
   const TOOL_LOOK = {
     calculator: ["mdi:calculator-variant-outline", "#5c6bc0", 360, 500],
     notes: ["mdi:note-text-outline", "#e0952b", 780, 540],
     screenshot: ["mdi:monitor-screenshot", "#18a38a", 520, 560],
     draw: ["mdi:draw", "#d0457a", 960, 680],
     explorer: ["mdi:folder-search-outline", "#e3a21a", 1000, 640],
+    games: ["mdi:gamepad-variant-outline", "#7b52d6", 600, 780],
+    youtube: ["mdi:youtube", "#e02f2f", 960, 640],
+    pixelshop: ["mdi:image-edit-outline", "#4a55d6", 1180, 760],
   };
+  // 1.6.5: Spiele - eigene HTML-Dateien unter www/games, im Fenster abgeschottet
+  // (sandbox ohne allow-same-origin: kein Zugriff auf Home Assistant)
+  const STATIC_URL = "/ha_style_hub-static/";
+  const GAMES_URL = `${STATIC_URL}games/`;
+  // 1.6.5: Pixelshop - Bildeditor, laeuft wie die Spiele abgeschottet; Logo in der Kachel
+  const PIXELSHOP_URL = `${STATIC_URL}tools/pixelshop.html`;
+  const TOOL_IMAGE = { pixelshop: `${STATIC_URL}tools/pixelshop.svg` };
+  // Was sich Pixelshop und Spiele merken duerfen (je Browser): erlaubte Namen
+  const APP_STORE = {
+    pixelshop: /^pixelshop\.(lang|theme|unit)$/,
+    sektornull: /^sektorNull3D$/,
+  };
+  const APP_STORE_KEY = "ha-style-hub-app-";
+  const GAMES = [
+    ["tetris", "🧱", "#03a9f4"],
+    ["defender", "🚀", "#00f2ff"],
+    ["asteroids", "☄️", "#ff3d00"],
+    ["centipede", "🐛", "#00ff00"],
+    ["pacman", "👻", "#ffff00"],
+    ["spaceinvaders", "👾", "#da8b2e"],
+    ["snake", "🐍", "#00ff88"],
+    ["mastermind", "🧠", "#ff6b35"],
+    ["minesweeper", "💣", "#ff4444"],
+    ["frogger", "🐸", "#00cc44"],
+    ["g2048", "🔢", "#edc22e"],
+    ["sektornull", "❄️", "#4fc3f7", 1180, 760],
+  ];
+  // 1.6.5: YouTube - nur der offizielle Player zum Einbetten, abgeschottet.
+  // Die Adresse baut der Desktop selbst aus der geprueften Video- oder
+  // Playlist-ID; eine eingegebene Adresse wird nie direkt geladen.
+  const YT_ORIGIN = "https://www.youtube-nocookie.com";
+  const YT_VIDEO = /^[A-Za-z0-9_-]{11}$/;
+  const YT_LIST = /^(PL|UU|FL|OLAK5uy_)[A-Za-z0-9_-]{8,60}$/;
+  const YT_KEY = "ha_style_hub_youtube";
+  const YT_MAX = 48;
+  const YT_CHANNEL = /^UC[A-Za-z0-9_-]{22}$/;
+  const YT_CHANNELS_MAX = 30;
+  const YT_PICTURE = /^https:\/\/yt3\.(googleusercontent|ggpht)\.com\/[A-Za-z0-9_\-/=]{10,400}$/;
+  // Kategorien des Startmenues, die sich sortieren lassen
+  const START_CATS = ["settings", "system", "panels", "tools", "more"];
+  const START_MAX = 120;
   // Explorer: Speicherorte, Ansichten, eigene Einstellungen je Browser
-  const EX_ROOTS = ["config", "media", "addons", "addon_configs"];
-  const EX_ROOT_ICON = { config: "mdi:home-assistant", media: "mdi:image-multiple-outline", addons: "mdi:puzzle-outline", addon_configs: "mdi:folder-cog-outline" };
+  const EX_ROOTS = ["config", "media", "share", "ssl", "addons", "addon_configs"];
+  const EX_DIR = /^dir_[0-9a-f]{8}$/;
+  const EX_ROOT_ICONS = { config: "mdi:home-assistant", media: "mdi:image-multiple-outline", share: "mdi:folder-account-outline", ssl: "mdi:shield-key-outline", addons: "mdi:puzzle-outline", addon_configs: "mdi:folder-cog-outline" };
+  const exRootIcon = (root) => EX_ROOT_ICONS[root] || "mdi:folder-network-outline";
   const EX_QUICK = [
     ["www", "mdi:web"],
     ["custom_components", "mdi:puzzle-outline"],
@@ -689,6 +985,56 @@
   };
   /** Ein Programm: Seite in Home Assistant oder ein Tool. */
   const isProgram = (raw) => typeof raw === "string" && (TOOL_ID.test(raw) || /^folder:[a-z0-9]{1,16}$/.test(raw) || (LINK_PATH.test(raw) && raw !== "/"));
+  /** Die Karte, mit der Home Assistant eine Kamera zeigt (WebRTC, HLS oder MJPEG). */
+  const cameraCard = (entity, live) =>
+    entity && CAMERA_ID.test(entity)
+      ? { type: "picture-entity", entity, camera_view: live === false ? "auto" : "live", show_name: false, show_state: false, tap_action: { action: "none" }, hold_action: { action: "none" }, double_tap_action: { action: "none" } }
+      : null;
+  /** Zeit einer YouTube-Adresse: "90", "90s" oder "1h2m3s" in Sekunden. */
+  const ytSeconds = (raw) => {
+    const m = /^(?:(\d{1,3})h)?(?:(\d{1,4})m)?(?:(\d{1,6})s?)?$/.exec(String(raw || ""));
+    return m ? Number(m[1] || 0) * 3600 + Number(m[2] || 0) * 60 + Number(m[3] || 0) : 0;
+  };
+  /**
+   * Eingabe im YouTube-Tool lesen: { v, l, s } = Video, Playlist, Startzeit;
+   * { page } = Seite von YouTube, die sich nicht einbetten laesst; { q } = Suche.
+   */
+  const ytParse = (raw) => {
+    const text = String(raw || "").trim();
+    if (!text) return null;
+    let url = null;
+    if (/^(https?:\/\/)?([a-z0-9-]+\.)?(youtube\.com|youtu\.be|youtube-nocookie\.com)\//i.test(text)) {
+      try {
+        url = new URL(/^https?:\/\//i.test(text) ? text : `https://${text}`);
+      } catch (err) {
+        url = null;
+      }
+    }
+    // "@name" oder eine Kanal-ID ohne Adresse
+    if (!url && (/^@[^\s/?#]{2,100}$/.test(text) || YT_CHANNEL.test(text))) return { ch: text };
+    if (!url) return /^https?:\/\//i.test(text) ? { bad: true } : { q: text.slice(0, 200) };
+    const parts = url.pathname.split("/").filter(Boolean);
+    let v = "";
+    if (/youtu\.be$/i.test(url.hostname)) v = parts[0] || "";
+    else if (["shorts", "live", "embed", "v"].indexOf(parts[0]) >= 0) v = parts[1] || "";
+    else v = url.searchParams.get("v") || "";
+    const l = url.searchParams.get("list") || "";
+    // Kanal: @name, c/name, user/name oder die ID
+    if (!v && !l) {
+      let name = "";
+      try {
+        name = decodeURIComponent(/^(c|user|channel)$/.test(parts[0] || "") ? parts[1] || "" : parts[0] || "");
+      } catch (err) {
+        name = "";
+      }
+      if (parts[0] === "channel" && YT_CHANNEL.test(name)) return { ch: name };
+      if (/^@[^\s/?#]{2,100}$/.test(name)) return { ch: name };
+      if (/^(c|user)$/.test(parts[0] || "") && /^[^\s/?#]{1,100}$/.test(name)) return { ch: `${parts[0]}/${name}` };
+    }
+    const out = { v: YT_VIDEO.test(v) ? v : "", l: YT_LIST.test(l) ? l : "", s: ytSeconds(url.searchParams.get("t") || url.searchParams.get("start")) };
+    if (out.v === "videoseries") out.v = "";
+    return out.v || out.l ? out : { page: true };
+  };
   // Raster der Desktop-Symbole
   const CELL_W = 92;
   const CELL_H = 100;
@@ -855,6 +1201,10 @@ ha-icon, ha-svg-icon, ha-state-icon { --mdc-icon-size: 20px; display: inline-fle
 .dk[data-pos="top"] .wall .area { top: var(--dk-tb); bottom: 0; }
 .area { position: absolute; left: 0; right: 0; top: 0; bottom: var(--dk-tb); }
 
+/* 1.6.5: Partikel ueber Farbe oder Bild, unter Logo, Symbolen und Widgets */
+.pt { position: absolute; inset: 0; pointer-events: none; }
+.pt:empty { display: none; }
+
 /* Desktop-Symbole */
 .icons { position: absolute; inset: 0; pointer-events: none; }
 .icons .icon { position: absolute; pointer-events: auto; touch-action: none; }
@@ -884,6 +1234,8 @@ ha-icon, ha-svg-icon, ha-state-icon { --mdc-icon-size: 20px; display: inline-fle
 
 /* Programm-Kachel (Startmenue, Symbole) */
 .tile { background: var(--tile, #546e7a); color: #fff; }
+/* 1.6.5: Logo eines Programms in der Kachel */
+.tile .tile-img { width: 66%; height: 66%; display: block; object-fit: contain; pointer-events: none; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .35)); }
 
 /* Widgets */
 .wg {
@@ -904,7 +1256,7 @@ ha-icon, ha-svg-icon, ha-state-icon { --mdc-icon-size: 20px; display: inline-fle
 .wg-tool:hover { background: var(--dk-hover); color: var(--dk-fg); }
 .wg-tool ha-icon { --mdc-icon-size: 18px; }
 .wg[data-collapsed] .wg-body { display: none; }
-.wg[data-nochart] .sys-cell svg { display: none; }
+.wg[data-nochart] .sys-cell svg, .wg[data-nochart] .sys-cell .bar { display: none; }
 .wg[data-collapsed] .wg-head { padding-bottom: 10px; }
 .wg { transition: top .18s ease, left .18s ease; }
 .wg[data-drag], .widgets:not([data-dragging]) .wg.no-anim { transition: none; z-index: 3; }
@@ -1269,6 +1621,119 @@ ha-icon, ha-svg-icon, ha-state-icon { --mdc-icon-size: 20px; display: inline-fle
 .iv-foot { display: flex; align-items: center; gap: 12px; min-height: 34px; padding: 4px 16px; background: rgba(0, 0, 0, .35); font-size: 12px; opacity: .85; white-space: nowrap; }
 .iv-path { min-width: 0; overflow: hidden; text-overflow: ellipsis; direction: rtl; text-align: left; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; user-select: text; -webkit-user-select: text; }
 @media (pointer: coarse) { .iv-b { width: 44px; height: 44px; } .iv-nav { width: 52px; } }
+/* 1.6.5: Games */
+.gm { height: 100%; display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+.gm-bar { display: flex; align-items: center; gap: 8px; min-height: 46px; padding: 6px 10px; border-bottom: 1px solid var(--dk-line); }
+.gm-back { height: 34px; padding: 0 12px 0 8px; border-radius: 8px; display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--dk-fg); }
+.gm-back[hidden], .gm-btn[hidden], .gm-count[hidden] { display: none; }
+.gm-back:hover, .gm-btn:hover { background: var(--dk-hover); }
+.gm-back ha-icon, .gm-btn ha-icon { --mdc-icon-size: 19px; }
+.gm-btn { width: 36px; height: 34px; border-radius: 8px; display: grid; place-items: center; color: var(--dk-fg); }
+.gm-title { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; }
+.gm-ico { font-size: 18px; }
+.gm-count { font-size: 12px; color: var(--dk-fg2); }
+.gm-grid { flex: 1; min-height: 0; overflow: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; padding: 14px; align-content: start; }
+.gm-grid[hidden], .gm-play[hidden], .gm-note[hidden] { display: none; }
+.gm-card { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 18px 10px 14px; border-radius: 14px; background: var(--dk-field); box-shadow: inset 0 0 0 1px var(--dk-line); color: var(--dk-fg); text-align: center; transition: transform .12s ease, box-shadow .12s ease; }
+.gm-card:hover, .gm-card:focus-visible { transform: translateY(-2px); box-shadow: inset 0 0 0 2px var(--gm), 0 6px 18px color-mix(in srgb, var(--gm) 30%, transparent); outline: none; }
+.gm-card:active { transform: scale(.97); }
+.gm-icon { font-size: 34px; line-height: 1.1; }
+.gm-card b { font-size: 14px; color: color-mix(in srgb, var(--gm) 70%, var(--dk-fg)); }
+.gm-card small { font-size: 11.5px; color: var(--dk-fg2); }
+.gm-play { position: relative; flex: 1; min-height: 0; background: #000; }
+.gm-play iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
+.cam { position: relative; height: 100%; background: #000; color: #dfe4ea; }
+.cam-view { position: absolute; inset: 0; display: grid; place-items: center; overflow: hidden; }
+.cam-view > * { width: 100%; height: 100%; display: block; --video-max-height: 100%; }
+.cam-msg { position: absolute; inset: 0; display: grid; place-items: center; font-size: 13px; pointer-events: none; }
+.cam-msg[hidden] { display: none; }
+.wg-body.wg-cam { padding: 0; overflow: hidden; cursor: pointer; position: relative; min-height: 60px; }
+.wg-cam > * { --ha-card-border-width: 0; --ha-card-border-radius: 0; --ha-card-background: transparent; --ha-card-box-shadow: none; pointer-events: none; }
+.wg-cam[data-off]::after { content: attr(data-msg); position: absolute; inset: 0; display: grid; place-items: center; background: rgba(0,0,0,.62); color: #fff; font-size: 13px; }
+.yt { height: 100%; display: flex; flex-direction: column; min-height: 0; position: relative; }
+.yt-bar .gm-btn { flex: none; }
+.yt-bar .gm-btn[hidden] { display: none; }
+.yt-bar .gm-btn[disabled] { opacity: .38; background: none; cursor: default; }
+.yt-bar .gm-btn[aria-pressed="true"] { color: #f5b301; }
+.yt-in { flex: 1; min-width: 0; height: 34px; display: flex; align-items: center; gap: 8px; padding: 0 12px; border-radius: 17px; background: var(--dk-field); box-shadow: inset 0 0 0 1px var(--dk-line); }
+.yt-in:focus-within { box-shadow: inset 0 0 0 2px var(--dk-accent); }
+.yt-in ha-icon { --mdc-icon-size: 17px; color: var(--dk-fg2); flex: none; }
+.yt-in input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; color: inherit; font: inherit; font-size: 13px; }
+.yt-open { flex: none; }
+.yt-play { position: relative; flex: 1; min-height: 0; background: #000; }
+.yt-play iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
+.yt-play[hidden], .yt-home[hidden], .yt-msg[hidden] { display: none; }
+.yt-home { flex: 1; min-height: 0; overflow: auto; padding: 16px 18px; }
+.yt-hero { display: flex; align-items: center; gap: 16px; padding: 14px 16px; border-radius: 14px; background: var(--dk-field); box-shadow: inset 0 0 0 1px var(--dk-line); }
+.yt-hero ha-icon { --mdc-icon-size: 44px; color: #ff3b30; flex: none; }
+.yt-hero b { font-size: 15px; }
+.yt-hero p { margin: 4px 0 0; font-size: 12.5px; line-height: 1.45; color: var(--dk-fg2); }
+.yt-home h5 { margin: 18px 2px 8px; font-size: 12px; font-weight: 600; color: var(--dk-fg2); }
+.yt-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)); gap: 14px 12px; }
+.yt-card { position: relative; min-width: 0; }
+.yt-item { display: block; width: 100%; padding: 0; border-radius: 12px; text-align: left; color: var(--dk-fg); }
+.yt-th { position: relative; display: grid; place-items: center; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; background: #14171c; box-shadow: inset 0 0 0 1px var(--dk-line); }
+.yt-th img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.yt-th > ha-icon { --mdc-icon-size: 40px; color: #8b95a1; }
+.yt-th em { position: absolute; right: 6px; bottom: 6px; display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px 2px 5px; border-radius: 6px; background: rgba(0,0,0,.72); color: #fff; font-size: 11px; font-style: normal; }
+.yt-th em ha-icon { --mdc-icon-size: 14px; }
+.yt-item:hover .yt-th, .yt-item:focus-visible .yt-th { box-shadow: 0 0 0 2px var(--dk-accent); }
+.yt-item:focus-visible { outline: none; }
+.yt-item b { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin: 7px 2px 0; font-size: 12.5px; font-weight: 500; line-height: 1.3; }
+.yt-item small { display: block; margin: 2px 2px 0; font-size: 11.5px; color: var(--dk-fg2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.yt-del { position: absolute; top: 6px; right: 6px; width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; background: rgba(0,0,0,.62); color: #fff; opacity: .82; }
+.yt-del:hover { background: #d93a3f; opacity: 1; }
+.yt-del ha-icon { --mdc-icon-size: 16px; }
+.yt-card:hover .yt-del, .yt-del:focus-visible { opacity: 1; }
+@media (hover: none) { .yt-del { opacity: 1; } }
+.yt-rh { display: flex; align-items: center; gap: 12px; }
+.yt-home .yt-rh h5 { flex: 1; min-width: 0; margin: 0 2px 10px; font-size: 13px; color: var(--dk-fg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.yt-lk { display: inline-flex; align-items: center; gap: 6px; margin-bottom: 8px; padding: 6px 8px; border-radius: 8px; font-size: 12px; color: var(--dk-fg2); }
+.yt-lk:hover { background: var(--dk-hover); color: var(--dk-fg); }
+.yt-lk ha-icon { --mdc-icon-size: 15px; }
+.yt-th em.live { background: #d7263d; font-weight: 600; }
+.yt-th em.new { background: var(--dk-accent); color: var(--dk-on-accent, #fff); font-weight: 600; }
+.yt-sec { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 34px; margin-top: 12px; }
+.yt-home .yt-sec h5 { margin: 0 2px; }
+.yt-sec .yt-lk { margin: 0; }
+.yt-lk[disabled] { opacity: .5; }
+.yt-lk[data-sure] { background: #d93a3f; color: #fff; }
+.yt-chs { display: flex; flex-wrap: wrap; gap: 6px; }
+.yt-ch { position: relative; width: 98px; }
+.yt-ch > button:first-child { display: flex; flex-direction: column; align-items: center; gap: 7px; width: 100%; padding: 10px 6px 8px; border-radius: 12px; font-size: 12px; line-height: 1.25; text-align: center; color: var(--dk-fg); }
+.yt-ch > button:first-child:hover { background: var(--dk-hover); }
+.yt-ch > button:first-child > span:last-child { max-width: 100%; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
+.yt-ch .yt-del { top: 4px; right: 8px; width: 24px; height: 24px; border-radius: 50%; }
+.yt-ava { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; object-fit: cover; flex: none; background: var(--dk-accent); color: var(--dk-on-accent, #fff); font-size: 22px; font-weight: 600; }
+.yt-ava.yt-plus { background: var(--dk-field); color: var(--dk-fg); box-shadow: inset 0 0 0 1px var(--dk-line); }
+.yt-plus ha-icon { --mdc-icon-size: 24px; }
+.yt-chh { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-bottom: 18px; }
+.yt-cht { flex: 1; min-width: 140px; }
+.yt-cht b { display: block; font-size: 17px; overflow-wrap: anywhere; }
+.yt-cht small { font-size: 12px; color: var(--dk-fg2); }
+.yt-chh .yt-btn, .yt-sec .yt-btn { display: inline-flex; align-items: center; gap: 7px; }
+.yt-chh .yt-btn ha-icon { --mdc-icon-size: 18px; }
+.yt-th em:not(:has(ha-icon)) { padding: 2px 6px; font-variant-numeric: tabular-nums; }
+.yt-wait { padding: 34px 10px; text-align: center; font-size: 13px; color: var(--dk-fg2); }
+.yt-bad { color: var(--error-color, #e5484d); }
+.yt-more { display: flex; justify-content: center; padding: 18px 0 4px; }
+.yt-btn { height: 36px; padding: 0 16px; border-radius: 9px; font-size: 13px; color: var(--dk-fg); background: var(--dk-field); box-shadow: inset 0 0 0 1px var(--dk-line); white-space: nowrap; }
+.yt-btn:hover { background: var(--dk-hover); }
+.yt-btn.main { background: var(--dk-accent); color: var(--dk-on-accent, #fff); box-shadow: none; font-weight: 600; }
+.yt-btn[disabled] { opacity: .5; cursor: default; }
+.yt-set { max-width: 640px; margin: 6px auto; padding: 18px 20px; border-radius: 14px; background: var(--dk-field); box-shadow: inset 0 0 0 1px var(--dk-line); font-size: 13px; line-height: 1.5; }
+.yt-set > b { font-size: 15px; }
+.yt-set p { margin: 6px 0 10px; color: var(--dk-fg2); }
+.yt-set ol { margin: 0 0 14px; padding-left: 20px; display: grid; gap: 7px; }
+.yt-set a { color: var(--dk-accent); text-decoration: underline; text-underline-offset: 2px; }
+.yt-kr { display: flex; flex-wrap: wrap; gap: 8px; }
+.yt-kr input { flex: 1 1 220px; min-width: 0; height: 36px; box-sizing: border-box; padding: 0 12px; border: 0; outline: 0; border-radius: 9px; background: var(--dk-panel-solid); color: var(--dk-fg); font: inherit; box-shadow: inset 0 0 0 1px var(--dk-line); }
+.yt-kr input:focus { box-shadow: inset 0 0 0 2px var(--dk-accent); }
+.yt-set .yt-err { min-height: 20px; margin: 8px 0 0; color: var(--dk-fg); }
+.yt-note { margin: 18px 2px 2px; font-size: 11.5px; line-height: 1.45; color: var(--dk-fg2); }
+.yt-msg { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); max-width: calc(100% - 40px); padding: 9px 14px; border-radius: 10px; background: var(--dk-panel-solid); color: var(--dk-fg); box-shadow: var(--dk-shadow); font-size: 12.5px; text-align: center; }
+.app-frame { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; background: #14151d; }
+.gm-note { padding: 8px 14px 12px; font-size: 12px; color: var(--dk-fg2); text-align: center; }
 /* 1.6.4: Draw */
 .dw { position: relative; height: 100%; display: flex; flex-direction: column; min-height: 0; }
 .dw-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 8px 10px; border-bottom: 1px solid var(--dk-line); }
@@ -1397,6 +1862,12 @@ ha-icon, ha-svg-icon, ha-state-icon { --mdc-icon-size: 20px; display: inline-fle
 .ctx .sw-row button { width: 26px; height: 26px; padding: 0; border-radius: 8px; background: var(--sw); box-shadow: inset 0 0 0 1px rgba(255,255,255,.15); }
 .ctx .sw-row button:hover { background: var(--sw); transform: scale(1.08); }
 .ctx .sw-row button[aria-checked="true"] { box-shadow: 0 0 0 2px var(--dk-panel-solid), 0 0 0 4px var(--dk-fg); }
+/* 1.6.5: Reihenfolge per Ziehen */
+.sm-grid[data-sort] .app { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.app[data-drag] { opacity: .28; background: var(--dk-hover); }
+.sm[data-sorting] .app { cursor: grabbing; }
+.sm[data-sorting] .app:not([data-drag]):hover { background: none; }
+.sm-ghost { position: fixed; z-index: 5300; margin: 0; pointer-events: none; color: var(--dk-fg); background: var(--dk-panel-solid); box-shadow: var(--dk-shadow); }
 .sm-empty { padding: 40px 10px; text-align: center; color: var(--dk-fg2); }
 .sm-foot { grid-column: 1 / -1; display: flex; align-items: center; gap: 6px; padding: 10px 14px; border-top: 1px solid var(--dk-line); background: color-mix(in srgb, var(--dk-panel-solid) 55%, transparent); }
 .sm-user { display: flex; align-items: center; gap: 10px; padding: 6px 10px 6px 6px; border-radius: 10px; margin-right: auto; }
@@ -1409,7 +1880,15 @@ ha-icon, ha-svg-icon, ha-state-icon { --mdc-icon-size: 20px; display: inline-fle
 .ctx button { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 10px; border-radius: 8px; text-align: left; font-size: 13px; }
 .ctx button:hover, .ctx button:focus-visible { background: var(--dk-hover); outline: none; }
 .ctx button[disabled] { opacity: .45; cursor: default; background: none; }
-.ctx ha-icon { --mdc-icon-size: 18px; color: var(--dk-fg2); }
+.ctx ha-icon { --mdc-icon-size: 18px; color: var(--dk-fg2); display: inline-flex; flex: none; width: 18px; height: 18px; }
+.ctx-l { flex: 1; min-width: 0; }
+.ctx-gap { width: 18px; flex: none; }
+.ctx .ctx-more { margin: 0 -4px 0 8px; opacity: .75; }
+.ctx button[aria-expanded="true"] { background: var(--dk-hover); }
+.ctx-sub {
+  position: absolute; z-index: 1; min-width: 210px; width: max-content; max-width: 340px; max-height: calc(100vh - 8px); overflow-y: auto; padding: 6px; box-sizing: border-box;
+  border-radius: 12px; background: var(--dk-panel-solid); color: var(--dk-fg); box-shadow: var(--dk-shadow); animation: dk-in .12s ease-out; --from: 0px;
+}
 .ctx hr { border: 0; border-top: 1px solid var(--dk-line); margin: 5px 4px; }
 .ctx .cap { font-size: 11px; color: var(--dk-fg2); padding: 6px 10px 2px; }
 .cal { width: 300px; padding: 14px; }
@@ -1425,6 +1904,23 @@ ha-icon, ha-svg-icon, ha-state-icon { --mdc-icon-size: 20px; display: inline-fle
 .cal-grid .wd { color: var(--dk-fg2); font-size: 11px; height: 24px; }
 .cal-grid .out { color: var(--dk-fg2); opacity: .5; }
 .cal-grid .now { background: var(--dk-accent); color: var(--dk-on-accent, #fff); font-weight: 600; }
+/* 1.6.5: Name und Vorschau ueber der Taskleiste */
+.tip { position: fixed; z-index: 5200; max-width: min(320px, calc(100vw - 16px)); padding: 6px 10px; border-radius: 9px; background: var(--dk-panel-solid); color: var(--dk-fg); box-shadow: var(--dk-shadow); font-size: 12.5px; line-height: 1.35; pointer-events: none; }
+.tip[hidden] { display: none; }
+.tip > .tip-n { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tip[data-win] { padding: 8px; border-radius: 13px; pointer-events: auto; }
+.tip-h { display: flex; align-items: center; gap: 8px; }
+.tip-h .tile { width: 20px; height: 20px; border-radius: 6px; display: grid; place-items: center; flex: none; }
+.tip-h .tile ha-icon, .tip-h .tile ha-svg-icon { --mdc-icon-size: 14px; color: #fff; }
+.tip-h .tip-n { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tip-x { width: 26px; height: 26px; border-radius: 7px; display: grid; place-items: center; flex: none; color: var(--dk-fg2); }
+.tip-x:hover { background: #d93a3f; color: #fff; }
+.tip-x svg { width: 11px; height: 11px; fill: none; stroke: currentColor; stroke-width: 1.4; }
+.tip-pv { position: relative; display: block; margin-top: 8px; border-radius: 8px; overflow: hidden; background: var(--dk-field); box-shadow: inset 0 0 0 1px var(--dk-line); cursor: pointer; }
+.tip-pv iframe { position: absolute; left: 0; top: 0; border: 0; transform-origin: 0 0; pointer-events: none; opacity: 0; transition: opacity .12s ease; }
+.tip-pv iframe[data-on] { opacity: 1; }
+.tip-pv:hover { box-shadow: 0 0 0 2px var(--dk-accent); }
+.ctx-img { width: 18px; height: 18px; flex: none; }
 .toast { position: fixed; z-index: 5250; left: 50%; transform: translateX(-50%); bottom: calc(var(--dk-tb) + 16px); padding: 10px 16px; border-radius: 10px; background: var(--dk-panel); box-shadow: var(--dk-shadow); font-size: 13px; }
 .toast[hidden] { display: none; }
 .dk[data-pos="top"] .toast { bottom: 16px; }
@@ -2063,6 +2559,7 @@ ha-icon { --mdc-icon-size: 20px; display: inline-flex; }
       };
       this.onKey = (event) => this.keyDown(event);
       this.onDown = (event) => this.globalDown(event);
+      this.onHide = () => this.pauseParticles();
       window.addEventListener("location-changed", this.onRoute);
       window.addEventListener("popstate", this.onRoute);
       window.addEventListener("resize", this.onResize);
@@ -2102,10 +2599,11 @@ ha-icon { --mdc-icon-size: 20px; display: inline-flex; }
           title: typeof w.title === "string" ? w.title.slice(0, 40) : "",
           collapsed: w.collapsed === true,
           chart: w.chart !== false,
+          live: w.live !== false,
           card: w.type === "card" && isObj(w.card) ? w.card : null,
           items: (Array.isArray(w.items) ? w.items : [])
-            .filter((one) => typeof one === "string" && (w.type === "system" ? SYSTEM_ITEMS.indexOf(one) >= 0 : ENTITY_ID.test(one)))
-            .slice(0, 8),
+            .filter((one) => typeof one === "string" && (w.type === "system" ? SYSTEM_ITEMS.indexOf(one) >= 0 : w.type === "camera" ? CAMERA_ID.test(one) : ENTITY_ID.test(one)))
+            .slice(0, w.type === "camera" ? 1 : 8),
         }));
       // 1.6.4: Ordner des Desktops
       const folders = [];
@@ -2137,6 +2635,17 @@ ha-icon { --mdc-icon-size: 20px; display: inline-flex; }
         })(),
         logo: s.desktop_logo !== false,
         image: imageUrl(s.desktop_image),
+        particles: s.desktop_particles === true ? s : null,
+        preview: s.desktop_taskbar_preview !== false,
+        order: (() => {
+          const raw = isObj(s.desktop_start_order) ? s.desktop_start_order : {};
+          const out = {};
+          START_CATS.forEach((cat) => {
+            const paths = list(raw[cat], START_MAX, (p) => isProgram(p) && !FOLDER_ID.test(p));
+            if (paths.length) out[cat] = paths;
+          });
+          return out;
+        })(),
         sidebar: s.desktop_sidebar === true,
         multi: s.desktop_multi_window !== false,
         tray: list(s.desktop_tray, TRAY_KEYS.length, (k) => TRAY_KEYS.indexOf(k) >= 0),
@@ -2307,7 +2816,7 @@ ha-icon { --mdc-icon-size: 20px; display: inline-flex; }
       this.shadow.innerHTML = `
         <style>${DESKTOP_CSS}</style>
         <div class="dk" part="desktop">
-          <div class="wall"><div class="logo" aria-hidden="true"><ha-icon icon="mdi:home-assistant"></ha-icon></div><div class="area"><div class="icons" role="list"></div><div class="widgets"></div></div></div>
+          <div class="wall"><div class="pt" aria-hidden="true"></div><div class="logo" aria-hidden="true"><ha-icon icon="mdi:home-assistant"></ha-icon></div><div class="area"><div class="icons" role="list"></div><div class="widgets"></div></div></div>
           <div class="wins"></div>
           <div class="snap" hidden></div>
           <nav class="tb" aria-label="${esc(this.t.taskbar)}">
@@ -2317,6 +2826,7 @@ ha-icon { --mdc-icon-size: 20px; display: inline-flex; }
           <div class="pop sm" role="dialog" hidden></div>
           <div class="pop cal" hidden></div>
           <div class="pop ctx" role="menu" hidden></div>
+          <div class="tip" role="tooltip" hidden></div>
           <div class="toast" role="status" hidden></div>
           <div class="shield" hidden></div>
         </div>`;
@@ -2336,12 +2846,15 @@ ha-icon { --mdc-icon-size: 20px; display: inline-flex; }
         cal: this.shadow.querySelector(".cal"),
         ctx: this.shadow.querySelector(".ctx"),
         toast: this.shadow.querySelector(".toast"),
+        tip: this.shadow.querySelector(".tip"),
+        pt: this.shadow.querySelector(".pt"),
         shield: this.shadow.querySelector(".shield"),
       };
       this.main.setAttribute("data-hsd", "hidden");
       this.bindEvents();
       document.addEventListener("keydown", this.onKey, true);
       document.addEventListener("pointerdown", this.onDown, true);
+      document.addEventListener("visibilitychange", this.onHide);
       this.renderAll();
       this.startFeeds();
       this.tick = window.setInterval(() => this.everySecond(), 1000);
@@ -2370,9 +2883,15 @@ ha-icon { --mdc-icon-size: 20px; display: inline-flex; }
       this.stopFeeds();
       document.removeEventListener("keydown", this.onKey, true);
       document.removeEventListener("pointerdown", this.onDown, true);
+      document.removeEventListener("visibilitychange", this.onHide);
+      this.hideTip();
+      this.stopParticles();
       this.wins.forEach((win) => {
         if (win.kind === "frame") this.dropFrame(win);
         if (win.kind === "tool" && win.tool === "notes") this.flushNote(win);
+        if (win.ytEls) this.ytClose(win);
+        if (win.camera) this.cameraStop(win);
+        if (win.appStop) win.appStop();
       });
       this.wins = [];
       this.mainWin.open = false;
@@ -2442,6 +2961,7 @@ ha-icon { --mdc-icon-size: 20px; display: inline-flex; }
             this.navigate(target);
           } else if (deep && existing.kind === "frame" && existing.frame) {
             existing.path = target;
+            this.lendTokens(existing.frame);
             existing.frame.src = target;
           }
           this.renderWindows();
@@ -2617,6 +3137,9 @@ ha-icon { --mdc-icon-size: 20px; display: inline-flex; }
           this.catalog.system = entries;
           this.saveCatalog();
           if (this.el && !this.el.sm.hidden) this.renderStart();
+          // Symbole auf dem Desktop und in der Taskleiste (z. B. Updates) nachziehen
+          this.renderIcons();
+          this.renderTaskbar();
         }
       } catch (err) {
         /* dann eben nur "System" */
@@ -2689,7 +3212,13 @@ ha-icon { --mdc-icon-size: 20px; display: inline-flex; }
 
     /** Die Tools des Desktops (Taschenrechner, Notizen, Screenshot). */
     tools() {
-      return TOOLS.map((id) => ({ path: `tool:${id}`, name: this.t[`tool_${id}`], icon: TOOL_LOOK[id][0], color: TOOL_LOOK[id][1], tool: id }));
+      const list = TOOLS.map((id) => ({ path: `tool:${id}`, name: this.t[`tool_${id}`], icon: TOOL_LOOK[id][0], color: TOOL_LOOK[id][1], image: TOOL_IMAGE[id] || "", tool: id }));
+      // 1.6.5: Radio - nur, wenn die Integration Radio Browser eingerichtet ist
+      const parts = this.hass && this.hass.config && this.hass.config.components;
+      if (Array.isArray(parts) && parts.indexOf("radio_browser") >= 0) {
+        list.push({ path: RADIO_PATH, name: this.t.tool_radio, icon: RADIO_LOOK[0], color: RADIO_LOOK[1] });
+      }
+      return list;
     }
 
     /** Das Programm zu einem Pfad (laengster passender Pfad). */
@@ -2698,6 +3227,7 @@ ha-icon { --mdc-icon-size: 20px; display: inline-flex; }
       if (TOOL_ID.test(path)) return this.tools().find((one) => one.path === path) || null;
       if (FOLDER_ID.test(path)) return this.folderApp(path);
       if (path === "editor:") return this.editorApp();
+      if (CAMERA_WIN.test(path)) return this.cameraApp(path);
       const bare = String(path).split("?")[0].split("#")[0];
       let best = null;
       let bestLen = -1;
@@ -2731,7 +3261,7 @@ ha-icon { --mdc-icon-size: 20px; display: inline-flex; }
     tileHtml(app, extra) {
       const own = app && this.cfg.colors[app.path];
       const color = own || (app && app.color) || "#5b6b7a";
-      const inner = app && app.iconPath ? `<ha-svg-icon data-path="${esc(app.iconPath)}"></ha-svg-icon>` : `<ha-icon icon="${esc((app && app.icon) || "mdi:application-outline")}"></ha-icon>`;
+      const inner = app && app.image ? `<img class="tile-img" src="${esc(app.image)}" alt="" draggable="false" />` : app && app.iconPath ? `<ha-svg-icon data-path="${esc(app.iconPath)}"></ha-svg-icon>` : `<ha-icon icon="${esc((app && app.icon) || "mdi:application-outline")}"></ha-icon>`;
       return `<span class="tile" style="--tile:${esc(color)}">${inner}${extra || ""}</span>`;
     }
 
@@ -2766,6 +3296,52 @@ ha-icon { --mdc-icon-size: 20px; display: inline-flex; }
           if (this.folderById(win.folder)) this.paintFolder(win);
           else window.setTimeout(() => this.wins.indexOf(win) >= 0 && this.closeWin(win), 0);
         });
+    }
+
+    /* --- Partikel (1.6.5): particles.js von Vincent Garreau (MIT), angepasst */
+
+    /** Partikel zeigen, aendern oder wegnehmen - je nach Einstellung. */
+    applyParticles(darkWall) {
+      const s = this.cfg.particles;
+      if (!s) {
+        this.stopParticles();
+        return;
+      }
+      const lib = window.__haStyleHubParticles;
+      if (!lib) {
+        // Erst laden, wenn jemand die Partikel wirklich nutzt
+        if (!this.ptLoad) {
+          this.ptLoad = import(`${STATIC_URL}ha-style-hub-particles.js?v=${VERSION}`)
+            .then(() => this.active && this.applyLook())
+            .catch(() => null);
+        }
+        return;
+      }
+      const still = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+      const params = lib.params(s, { dark: darkWall, still });
+      const sig = JSON.stringify(params);
+      if (this.pt && this.ptSig === sig) {
+        this.pauseParticles();
+        return;
+      }
+      this.stopParticles();
+      this.ptSig = sig;
+      this.pt = lib(this.el.pt, this.el.wall, params, (event) => {
+        const el = this.own(event);
+        return !!(el && el.closest && el.closest(".wall") && !el.closest(".icon, .wg, button"));
+      });
+      this.pauseParticles();
+    }
+
+    stopParticles() {
+      if (this.pt) this.pt.destroy();
+      this.pt = null;
+      this.ptSig = "";
+    }
+
+    /** Pause, solange niemand sie sieht (Tab im Hintergrund, Fenster maximiert). */
+    pauseParticles() {
+      if (this.pt) this.pt.pause(document.hidden || this.visibleWins().some((win) => win.max));
     }
 
     /** Farben, Lage der Taskleiste, Hintergrund, Seitenleiste. */
@@ -2805,6 +3381,7 @@ ha-icon { --mdc-icon-size: 20px; display: inline-flex; }
         ? ["#fff", "0 1px 3px rgba(0, 0, 0, 0.75)", "rgba(255, 255, 255, 0.12)", "rgba(255, 255, 255, 0.2)", "rgba(255, 255, 255, 0.35)"]
         : ["#1b1f24", "0 1px 2px rgba(255, 255, 255, 0.7)", "rgba(0, 0, 0, 0.06)", "rgba(0, 0, 0, 0.1)", "rgba(0, 0, 0, 0.2)"];
       ["--dk-icon-fg", "--dk-icon-shadow", "--dk-icon-hover", "--dk-icon-sel", "--dk-icon-ring"].forEach((name, i) => dk.style.setProperty(name, iconVars[i]));
+      this.applyParticles(darkWall);
       // Taskleiste: eigene Farbe, durchsichtig oder passend zum Modus
       let tbBg = this.dark ? "rgba(18, 21, 26, 0.74)" : "rgba(244, 246, 249, 0.78)";
       let fgLight = !this.dark ? false : true;
@@ -2919,7 +3496,7 @@ ha-icon { --mdc-icon-size: 20px; display: inline-flex; }
       });
       list.forEach((w) => {
         let node = this.el.widgets.querySelector(`.wg[data-id="${w.id}"]`);
-        const sig = JSON.stringify([w.type, w.title, w.items, this.t === TEXT.de, w.card]);
+        const sig = JSON.stringify([w.type, w.title, w.items, this.t === TEXT.de, w.card, w.type === "camera" && w.live]);
         if (!node || node.__sig !== sig) {
           if (!node) {
             node = document.createElement("section");
@@ -3074,21 +3651,46 @@ ha-icon { --mdc-icon-size: 20px; display: inline-flex; }
         entities: ["mdi:format-list-bulleted", t.w_entities],
         clock: ["mdi:clock-outline", t.w_clock],
         card: ["mdi:cards-outline", t.w_card],
+        camera: ["mdi:cctv", t.w_camera],
       }[type];
     }
 
     widgetFrame(w) {
       const [icon, label] = this.widgetMeta(w.type);
-      const name = w.type === "card" ? w.title || this.cardName(w.card) || label : w.title || label;
+      const camera = w.type === "camera" ? w.items[0] : "";
+      const name = w.type === "card" ? w.title || this.cardName(w.card) || label : w.title || (camera ? this.entityName(camera) : label);
       return `
         <header class="wg-head" data-drag-handle><ha-icon icon="${icon}"></ha-icon><span class="ttl">${esc(name)}</span><span class="cnt" hidden></span><span class="wg-tools">${
           w.type === "card" ? `<button class="wg-tool" data-wg-act="edit" title="${esc(this.t.card_edit)}" aria-label="${esc(this.t.card_edit)}"><ha-icon icon="mdi:pencil"></ha-icon></button>` : ""
+        }${
+          camera ? `<button class="wg-tool" data-wg-act="camera" title="${esc(this.t.cam_window)}" aria-label="${esc(this.t.cam_window)}"><ha-icon icon="mdi:open-in-new"></ha-icon></button>` : ""
         }<button class="wg-tool" data-wg-act="fold"><ha-icon icon="mdi:chevron-up"></ha-icon></button></span></header>
-        <div class="wg-body${w.type === "card" ? " wg-card" : ""}"></div>`;
+        <div class="wg-body${w.type === "card" || w.type === "camera" ? " wg-card" : ""}${w.type === "camera" ? " wg-cam" : ""}"></div>`;
+    }
+
+    /** Die Karte eines Widgets: die eigene oder das Live-Bild der Kamera. */
+    cardOf(w) {
+      return w.type === "camera" ? cameraCard(w.items[0], w.live) : w.card;
     }
 
     fillWidget(node, w) {
-      if (w.type === "card") {
+      if (w.type === "camera") {
+        const body = node.querySelector(".wg-body");
+        // Eingeklappt laeuft kein Video
+        if (w.collapsed || !w.items.length) {
+          const html = w.items.length ? "" : `<div class="wg-empty">${esc(this.t.cam_none_chosen)}</div>`;
+          if (body.__card || body.__html !== html) {
+            body.innerHTML = html;
+            body.__html = html;
+            body.__card = null;
+          }
+          return;
+        }
+        const state = this.hass && this.hass.states[w.items[0]];
+        body.toggleAttribute("data-off", !state || state.state === "unavailable");
+        body.setAttribute("data-msg", this.t.unavailable);
+      }
+      if (w.type === "card" || w.type === "camera") {
         this.fillCard(node, w);
         return;
       }
@@ -3179,7 +3781,8 @@ ha-icon { --mdc-icon-size: 20px; display: inline-flex; }
       const body = node.querySelector(".wg-body");
       if (!body) return;
       const t = this.t;
-      if (!w.card || typeof w.card.type !== "string" || !w.card.type) {
+      const config = this.cardOf(w);
+      if (!config || typeof config.type !== "string" || !config.type) {
         const html = `<div class="wg-empty">${esc(t.card_none)}</div>`;
         if (body.__html !== html) {
           body.innerHTML = html;
@@ -3195,10 +3798,12 @@ ha-icon { --mdc-icon-size: 20px; display: inline-flex; }
       if (body.__loading) return;
       body.__loading = true;
       this.loadCardNames();
-      this.makeCard(w.card)
+      this.makeCard(config)
         .then((card) => {
           body.__loading = false;
           if (!body.isConnected) return;
+          const now = this.cfg.widgets.find((one) => one.id === w.id);
+          if (w.type === "camera" && (!now || now.collapsed)) return;
           // Eigene Karten, die erst spaeter fertig werden, bauen sich neu
           card.addEventListener(
             "ll-rebuild",
@@ -3251,6 +3856,10 @@ ha-icon { --mdc-icon-size: 20px; display: inline-flex; }
       this.el.widgets.querySelectorAll(".wg-card").forEach((body) => {
         if (body.__card && body.__card.hass !== hass) body.__card.hass = hass;
         if (body.__card) fixMods(body.__card);
+      });
+      this.wins.forEach((win) => {
+        if (win.camEl) this.cameraFeed(win);
+        else if (win.camWait && !win.min && hass.states[win.camera] && hass.states[win.camera].state !== "unavailable") this.cameraStart(win);
       });
     }
 
@@ -3462,12 +4071,14 @@ ha-icon { --mdc-icon-size: 20px; display: inline-flex; }
           this.el.wins.appendChild(node);
         }
         const app = this.appOrGuess(win.path);
-        const sig = `${app.name}|${app.iconPath || app.icon}|${app.color}`;
+        const title = win.titleExtra || app.name;
+        const sig = `${title}|${app.iconPath || app.icon}|${app.color}`;
+        if (win.camera) this.cameraSync(win);
         if (node.__sig !== sig) {
           node.__sig = sig;
           node.querySelector(".ico").outerHTML = this.tileHtml(app).replace('class="tile"', 'class="ico tile"');
-          node.querySelector(".ttl").textContent = app.name;
-          node.setAttribute("aria-label", app.name);
+          node.querySelector(".ttl").textContent = title;
+          node.setAttribute("aria-label", title);
           if (win.kind === "frame") {
             const frame = node.querySelector("iframe");
             if (frame) frame.title = app.name;
@@ -3493,6 +4104,7 @@ ha-icon { --mdc-icon-size: 20px; display: inline-flex; }
       if (!this.mainWin.open && this.main) {
         this.main.setAttribute("data-hsd", "hidden");
       }
+      this.pauseParticles();
       window.clearTimeout(this.sessionTimer);
       this.sessionTimer = window.setTimeout(() => this.saveSession(), 600);
     }
@@ -3515,7 +4127,7 @@ ha-icon { --mdc-icon-size: 20px; display: inline-flex; }
       const main = this.mainWin;
       const mainPath = main.open && typeof main.path === "string" && LINK_PATH.test(main.path) ? main.path : "";
       const wins = this.wins
-        .filter((win) => (win.kind === "frame" && typeof win.path === "string" && LINK_PATH.test(win.path)) || (win.kind === "tool" && (TOOLS.indexOf(win.tool) >= 0 || win.tool === "folder")))
+        .filter((win) => (win.kind === "frame" && typeof win.path === "string" && LINK_PATH.test(win.path)) || (win.kind === "tool" && (TOOLS.indexOf(win.tool) >= 0 || win.tool === "folder" || win.tool === "camera")))
         .slice(0, SESSION_MAX)
         .map((win) => Object.assign({ kind: win.kind, path: win.path }, pick(win)));
       writeJson(SESSION_KEY, { main: mainPath ? Object.assign({ path: mainPath }, pick(main)) : null, wins });
@@ -3554,6 +4166,13 @@ ha-icon { --mdc-icon-size: 20px; display: inline-flex; }
           const id = one.path.slice(7);
           if (!this.folderById(id) || this.wins.some((win) => win.folder === id)) return;
           const win = { id: `fo${id}`, kind: "tool", tool: "folder", folder: id, path: one.path, min: false, max: false, snap: "", x: 0, y: 0, w: FOLDER_SIZE[0], h: FOLDER_SIZE[1], z: 0 };
+          geo(one, win);
+          this.wins.push(win);
+          order.push([num(one.z, 0), win]);
+        } else if (one.kind === "tool" && CAMERA_WIN.test(one.path)) {
+          const id = CAMERA_WIN.exec(one.path)[1];
+          if (this.wins.some((win) => win.camera === id)) return;
+          const win = { id: `ca${uid()}`, kind: "tool", tool: "camera", camera: id, path: one.path, min: false, max: false, snap: "", x: 0, y: 0, w: CAMERA_SIZE[0], h: CAMERA_SIZE[1], z: 0 };
           geo(one, win);
           this.wins.push(win);
           order.push([num(one.z, 0), win]);
@@ -3605,6 +4224,7 @@ ha-icon { --mdc-icon-size: 20px; display: inline-flex; }
         const frame = document.createElement("iframe");
         frame.setAttribute("data-hsd-frame", "");
         frame.setAttribute("allow", "clipboard-read; clipboard-write; fullscreen");
+        this.lendTokens(frame);
         frame.src = win.path;
         frame.addEventListener("load", () => this.frameLoaded(win, frame));
         node.querySelector(".win-body").appendChild(frame);
@@ -3758,6 +4378,23 @@ ha-icon { --mdc-icon-size: 20px; display: inline-flex; }
         ]);
         return;
       }
+      // 1.6.5: Bild in Pixelshop noch nicht exportiert: erst fragen
+      if (win.appDirty && !win.edForce) {
+        const r = this.rectOf(win);
+        const t = this.t;
+        win.min = false;
+        this.focus(win);
+        this.renderWindows();
+        this.menu(Math.max(8, r.x + r.w - 300), r.y + 40, [
+          { cap: t.px_dirty },
+          { label: t.px_discard, icon: "mdi:close-box-outline", run: () => {
+            win.edForce = true;
+            this.closeWin(win);
+          } },
+          { label: t.card_cancel, icon: "mdi:pencil-outline", run: () => {} },
+        ]);
+        return;
+      }
       if (win.kind === "main") {
         this.saveGeometry(win);
         win.open = false;
@@ -3770,6 +4407,14 @@ ha-icon { --mdc-icon-size: 20px; display: inline-flex; }
         if (win.shotUrl) URL.revokeObjectURL(win.shotUrl);
         if (win.drawResize) win.drawResize.disconnect();
         if (win.ex) this.exThumbsDrop(win);
+        if (win.gmFrame) {
+          window.removeEventListener("blur", win.gmBlur);
+          win.gmFrame.src = "about:blank";
+          win.gmFrame = null;
+        }
+        if (win.ytEls) this.ytClose(win);
+        if (win.camera) this.cameraStop(win);
+        if (win.appStop) win.appStop();
         if (win.edFrame) {
           try {
             win.edFrame.src = "about:blank";
@@ -4218,6 +4863,10 @@ ha-icon { --mdc-icon-size: 20px; display: inline-flex; }
       else if (win.tool === "folder") this.buildFolder(win, body);
       else if (win.tool === "explorer") this.buildExplorer(win, body);
       else if (win.tool === "editor") this.buildEditor(win, body);
+      else if (win.tool === "games") this.buildGames(win, body);
+      else if (win.tool === "youtube") this.buildYouTube(win, body);
+      else if (win.tool === "camera") this.buildCamera(win, body);
+      else if (win.tool === "pixelshop") this.buildPixelshop(win, body);
     }
 
     /* --- Ordner (1.6.4) */
@@ -4793,7 +5442,7 @@ ha-icon { --mdc-icon-size: 20px; display: inline-flex; }
         view: EX_VIEWS.indexOf(p.view) >= 0 ? p.view : "details",
         sort: EX_SORTS.indexOf(p.sort) >= 0 ? p.sort : "name",
         desc: p.desc === true,
-        root: EX_ROOTS.indexOf(p.root) >= 0 ? p.root : "config",
+        root: EX_ROOTS.indexOf(p.root) >= 0 || EX_DIR.test(p.root) ? p.root : "config",
         path: typeof p.path === "string" ? p.path.slice(0, 1000) : "",
       };
     }
@@ -5125,6 +5774,18 @@ ha-icon { --mdc-icon-size: 20px; display: inline-flex; }
       this.exPaintNav(win);
     }
 
+    /** Name eines Speicherorts (freigegebene Ordner heissen wie der Ordner). */
+    exRootName(win, root) {
+      const one = win.ex.roots.find((r) => r.id === root);
+      return (one && one.name) || root;
+    }
+
+    /** Nur ansehen und herunterladen (z. B. ssl)? */
+    exReadOnly(win, root) {
+      const one = win.ex.roots.find((r) => r.id === (root || win.ex.root));
+      return !!(one && one.read_only);
+    }
+
     exRootOk(win, root) {
       const one = win.ex.roots.find((r) => r.id === root);
       return !!(one && one.enabled && one.available);
@@ -5259,8 +5920,8 @@ ha-icon { --mdc-icon-size: 20px; display: inline-flex; }
         ${places
           .map((r) =>
             r.available
-              ? entry(r.id, EX_ROOT_ICON[r.id], r.id, "")
-              : `<button class="ex-nv" disabled title="${esc(t.ex_unavailable)}"><ha-icon icon="${EX_ROOT_ICON[r.id]}"></ha-icon><span>${esc(r.id)}</span><small>${esc(t.ex_unavailable)}</small></button>`
+              ? entry(r.id, exRootIcon(r.id), r.name || r.id, "")
+              : `<button class="ex-nv" disabled title="${esc(t.ex_unavailable)}"><ha-icon icon="${exRootIcon(r.id)}"></ha-icon><span>${esc(r.name || r.id)}</span><small>${esc(t.ex_unavailable)}</small></button>`
           )
           .join("")}`;
     }
@@ -5271,12 +5932,12 @@ ha-icon { --mdc-icon-size: 20px; display: inline-flex; }
       const parts = ex.path ? ex.path.split("/") : [];
       const crumbs = body.querySelector("[data-ex-crumbs]");
       crumbs.innerHTML =
-        `<button class="ex-cr" data-ex-crumb="0"><ha-icon icon="${EX_ROOT_ICON[ex.root]}"></ha-icon><span>${esc(ex.root)}</span></button>` +
+        `<button class="ex-cr" data-ex-crumb="0"><ha-icon icon="${exRootIcon(ex.root)}"></ha-icon><span>${esc(this.exRootName(win, ex.root))}</span></button>` +
         parts.map((part, i) => `<ha-icon class="ex-chev" icon="mdi:chevron-right"></ha-icon><button class="ex-cr" data-ex-crumb="${i + 1}"><span>${esc(part)}</span></button>`).join("");
       crumbs.title = ex.abs;
       crumbs.scrollLeft = crumbs.scrollWidth;
       const find = body.querySelector("[data-ex-find]");
-      const label = this.t.ex_search.replace("{name}", parts.length ? parts[parts.length - 1] : ex.root);
+      const label = this.t.ex_search.replace("{name}", parts.length ? parts[parts.length - 1] : this.exRootName(win, ex.root));
       find.placeholder = label;
       find.setAttribute("aria-label", label);
       body.querySelector('[data-ex="back"]').disabled = !ex.back.length;
@@ -5381,14 +6042,15 @@ ha-icon { --mdc-icon-size: 20px; display: inline-flex; }
         if (b) b.disabled = !!off;
       };
       const none = !chosen.length || !!ex.error;
-      set("cut", none);
+      const fixed = this.exReadOnly(win);
+      set("cut", none || fixed);
       set("copy", none);
-      set("delete", none);
-      set("rename", !one);
+      set("delete", none || fixed);
+      set("rename", !one || fixed);
       set("download", none || chosen.some((c) => c.dir));
-      set("paste", !clip || !!ex.error);
-      set("new", !!ex.error || !!ex.loadError);
-      set("upload", !!ex.error || !!ex.loadError);
+      set("paste", !clip || !!ex.error || fixed);
+      set("new", !!ex.error || !!ex.loadError || fixed);
+      set("upload", !!ex.error || !!ex.loadError || fixed);
       if (!chosen.length) ex.touchSel = false;
       body.querySelector(".ex").toggleAttribute("data-selecting", !!ex.touchSel);
     }
@@ -5489,8 +6151,8 @@ ha-icon { --mdc-icon-size: 20px; display: inline-flex; }
       } else if (act === "new") {
         const [x, y] = at();
         this.menu(x, y, [
-          { label: t.ex_new_folder, icon: "mdi:folder-plus-outline", run: () => this.exNew(win, true) },
-          { label: t.ex_new_file, icon: "mdi:file-plus-outline", run: () => this.exNew(win, false) },
+          { label: t.ex_new_folder, icon: "mdi:folder-plus-outline", run: () => this.exNew(win, true), disabled: this.exReadOnly(win) },
+          { label: t.ex_new_file, icon: "mdi:file-plus-outline", run: () => this.exNew(win, false), disabled: this.exReadOnly(win) },
         ]);
       } else if (act === "cut" || act === "copy") {
         this.exToClip(win, act);
@@ -5780,6 +6442,7 @@ ha-icon { --mdc-icon-size: 20px; display: inline-flex; }
       if (!chosen.length) return;
       const one = chosen.length === 1 ? chosen[0] : null;
       const items = [];
+      const fixed = this.exReadOnly(win);
       if (one) {
         const kind = this.exKind(one);
         const label = { image: t.ex_open_image, code: t.ex_open_editor.replace("{name}", this.edName || t.ed_title) }[kind] || t.ex_open;
@@ -5791,14 +6454,14 @@ ha-icon { --mdc-icon-size: 20px; display: inline-flex; }
       if (!chosen.some((c) => c.dir)) items.push({ label: t.ex_download, icon: "mdi:download", run: () => this.exDownload(win) });
       items.push(
         "-",
-        { label: t.ex_cut, icon: "mdi:content-cut", run: () => this.exToClip(win, "cut") },
+        { label: t.ex_cut, icon: "mdi:content-cut", run: () => this.exToClip(win, "cut"), disabled: fixed },
         { label: t.ex_copy, icon: "mdi:content-copy", run: () => this.exToClip(win, "copy") }
       );
-      if (one && one.dir && this.exClip) items.push({ label: t.ex_paste, icon: "mdi:content-paste", run: () => this.exPaste(win, this.exJoin(ex.path, one.name)) });
+      if (one && one.dir && this.exClip && !fixed) items.push({ label: t.ex_paste, icon: "mdi:content-paste", run: () => this.exPaste(win, this.exJoin(ex.path, one.name)) });
       items.push(
         "-",
-        { label: t.ex_rename, icon: "mdi:form-textbox", run: () => this.exRename(win, one.name), disabled: !one },
-        { label: `${t.ex_delete} …`, icon: "mdi:delete-outline", run: () => window.setTimeout(() => this.exDeleteAsk(win, x, y), 0) },
+        { label: t.ex_rename, icon: "mdi:form-textbox", run: () => this.exRename(win, one.name), disabled: !one || fixed },
+        { label: `${t.ex_delete} …`, icon: "mdi:delete-outline", run: () => window.setTimeout(() => this.exDeleteAsk(win, x, y), 0), disabled: fixed },
         "-",
         { label: t.ex_copy_path, icon: "mdi:content-copy", run: () => this.exCopyPath(win) },
         { label: t.ex_props, icon: "mdi:information-outline", run: () => this.exProps(win) }
@@ -5810,15 +6473,16 @@ ha-icon { --mdc-icon-size: 20px; display: inline-flex; }
       const t = this.t;
       const ex = win.ex;
       if (ex.error) return;
+      const fixed = this.exReadOnly(win);
       this.menu(x, y, [
         { label: t.ex_view, icon: "mdi:view-grid-outline", run: () => window.setTimeout(() => this.exViewMenu(win, x, y), 0) },
         { label: t.ex_sort, icon: "mdi:sort", run: () => window.setTimeout(() => this.exCommand(win, "sort", { getBoundingClientRect: () => ({ left: x, bottom: y - 4 }) }), 0) },
         { label: t.ex_refresh.replace(/\s*\(.*\)$/, ""), icon: "mdi:refresh", run: () => this.exReload(win) },
         "-",
-        { label: t.ex_paste, icon: "mdi:content-paste", run: () => this.exPaste(win, ex.path), disabled: !this.exClip },
-        { label: `${t.ex_new}: ${t.ex_new_folder}`, icon: "mdi:folder-plus-outline", run: () => this.exNew(win, true) },
-        { label: `${t.ex_new}: ${t.ex_new_file}`, icon: "mdi:file-plus-outline", run: () => this.exNew(win, false) },
-        { label: t.ex_upload, icon: "mdi:upload", run: () => win.exEls.querySelector("[data-ex-file]").click() },
+        { label: t.ex_paste, icon: "mdi:content-paste", run: () => this.exPaste(win, ex.path), disabled: !this.exClip || fixed },
+        { label: `${t.ex_new}: ${t.ex_new_folder}`, icon: "mdi:folder-plus-outline", run: () => this.exNew(win, true), disabled: this.exReadOnly(win) },
+        { label: `${t.ex_new}: ${t.ex_new_file}`, icon: "mdi:file-plus-outline", run: () => this.exNew(win, false), disabled: this.exReadOnly(win) },
+        { label: t.ex_upload, icon: "mdi:upload", run: () => win.exEls.querySelector("[data-ex-file]").click(), disabled: fixed },
         "-",
         { label: t.ex_select_all, icon: "mdi:select-all", run: () => this.exSelect(win, this.exSorted(win).map((one) => one.name), "") },
         { label: t.ex_copy_path, icon: "mdi:content-copy", run: () => this.exCopyPath(win) },
@@ -5859,13 +6523,15 @@ ha-icon { --mdc-icon-size: 20px; display: inline-flex; }
         pop.hidden = true;
         return;
       }
+      // Speicherorte, die es in dieser Installation nicht gibt, nur zeigen, wenn sie an sind
       const rows = ex.roots
+        .filter((r) => r.available || r.enabled)
         .map(
           (r) => `
           <label class="ex-opt${r.available ? "" : " off"}">
             <input type="checkbox" data-ex-root="${esc(r.id)}"${r.enabled ? " checked" : ""}${r.id === "config" ? " disabled" : ""} />
-            <ha-icon icon="${EX_ROOT_ICON[r.id]}"></ha-icon>
-            <span><b>${esc(r.id)}</b><small>${esc(r.available ? r.abs : `${r.abs} – ${t.ex_unavailable}`)}</small></span>
+            <ha-icon icon="${exRootIcon(r.id)}"></ha-icon>
+            <span><b>${esc(r.name || r.id)}</b><small>${esc([r.abs, !r.available ? t.ex_unavailable : r.read_only ? t.ex_readonly : t[`ex_about_${r.id}`]].filter(Boolean).join(" – "))}</small></span>
           </label>`
         )
         .join("");
@@ -6116,6 +6782,1176 @@ ha-icon { --mdc-icon-size: 20px; display: inline-flex; }
       return false;
     }
 
+    /* --- Anmeldung fuer Fenster (1.6.5) */
+
+    /**
+     * Wer sich ohne "Angemeldet bleiben" anmeldet, hat die Zugangsdaten nur im
+     * Speicher dieser einen Seite - jede Seite im Fenster (iframe) startet
+     * Home Assistant neu und fand bisher keine Anmeldung: Sie zeigte die
+     * Anmeldeseite. Jetzt leiht der Desktop dem Fenster die Anmeldung: Sie
+     * steht nur so lange im Browser-Speicher, bis das Fenster sie gelesen hat
+     * (meist wenige Hundert Millisekunden), danach wird sie wieder entfernt
+     * und das Fenster schreibt sie nicht mehr dorthin zurueck.
+     */
+    lendTokens(frame) {
+      let stored = null;
+      try {
+        stored = window.localStorage.getItem("hassTokens");
+      } catch (err) {
+        return;
+      }
+      if (stored && !this.tokenLoans) return; // "Angemeldet bleiben": nichts zu tun
+      const auth = this.hass && this.hass.auth;
+      const data = auth && auth.data;
+      if (!data || !data.refresh_token || !data.access_token) return;
+      try {
+        window.localStorage.setItem("hassTokens", JSON.stringify(data));
+      } catch (err) {
+        return;
+      }
+      this.tokenLoans = (this.tokenLoans || 0) + 1;
+      const start = Date.now();
+      let done = false;
+      const finish = () => {
+        if (done) return;
+        done = true;
+        this.tokenLoans = Math.max(0, (this.tokenLoans || 1) - 1);
+        if (!this.tokenLoans) {
+          try {
+            window.localStorage.removeItem("hassTokens");
+          } catch (err) {
+            /* egal */
+          }
+        }
+      };
+      const check = () => {
+        if (done) return;
+        try {
+          const cache = frame.contentWindow && frame.contentWindow.__tokenCache;
+          if (cache && cache.tokens) {
+            cache.writeEnabled = false; // nicht dauerhaft speichern
+            finish();
+            return;
+          }
+        } catch (err) {
+          finish();
+          return;
+        }
+        if (Date.now() - start > 15000) {
+          finish();
+          return;
+        }
+        window.setTimeout(check, 20);
+      };
+      window.setTimeout(check, 20);
+    }
+
+    /* --- Games (1.6.5): kleine Spiele aus der Community */
+
+    buildGames(win, body) {
+      const t = this.t;
+      body.innerHTML = `
+        <div class="gm">
+          <div class="gm-bar">
+            <button class="gm-back" data-gm="back" hidden><ha-icon icon="mdi:arrow-left"></ha-icon><span>${esc(t.gm_back)}</span></button>
+            <span class="gm-title"><span class="gm-ico"></span><b></b></span>
+            <span class="gm-count"></span>
+            <span class="ex-sp"></span>
+            <button class="gm-btn" data-gm="full" title="${esc(t.gm_full)}" aria-label="${esc(t.gm_full)}" hidden><ha-icon icon="mdi:fullscreen"></ha-icon></button>
+            <button class="gm-btn" data-gm="restart" title="${esc(t.gm_restart)}" aria-label="${esc(t.gm_restart)}" hidden><ha-icon icon="mdi:restart"></ha-icon></button>
+          </div>
+          <div class="gm-grid">
+            ${GAMES.map(
+              ([id, icon, color]) => `
+              <button class="gm-card" data-game="${id}" style="--gm:${color}">
+                <span class="gm-icon">${icon}</span>
+                <b>${esc(t[`gm_${id}`])}</b>
+                <small>${esc(t[`gm_${id}_d`])}</small>
+              </button>`
+            ).join("")}
+          </div>
+          <div class="gm-play" hidden></div>
+          <div class="gm-note">${esc(t.gm_note)}</div>
+        </div>`;
+      body.querySelector(".gm-count").textContent = t.gm_count.replace("{n}", GAMES.length);
+      body.addEventListener("click", (event) => {
+        const card = event.target.closest("[data-game]");
+        if (card) {
+          this.gmStart(win, card.dataset.game);
+          return;
+        }
+        const btn = event.target.closest("[data-gm]");
+        if (!btn) return;
+        if (btn.dataset.gm === "back") this.gmStop(win);
+        else if (btn.dataset.gm === "restart" && win.gmGame) this.gmStart(win, win.gmGame);
+        else if (btn.dataset.gm === "full" && win.gmFrame && win.gmFrame.requestFullscreen) {
+          const frame = win.gmFrame;
+          Promise.resolve(frame.requestFullscreen()).then(() => frame.focus()).catch(() => null);
+        }
+      });
+      win.gmEls = body;
+      // Spiele setzen den Fokus selbst - das darf die Leiste nicht wegscrollen
+      [body, body.querySelector(".gm")].forEach((el) =>
+        el.addEventListener("scroll", () => {
+          if (el.scrollTop) el.scrollTop = 0;
+        })
+      );
+      // Klick ins Spiel (fremder Ursprung): das Fenster nach vorn holen
+      win.gmBlur = this.frontOnFrame(win, () => win.gmFrame);
+      window.addEventListener("blur", win.gmBlur);
+    }
+
+    frontOnFrame(win, frame) {
+      return () =>
+        window.setTimeout(() => {
+          const one = frame();
+          if (one && this.shadow && this.shadow.activeElement === one) {
+            this.closePops();
+            if (this.focused() !== win) {
+              this.focus(win);
+              this.renderWindows();
+              this.renderTaskbar();
+            }
+          }
+        }, 0);
+    }
+
+    gmStart(win, id) {
+      const t = this.t;
+      const game = GAMES.find((g) => g[0] === id);
+      if (!game) return;
+      const body = win.gmEls;
+      const play = body.querySelector(".gm-play");
+      play.innerHTML = "";
+      // Ein 3D-Spiel braucht Platz: Fenster fuer das Spiel groesser, danach wie vorher
+      const [, , , gw, gh] = game;
+      if (gw && !win.max && !win.snap && !win.gmBack) {
+        const area = this.areaRect();
+        const w = Math.min(area.w - 24, Math.max(win.w, gw));
+        const h = Math.min(area.h - 24, Math.max(win.h, gh));
+        win.gmBack = { x: win.x, y: win.y, w: win.w, h: win.h };
+        Object.assign(win, { w, h, x: clamp(win.x - (w - win.w) / 2, area.x + 12, area.x + area.w - w - 12), y: clamp(win.y - (h - win.h) / 2, area.y + 12, area.y + area.h - h - 12) });
+        this.renderWindows();
+      }
+      if (win.appStop) win.appStop();
+      const frame = document.createElement("iframe");
+      frame.setAttribute("sandbox", "allow-scripts allow-pointer-lock");
+      frame.setAttribute("allow", "autoplay; fullscreen");
+      frame.title = t[`gm_${id}`];
+      if (APP_STORE[id]) this.appStore(win, frame, id, {});
+      frame.src = `${GAMES_URL}${id}.html?v=${VERSION}`;
+      play.appendChild(frame);
+      win.gmFrame = frame;
+      win.gmGame = id;
+      play.hidden = false;
+      body.querySelector(".gm-grid").hidden = true;
+      body.querySelector(".gm-note").hidden = true;
+      body.querySelector(".gm-back").hidden = false;
+      body.querySelector('[data-gm="restart"]').hidden = false;
+      body.querySelector('[data-gm="full"]').hidden = !document.fullscreenEnabled;
+      body.querySelector(".gm-count").hidden = true;
+      body.querySelector(".gm-title b").textContent = t[`gm_${id}`];
+      body.querySelector(".gm-ico").textContent = game[1];
+      const focusGame = () => {
+        frame.focus({ preventScroll: true });
+        body.scrollTop = 0;
+        body.querySelector(".gm").scrollTop = 0;
+      };
+      frame.addEventListener("load", focusGame);
+      window.setTimeout(focusGame, 60);
+    }
+
+    gmStop(win) {
+      const body = win.gmEls;
+      if (win.gmFrame) win.gmFrame.src = "about:blank";
+      win.gmFrame = null;
+      win.gmGame = "";
+      if (win.appStop) win.appStop();
+      if (win.gmBack) {
+        if (!win.max && !win.snap) Object.assign(win, win.gmBack);
+        win.gmBack = null;
+        this.renderWindows();
+      }
+      body.querySelector(".gm-play").innerHTML = "";
+      body.querySelector(".gm-play").hidden = true;
+      body.querySelector(".gm-grid").hidden = false;
+      body.querySelector(".gm-note").hidden = false;
+      body.querySelector(".gm-back").hidden = true;
+      body.querySelector('[data-gm="restart"]').hidden = true;
+      body.querySelector('[data-gm="full"]').hidden = true;
+      body.querySelector(".gm-count").hidden = false;
+      body.querySelector(".gm-title b").textContent = "";
+      body.querySelector(".gm-ico").textContent = "";
+    }
+
+    /* --- Pixelshop (1.6.5): Bildeditor in einem abgeschotteten iframe */
+
+    /**
+     * Wie die Spiele: sandbox ohne allow-same-origin, das iframe kommt weder an
+     * die Seite noch an die Anmeldung von Home Assistant. Dazu darf es nur
+     * Dateien zum Herunterladen anbieten (Export) und die Zwischenablage nutzen.
+     */
+    buildPixelshop(win, body) {
+      const frame = document.createElement("iframe");
+      frame.className = "app-frame";
+      frame.setAttribute("sandbox", "allow-scripts allow-downloads");
+      frame.setAttribute("allow", "clipboard-read; clipboard-write; fullscreen");
+      frame.title = this.t.tool_pixelshop;
+      const german = String((this.hass && this.hass.language) || "").toLowerCase().indexOf("de") === 0;
+      this.appStore(win, frame, "pixelshop", { "pixelshop.lang": german ? "de" : "en", "pixelshop.theme": this.dark ? "dark" : "light" });
+      frame.src = `${PIXELSHOP_URL}?v=${VERSION}`;
+      body.appendChild(frame);
+      win.appFrame = frame;
+      const blur = this.frontOnFrame(win, () => win.appFrame);
+      window.addEventListener("blur", blur);
+      const stop = win.appStop;
+      win.appStop = () => {
+        stop();
+        window.removeEventListener("blur", blur);
+      };
+    }
+
+    /**
+     * Einstellungen fuer ein abgeschottetes iframe: Es bekommt sie im Namen mit
+     * und meldet Aenderungen. Angenommen werden nur Nachrichten dieses iframes,
+     * nur erlaubte Namen und nur kurzer Text; gespeichert je Browser.
+     */
+    appStore(win, frame, id, first) {
+      const key = `${APP_STORE_KEY}${id}`;
+      const test = APP_STORE[id];
+      const read = () => {
+        const raw = readJson(key, {});
+        const out = {};
+        Object.keys(isObj(raw) ? raw : {}).forEach((name) => {
+          if (test.test(name) && typeof raw[name] === "string" && raw[name].length <= 4000) out[name] = raw[name];
+        });
+        return out;
+      };
+      frame.name = `hsh:${JSON.stringify(Object.assign({}, first, read()))}`;
+      const listen = (event) => {
+        if (event.source !== frame.contentWindow || !isObj(event.data)) return;
+        const data = event.data;
+        if (data.hsh === "dirty") {
+          win.appDirty = data.on === true;
+          return;
+        }
+        if (data.hsh !== "store" || typeof data.k !== "string" || !test.test(data.k)) return;
+        const all = read();
+        if (data.v === null) delete all[data.k];
+        else if (typeof data.v === "string" && data.v.length <= 4000) all[data.k] = data.v;
+        writeJson(key, all);
+      };
+      window.addEventListener("message", listen);
+      win.appStop = () => {
+        window.removeEventListener("message", listen);
+        win.appStop = null;
+        win.appDirty = false;
+      };
+    }
+
+    /* --- Kamera (1.6.5): Live-Bild als Widget und im Fenster */
+
+    entityName(id) {
+      const state = this.hass && this.hass.states[id];
+      return (state && state.attributes.friendly_name) || id;
+    }
+
+    /** Alle Kameras als Menuezeilen (current bekommt den Haken). */
+    cameraItems(current, run) {
+      const states = (this.hass && this.hass.states) || {};
+      const list = Object.keys(states)
+        .filter((id) => CAMERA_ID.test(id))
+        .map((id) => ({ id, name: this.entityName(id), off: states[id].state === "unavailable" }))
+        .sort((a, b) => a.name.localeCompare(b.name));
+      if (!list.length) return [{ label: this.t.cam_none, icon: "mdi:cctv-off", disabled: true }];
+      return list.map((one) => ({ label: one.name, icon: one.id === current ? "mdi:check" : one.off ? "mdi:cctv-off" : "mdi:cctv", run: () => run(one.id) }));
+    }
+
+    cameraApp(path) {
+      const id = CAMERA_WIN.exec(path)[1];
+      return { path, name: this.entityName(id), icon: "mdi:cctv", color: CAMERA_COLOR };
+    }
+
+    /** Eine Kamera gross in einem eigenen Fenster - jede Kamera einmal. */
+    openCamera(id) {
+      if (!CAMERA_ID.test(id)) return;
+      this.closePops();
+      const path = `camera:${id}`;
+      const existing = this.wins.find((win) => win.camera === id);
+      if (existing) {
+        existing.min = false;
+        this.focus(existing);
+        this.renderWindows();
+        this.renderTaskbar();
+        return;
+      }
+      const saved = readJson(WIN_KEY, {});
+      const geo = isObj(saved) && isObj(saved[path]) ? saved[path] : null;
+      const area = this.areaRect();
+      const [w, h] = CAMERA_SIZE;
+      const offset = (this.wins.filter((one) => one.camera).length % 5) * 30;
+      const win = {
+        id: `ca${uid()}`,
+        kind: "tool",
+        tool: "camera",
+        camera: id,
+        path,
+        min: false,
+        max: geo ? geo.max === true : false,
+        snap: "",
+        x: geo ? num(geo.x, 0) : area.x + Math.round((area.w - w) / 2) + offset,
+        y: geo ? num(geo.y, 0) : area.y + Math.round((area.h - h) / 3) + offset,
+        w: geo && num(geo.w, 0) >= 360 ? geo.w : w,
+        h: geo && num(geo.h, 0) >= 240 ? geo.h : h,
+        z: 0,
+      };
+      this.wins.push(win);
+      this.focus(win);
+      this.renderWindows();
+      this.renderTaskbar();
+    }
+
+    buildCamera(win, body) {
+      body.innerHTML = `<div class="cam"><div class="cam-view"></div><div class="cam-msg">${esc(this.t.cam_loading)}</div></div>`;
+      win.camBody = body;
+      this.cameraStart(win);
+    }
+
+    /**
+     * Das Video laeuft im Player von Home Assistant (ha-camera-stream: WebRTC,
+     * HLS oder MJPEG, je nachdem was die Kamera kann). Seine Bausteine laedt
+     * Home Assistant erst mit einer Karte - die wird deshalb zuerst gebaut.
+     */
+    async cameraStart(win) {
+      const token = (win.camToken = (win.camToken || 0) + 1);
+      const view = win.camBody.querySelector(".cam-view");
+      const msg = win.camBody.querySelector(".cam-msg");
+      const t = this.t;
+      const state = this.hass && this.hass.states[win.camera];
+      if (!state || state.state === "unavailable") {
+        msg.textContent = `${this.entityName(win.camera)}: ${t.unavailable}`;
+        msg.hidden = false;
+        win.camWait = true;
+        return;
+      }
+      win.camWait = false;
+      try {
+        const card = await this.makeCard(cameraCard(win.camera, true));
+        if (win.camToken !== token || !view.isConnected) return;
+        let el = card;
+        if (!customElements.get("ha-camera-stream")) {
+          // Kurz zeigen, dann ist der Player da (oder es bleibt bei der Karte)
+          card.hass = this.hass;
+          view.replaceChildren(card);
+          await Promise.race([customElements.whenDefined("ha-camera-stream"), new Promise((resolve) => window.setTimeout(resolve, 6000))]);
+          if (win.camToken !== token || !view.isConnected) return;
+        }
+        if (customElements.get("ha-camera-stream")) {
+          el = document.createElement("ha-camera-stream");
+          el.controls = true;
+          el.muted = true;
+          el.fitMode = "contain";
+        }
+        win.camEl = el;
+        this.cameraFeed(win);
+        view.replaceChildren(el);
+        msg.hidden = true;
+      } catch (err) {
+        if (win.camToken !== token) return;
+        msg.textContent = `${t.card_error}: ${(err && err.message) || err}`;
+        msg.hidden = false;
+      }
+    }
+
+    cameraFeed(win) {
+      const hass = this.hass;
+      const el = win.camEl;
+      if (!el || !hass) return;
+      if (el.localName === "ha-camera-stream") {
+        const state = hass.states[win.camera];
+        if (state && el.stateObj !== state) el.stateObj = state;
+      }
+      if (el.hass !== hass) el.hass = hass;
+    }
+
+    /** Video anhalten (Fenster zu oder minimiert). */
+    cameraStop(win) {
+      win.camToken = (win.camToken || 0) + 1;
+      win.camEl = null;
+      const view = win.camBody && win.camBody.querySelector(".cam-view");
+      if (view) view.replaceChildren();
+    }
+
+    /** Minimierte Kamerafenster laden kein Video; zurueckgeholte schon. */
+    cameraSync(win) {
+      if (!win.camBody) return;
+      if (win.min && !win.camPaused) {
+        win.camPaused = true;
+        this.cameraStop(win);
+      } else if (!win.min && win.camPaused) {
+        win.camPaused = false;
+        this.cameraStart(win);
+      }
+    }
+
+    /* --- YouTube (1.6.5): der offizielle Player, abgeschottet */
+
+    /**
+     * Sicherheit: Geladen wird nur youtube-nocookie.com/embed/ mit einer geprueften ID.
+     * Das iframe ist ein fremder Ursprung - der Browser laesst es weder an die
+     * Seite noch an die Anmeldung von Home Assistant. Die sandbox verbietet
+     * zusaetzlich, die Seite wegzuleiten. Es wird kein Skript von YouTube in
+     * Home Assistant geladen; Titel und Fehler kommen per postMessage und
+     * werden nur als Text verwendet.
+     */
+    buildYouTube(win, body) {
+      const t = this.t;
+      body.innerHTML = `
+        <div class="yt">
+          <div class="gm-bar yt-bar">
+            <button class="gm-btn" data-yt="home" title="${esc(t.yt_home)}" aria-label="${esc(t.yt_home)}" disabled><ha-icon icon="mdi:arrow-left"></ha-icon></button>
+            <label class="yt-in"><ha-icon icon="mdi:magnify"></ha-icon><input type="text" data-yt-in spellcheck="false" autocomplete="off" placeholder="${esc(t.yt_input)}" aria-label="${esc(t.yt_input)}" /></label>
+            <button class="gm-btn" data-yt="fav" title="${esc(t.yt_fav)}" aria-label="${esc(t.yt_fav)}" aria-pressed="false" disabled><ha-icon icon="mdi:star-outline"></ha-icon></button>
+            <button class="gm-btn" data-yt="setup" title="${esc(t.yt_setup)}" aria-label="${esc(t.yt_setup)}"${this.ytAdmin() ? "" : " hidden"}><ha-icon icon="mdi:cog-outline"></ha-icon></button>
+            <button class="gm-back yt-open" data-yt="open" title="${esc(t.yt_open_hint)}"><ha-icon icon="mdi:open-in-new"></ha-icon><span>${esc(t.yt_open)}</span></button>
+          </div>
+          <div class="yt-home"></div>
+          <div class="yt-play" hidden></div>
+          <div class="yt-msg" role="status" hidden></div>
+        </div>`;
+      win.ytEls = body;
+      // view: "" = Uebersicht, "search" = Ergebnisse, "setup" = Suche einrichten
+      // view "channel" = ein Kanal; feeds: neueste Videos der gemerkten Kanaele
+      win.yt = { data: { fav: [], recent: [], ch: [] }, now: null, view: "", key: null, res: null, wait: "", error: "", feeds: {}, channel: null };
+      win.titleExtra = "";
+      const input = body.querySelector("[data-yt-in]");
+      const go = () => this.ytGo(win, input.value);
+      input.addEventListener("keydown", (event) => {
+        event.stopPropagation();
+        if (event.key === "Enter") {
+          event.preventDefault();
+          go();
+        }
+      });
+      // Eingefuegter Link: gleich abspielen
+      input.addEventListener("paste", (event) => {
+        const text = (event.clipboardData && event.clipboardData.getData("text")) || "";
+        const hit = ytParse(text);
+        if (hit && (hit.v || hit.l || hit.ch)) {
+          event.preventDefault();
+          this.ytGo(win, text);
+        }
+      });
+      body.addEventListener("click", (event) => {
+        const drop = event.target.closest("[data-yt-del]");
+        const channel = event.target.closest("[data-yt-ch]");
+        const card = event.target.closest("[data-yt-item]");
+        if (drop) {
+          this.ytRemove(win, drop.dataset.ytDel);
+          return;
+        }
+        if (channel) {
+          this.ytChannel(win, channel.dataset.ytCh);
+          return;
+        }
+        if (card) {
+          const [v, l] = card.dataset.ytItem.split("|");
+          const hit = !l && this.ytKnown(win).find((one) => one.v === v);
+          this.ytPlay(win, { v, l, s: 0, t: hit ? hit.t : "", c: hit ? hit.c : "" });
+          return;
+        }
+        const btn = event.target.closest("[data-yt]");
+        if (!btn) return;
+        if (btn.dataset.yt === "home") this.ytBack(win);
+        else if (btn.dataset.yt === "more") this.ytSearch(win, win.yt.res && win.yt.res.q, true);
+        else if (btn.dataset.yt === "setup") this.ytSetup(win, "");
+        else if (btn.dataset.yt === "save-key") this.ytSaveKey(win);
+        else if (btn.dataset.yt === "drop-key") this.ytSaveKey(win, true);
+        else if (btn.dataset.yt === "outside") this.ytTab(`https://www.youtube.com/results?search_query=${encodeURIComponent(btn.dataset.q || "")}`);
+        else if (btn.dataset.yt === "fav") this.ytFav(win);
+        else if (btn.dataset.yt === "follow") this.ytFollow(win);
+        else if (btn.dataset.yt === "add") this.ytAdd(win);
+        else if (btn.dataset.yt === "clear") this.ytClear(win, btn);
+        else if (btn.dataset.yt === "refresh") this.ytFeeds(win, true);
+        else if (btn.dataset.yt === "uploads" && win.yt.channel && win.yt.channel.id) this.ytPlay(win, { v: "", l: `UU${win.yt.channel.id.slice(2)}`, s: 0, t: win.yt.channel.n });
+        else if (btn.dataset.yt === "open") this.ytOutside(win);
+      });
+      // Link aus einem anderen Tab hineinziehen
+      const link = (event) => event.dataTransfer && [...event.dataTransfer.types].some((type) => type === "text/uri-list" || type === "text/plain");
+      body.addEventListener("dragover", (event) => {
+        if (!link(event)) return;
+        event.preventDefault();
+        event.dataTransfer.dropEffect = "copy";
+      });
+      body.addEventListener("drop", (event) => {
+        if (!link(event)) return;
+        event.preventDefault();
+        event.stopPropagation();
+        this.ytGo(win, (event.dataTransfer.getData("text/uri-list") || event.dataTransfer.getData("text/plain")).split("\n")[0]);
+      });
+      win.ytBlur = this.frontOnFrame(win, () => win.ytFrame);
+      window.addEventListener("blur", win.ytBlur);
+      win.ytMessage = (event) => this.ytMessage(win, event);
+      window.addEventListener("message", win.ytMessage);
+      this.ytHome(win);
+      this.ytLoad(win);
+    }
+
+    ytAdmin() {
+      const hass = this.hass;
+      return !!(hass && hass.user && hass.user.is_admin);
+    }
+
+    ytClose(win) {
+      window.removeEventListener("blur", win.ytBlur);
+      window.removeEventListener("message", win.ytMessage);
+      this.ytStop(win);
+      win.ytEls = null;
+    }
+
+    ytStop(win) {
+      window.clearInterval(win.ytHello);
+      if (win.ytFrame) win.ytFrame.src = "about:blank";
+      win.ytFrame = null;
+      const play = win.ytEls && win.ytEls.querySelector(".yt-play");
+      if (play) play.replaceChildren();
+    }
+
+    /** Favoriten und Verlauf: je Benutzer in Home Assistant gespeichert. */
+    async ytLoad(win) {
+      const clean = (raw) =>
+        (Array.isArray(raw) ? raw : [])
+          .filter((one) => isObj(one))
+          .map((one) => ({
+            v: YT_VIDEO.test(one.v) ? one.v : "",
+            l: YT_LIST.test(one.l) ? one.l : "",
+            t: typeof one.t === "string" ? one.t.slice(0, 160) : "",
+            c: typeof one.c === "string" ? one.c.slice(0, 80) : "",
+            p: YT_VIDEO.test(one.p) ? one.p : "",
+          }))
+          .filter((one) => one.v || one.l)
+          .slice(0, YT_MAX);
+      try {
+        const result = await this.hass.callWS({ type: "frontend/get_user_data", key: YT_KEY });
+        const value = (result && result.value) || {};
+        if (!win.yt) return;
+        const channels = (Array.isArray(value.ch) ? value.ch : [])
+          .filter((one) => isObj(one) && YT_CHANNEL.test(one.id))
+          .map((one) => ({ id: one.id, n: typeof one.n === "string" ? one.n.slice(0, 80) : "", p: YT_PICTURE.test(one.p) ? one.p : "" }))
+          .slice(0, YT_CHANNELS_MAX);
+        // Was in der Zwischenzeit angesehen oder gemerkt wurde, bleibt
+        const early = win.yt.data;
+        const join = (now, old, key) => now.concat(old.filter((one) => !now.some((other) => key(other) === key(one))));
+        win.yt.data = {
+          fav: join(early.fav, clean(value.fav), (one) => this.ytKey(one)),
+          recent: join(early.recent, clean(value.recent), (one) => this.ytKey(one)),
+          ch: join(early.ch, channels, (one) => one.id),
+        };
+      } catch (err) {
+        /* ohne Listen */
+      }
+      if (!win.yt || !win.ytEls) return;
+      win.yt.ready = true;
+      this.ytPaint(win);
+      this.ytFeeds(win);
+      if (win.yt.now) this.ytBar(win);
+    }
+
+    ytSave(win) {
+      if (!win.yt.ready) return;
+      this.hass.callWS({ type: "frontend/set_user_data", key: YT_KEY, value: win.yt.data }).catch(() => null);
+    }
+
+    ytKey(one) {
+      return `${one.v || ""}|${one.l || ""}`;
+    }
+
+    /** Eingabe: Link abspielen, sonst bei YouTube suchen (neuer Tab). */
+    ytGo(win, raw) {
+      const hit = ytParse(raw);
+      const input = win.ytEls.querySelector("[data-yt-in]");
+      if (!hit) return;
+      if (hit.v || hit.l) {
+        input.value = "";
+        input.blur();
+        this.ytPlay(win, hit);
+        return;
+      }
+      if (hit.ch) {
+        input.value = "";
+        input.blur();
+        this.ytChannel(win, hit.ch, true);
+        return;
+      }
+      if (hit.bad) {
+        this.ytMsg(win, this.t.yt_only);
+        return;
+      }
+      if (hit.page) {
+        this.ytMsg(win, this.t.yt_page);
+        return;
+      }
+      this.ytSearch(win, hit.q);
+    }
+
+    /* Kanaele (1.6.5): ohne API-Schluessel, ueber den oeffentlichen Feed von YouTube */
+
+    /** Alle Videos, deren Titel gerade bekannt sind (Suche, Kanaele). */
+    ytKnown(win) {
+      const yt = win.yt;
+      return ((yt.res && yt.res.items) || []).concat((yt.channel && yt.channel.items) || [], ...Object.values(yt.feeds).map((one) => one.items));
+    }
+
+    /** Antwort des Servers: nur gueltige Videos. */
+    ytVideos(raw) {
+      return (Array.isArray(raw) ? raw : []).filter((one) => isObj(one) && YT_VIDEO.test(one.v));
+    }
+
+    /**
+     * Einen Kanal oeffnen. ref: "@name", "c/name", "user/name" oder die ID;
+     * add: aus einem Link - der Kanal wird gleich gemerkt.
+     */
+    async ytChannel(win, ref, add) {
+      const yt = win.yt;
+      this.ytStop(win);
+      yt.now = null;
+      yt.view = "channel";
+      const known = yt.data.ch.find((one) => one.id === ref);
+      const channel = { id: known ? known.id : "", n: known ? known.n : ref.replace(/^(c|user)\//, ""), p: known ? known.p : "", items: known && yt.feeds[ref] ? yt.feeds[ref].items : [], busy: true, error: "" };
+      yt.channel = channel;
+      this.ytMsg(win, "");
+      this.ytPaint(win);
+      this.ytBar(win);
+      const here = () => win.ytEls && yt.channel === channel;
+      try {
+        if (!known) {
+          const found = await this.hass.callWS({ type: "ha_style_hub/youtube_channel", ref });
+          if (!here() || !YT_CHANNEL.test(found.id)) return;
+          channel.id = found.id;
+          channel.n = String(found.name || channel.n).slice(0, 80);
+          channel.p = YT_PICTURE.test(found.picture) ? found.picture : "";
+          const there = yt.data.ch.some((one) => one.id === channel.id);
+          if (add && !there) this.ytFollow(win);
+          else this.ytPaint(win);
+        }
+        const answer = (await this.hass.callWS({ type: "ha_style_hub/youtube_feed", channels: [channel.id] }))[channel.id] || {};
+        if (!here()) return;
+        if (answer.error) throw { code: answer.error };
+        channel.items = this.ytVideos(answer.items);
+        if (answer.name && !channel.n) channel.n = String(answer.name).slice(0, 80);
+        yt.feeds[channel.id] = { items: channel.items };
+      } catch (err) {
+        channel.error = this.t[`yt_err_${err && err.code}`] || this.t.yt_err_channel_failed;
+      }
+      channel.busy = false;
+      if (here()) this.ytPaint(win);
+    }
+
+    /** Den offenen Kanal merken oder nicht mehr merken. */
+    ytFollow(win) {
+      const yt = win.yt;
+      const channel = yt.channel;
+      if (!channel || !channel.id) return;
+      const at = yt.data.ch.findIndex((one) => one.id === channel.id);
+      if (at >= 0) {
+        yt.data.ch.splice(at, 1);
+      } else if (yt.data.ch.length >= YT_CHANNELS_MAX) {
+        this.ytMsg(win, this.t.yt_ch_full);
+        return;
+      } else {
+        yt.data.ch.unshift({ id: channel.id, n: channel.n, p: channel.p });
+        this.ytMsg(win, this.t.yt_ch_added);
+        window.clearTimeout(win.ytMsgOff);
+        win.ytMsgOff = window.setTimeout(() => win.ytEls && this.ytMsg(win, ""), 4000);
+      }
+      this.ytSave(win);
+      this.ytPaint(win);
+    }
+
+    /** "Kanal hinzufuegen": Eingabefeld oben, mit Hinweis. */
+    ytAdd(win) {
+      const input = win.ytEls.querySelector("[data-yt-in]");
+      this.ytMsg(win, this.t.yt_ch_how);
+      input.focus();
+    }
+
+    /** Die neuesten Videos der gemerkten Kanaele holen. */
+    async ytFeeds(win, force) {
+      const yt = win.yt;
+      const ids = yt.data.ch.map((one) => one.id);
+      if (!ids.length || yt.feedBusy || (!force && yt.feedAt && Date.now() - yt.feedAt < 600000)) return;
+      yt.feedBusy = true;
+      this.ytPaint(win);
+      try {
+        const answer = await this.hass.callWS({ type: "ha_style_hub/youtube_feed", channels: ids });
+        ids.forEach((id) => {
+          const one = answer[id];
+          if (one && !one.error) yt.feeds[id] = { items: this.ytVideos(one.items) };
+        });
+        yt.feedError = ids.every((id) => !answer[id] || answer[id].error) ? this.t[`yt_err_${answer[ids[0]] && answer[ids[0]].error}`] || this.t.yt_err_channel_failed : "";
+        yt.feedAt = Date.now();
+      } catch (err) {
+        yt.feedError = this.t.yt_err_channel_failed;
+      }
+      yt.feedBusy = false;
+      if (win.ytEls) this.ytPaint(win);
+    }
+
+    /** Verlauf leeren: der Knopf fragt einmal nach. */
+    ytClear(win, btn) {
+      if (!btn.hasAttribute("data-sure")) {
+        btn.setAttribute("data-sure", "");
+        btn.querySelector("span").textContent = this.t.yt_clear_sure;
+        window.setTimeout(() => {
+          if (!btn.isConnected) return;
+          btn.removeAttribute("data-sure");
+          btn.querySelector("span").textContent = this.t.yt_clear;
+        }, 4000);
+        return;
+      }
+      win.yt.data.recent = [];
+      this.ytSave(win);
+      this.ytPaint(win);
+    }
+
+    /** Eine Karte fuer ein Video (Suche, Kanal, neue Videos). */
+    ytCard(one, o) {
+      const t = this.t;
+      const length = one.live ? t.yt_live : this.ytLength(one.sec);
+      const badge = length || (o && o.fresh ? t.yt_new : "");
+      return `
+          <div class="yt-card">
+            <button class="yt-item" data-yt-item="${esc(one.v)}|" title="${esc(one.t)}">
+              <span class="yt-th"><img src="https://i.ytimg.com/vi/${esc(one.v)}/mqdefault.jpg" alt="" loading="lazy" referrerpolicy="no-referrer" />${badge ? `<em${one.live ? ' class="live"' : !length ? ' class="new"' : ""}>${esc(badge)}</em>` : ""}</span>
+              <b>${esc(one.t)}</b>${o && o.bare ? "" : `<small>${esc(one.c)}</small>`}<small>${esc(this.ytFacts(one))}</small>
+            </button>
+          </div>`;
+    }
+
+    ytAvatar(one) {
+      return one.p
+        ? `<img class="yt-ava" src="${esc(one.p)}" alt="" loading="lazy" referrerpolicy="no-referrer" />`
+        : `<span class="yt-ava">${esc((one.n || "?").replace(/^@/, "").charAt(0).toUpperCase() || "?")}</span>`;
+    }
+
+    /** Neu = in den letzten drei Tagen erschienen und noch nicht angesehen. */
+    ytFresh(win, one) {
+      const time = Date.parse(one.date);
+      return !!time && Date.now() - time < 3 * 86400000 && !win.yt.data.recent.some((other) => other.v === one.v);
+    }
+
+    ytPaintChannel(win, home) {
+      const t = this.t;
+      const one = win.yt.channel;
+      const on = win.yt.data.ch.some((other) => other.id === one.id);
+      const cards = one.items.map((video) => this.ytCard(video, { bare: true, fresh: this.ytFresh(win, video) })).join("");
+      home.innerHTML = `
+        <div class="yt-chh">${this.ytAvatar(one)}<div class="yt-cht"><b>${esc(one.n)}</b><small>${esc(t.yt_ch_newest)}</small></div>
+          ${one.id ? `<button class="yt-btn${on ? "" : " main"}" data-yt="follow" aria-pressed="${on}"><ha-icon icon="${on ? "mdi:check" : "mdi:plus"}"></ha-icon><span>${esc(on ? t.yt_ch_on : t.yt_ch_follow)}</span></button>
+          <button class="yt-btn" data-yt="uploads"><ha-icon icon="mdi:playlist-play"></ha-icon><span>${esc(t.yt_ch_all)}</span></button>` : ""}
+        </div>
+        ${cards ? `<div class="yt-grid">${cards}</div>` : ""}
+        ${one.error ? `<p class="yt-wait yt-bad">${esc(one.error)}</p>` : one.busy && !cards ? `<p class="yt-wait">${esc(t.yt_ch_loading)}</p>` : !cards ? `<p class="yt-wait">${esc(t.yt_empty)}</p>` : ""}`;
+    }
+
+    /* Suche: laeuft auf dem Server ueber die offizielle YouTube Data API */
+
+    async ytSearch(win, q, more) {
+      const yt = win.yt;
+      const hass = this.hass;
+      if (!q || !hass) return;
+      const old = more && yt.res && yt.res.q === q ? yt.res : null;
+      if (old && (old.busy || !old.next)) return;
+      if (!old) {
+        this.ytStop(win);
+        yt.now = null;
+        yt.res = { q, items: [], next: "", busy: true, error: "" };
+        yt.view = "search";
+        win.ytEls.querySelector("[data-yt-in]").value = q;
+      }
+      const res = yt.res;
+      res.busy = true;
+      res.error = "";
+      this.ytMsg(win, "");
+      this.ytPaint(win);
+      this.ytBar(win);
+      try {
+        if (yt.key !== true) yt.key = (await hass.callWS({ type: "ha_style_hub/youtube_info" })).key === true;
+        if (!win.ytEls || yt.res !== res) return;
+        if (!yt.key) {
+          yt.res = null;
+          this.ytSetup(win, q);
+          return;
+        }
+        const answer = await hass.callWS({ type: "ha_style_hub/youtube_search", query: q, page: old ? old.next : "", language: String(hass.language || "").slice(0, 10) });
+        const items = (Array.isArray(answer.items) ? answer.items : []).filter((one) => isObj(one) && YT_VIDEO.test(one.v) && !res.items.some((other) => other.v === one.v));
+        res.items = res.items.concat(items);
+        res.next = typeof answer.next === "string" ? answer.next : "";
+      } catch (err) {
+        const code = err && err.code;
+        res.error = this.t[`yt_err_${code}`] || this.t.yt_err_failed;
+        if (code === "no_key") yt.key = false;
+      }
+      res.busy = false;
+      if (!win.ytEls || yt.res !== res) return;
+      this.ytPaint(win);
+      this.ytBar(win);
+    }
+
+    /** Suche einrichten: der eigene API-Schluessel (nur Administratoren). */
+    ytSetup(win, q) {
+      this.ytStop(win);
+      win.yt.now = null;
+      win.yt.view = "setup";
+      win.yt.wait = q || "";
+      win.yt.error = "";
+      this.ytMsg(win, "");
+      this.ytPaint(win);
+      this.ytBar(win);
+      if (win.yt.key === null) {
+        this.hass
+          .callWS({ type: "ha_style_hub/youtube_info" })
+          .then((info) => {
+            win.yt.key = info.key === true;
+            if (win.ytEls && win.yt.view === "setup") this.ytPaint(win);
+          })
+          .catch(() => null);
+      }
+    }
+
+    async ytSaveKey(win, drop) {
+      const yt = win.yt;
+      const input = win.ytEls.querySelector("[data-yt-key]");
+      const key = drop ? "" : input ? input.value.trim() : "";
+      if (!drop && !key) return;
+      const buttons = win.ytEls.querySelectorAll('[data-yt="save-key"], [data-yt="drop-key"]');
+      buttons.forEach((b) => (b.disabled = true));
+      const error = win.ytEls.querySelector(".yt-err");
+      error.textContent = drop ? "" : this.t.yt_checking;
+      try {
+        const answer = await this.hass.callWS({ type: "ha_style_hub/youtube_key", key });
+        yt.key = answer.key === true;
+        if (!win.ytEls) return;
+        if (yt.key && yt.wait) {
+          const q = yt.wait;
+          yt.wait = "";
+          this.ytSearch(win, q);
+          return;
+        }
+        if (yt.key) {
+          this.ytHome(win);
+          this.ytMsg(win, this.t.yt_ready);
+          return;
+        }
+        this.ytPaint(win);
+      } catch (err) {
+        if (!win.ytEls) return;
+        buttons.forEach((b) => (b.disabled = false));
+        error.textContent = this.t[`yt_err_${err && err.code}`] || this.t.yt_err_failed;
+      }
+    }
+
+    /** Zurueck: vom Video zu den Ergebnissen, sonst zur Uebersicht. */
+    ytBack(win) {
+      if (win.yt.now && ((win.yt.view === "search" && win.yt.res) || (win.yt.view === "channel" && win.yt.channel))) {
+        this.ytStop(win);
+        win.yt.now = null;
+        this.ytMsg(win, "");
+        this.ytBar(win);
+        const home = win.ytEls.querySelector(".yt-home");
+        if (win.yt.view === "channel") this.ytPaint(win);
+        home.scrollTop = win.yt.scroll || 0;
+        return;
+      }
+      this.ytHome(win);
+    }
+
+    ytTab(url) {
+      window.open(url, "_blank", "noopener,noreferrer");
+    }
+
+    ytOutside(win) {
+      const now = win.yt.now;
+      if (!now && win.yt.view === "channel" && win.yt.channel && win.yt.channel.id) this.ytTab(`https://www.youtube.com/channel/${win.yt.channel.id}`);
+      else if (!now) this.ytTab("https://www.youtube.com/");
+      else if (now.v) this.ytTab(`https://www.youtube.com/watch?v=${now.v}${now.l ? `&list=${now.l}` : ""}`);
+      else this.ytTab(`https://www.youtube.com/playlist?list=${now.l}`);
+    }
+
+    ytPlay(win, one) {
+      if (!win.yt.now) win.yt.scroll = win.ytEls.querySelector(".yt-home").scrollTop;
+      if (win.yt.view === "setup") win.yt.view = "";
+      this.ytStop(win);
+      const body = win.ytEls;
+      const play = body.querySelector(".yt-play");
+      const known = win.yt.data.fav.concat(win.yt.data.recent).find((other) => this.ytKey(other) === this.ytKey(one));
+      win.yt.now = { v: one.v || "", l: one.l || "", t: (known && known.t) || one.t || "", c: (known && known.c) || one.c || "", p: (known && known.p) || "" };
+      const query = new URLSearchParams({ autoplay: "1", rel: "0", playsinline: "1", enablejsapi: "1", origin: window.location.origin });
+      if (one.l) query.set("list", one.l);
+      if (one.s > 0) query.set("start", String(one.s));
+      const lang = this.hass && this.hass.language;
+      if (lang && /^[a-zA-Z-]{2,10}$/.test(lang)) query.set("hl", lang);
+      const frame = document.createElement("iframe");
+      frame.setAttribute("sandbox", "allow-scripts allow-same-origin allow-presentation allow-popups allow-popups-to-escape-sandbox");
+      frame.setAttribute("allow", "autoplay; encrypted-media; picture-in-picture; fullscreen");
+      // YouTube verlangt den Ursprung als Referer (sonst Fehler 153); Pfad und Token gehen nie mit
+      frame.referrerPolicy = "strict-origin-when-cross-origin";
+      frame.title = this.t.tool_youtube;
+      frame.src = `${YT_ORIGIN}/embed/${one.v || "videoseries"}?${query}`;
+      play.replaceChildren(frame);
+      win.ytFrame = frame;
+      let tries = 0;
+      win.ytHello = window.setInterval(() => {
+        tries += 1;
+        if (tries > 30 || win.ytFrame !== frame) {
+          window.clearInterval(win.ytHello);
+          return;
+        }
+        try {
+          frame.contentWindow.postMessage(JSON.stringify({ event: "listening", id: 1, channel: "widget" }), YT_ORIGIN);
+        } catch (err) {
+          /* noch nicht geladen */
+        }
+      }, 500);
+      this.ytMsg(win, "");
+      this.ytBar(win);
+      this.ytSeen(win);
+    }
+
+    /** Nachrichten des Players: nur vom eigenen iframe und nur als Text. */
+    ytMessage(win, event) {
+      if (!win.ytFrame || event.source !== win.ytFrame.contentWindow || event.origin !== YT_ORIGIN) return;
+      let data = null;
+      try {
+        data = typeof event.data === "string" && event.data.length < 200000 ? JSON.parse(event.data) : null;
+      } catch (err) {
+        return;
+      }
+      if (!isObj(data) || !win.yt.now) return;
+      if (data.event === "initialDelivery") window.clearInterval(win.ytHello);
+      if (data.event === "onError") {
+        this.ytMsg(win, this.t.yt_blocked);
+        return;
+      }
+      const video = isObj(data.info) && isObj(data.info.videoData) ? data.info.videoData : null;
+      if (!video || typeof video.title !== "string" || !video.title) return;
+      const now = win.yt.now;
+      const id = YT_VIDEO.test(video.video_id) ? video.video_id : "";
+      if (now.v && !now.l && id !== now.v) return;
+      const title = video.title.slice(0, 160);
+      const channel = typeof video.author === "string" ? video.author.slice(0, 80) : "";
+      if (now.t === title && now.c === channel) return;
+      now.t = title;
+      now.c = channel;
+      if (!now.p) now.p = id;
+      win.yt.data.fav.concat(win.yt.data.recent).forEach((one) => {
+        if (this.ytKey(one) === this.ytKey(now)) Object.assign(one, { t: now.t, c: now.c, p: now.p });
+      });
+      this.ytSave(win);
+      this.ytBar(win);
+    }
+
+    ytSeen(win) {
+      const now = win.yt.now;
+      const list = win.yt.data.recent.filter((one) => this.ytKey(one) !== this.ytKey(now));
+      list.unshift(Object.assign({}, now));
+      win.yt.data.recent = list.slice(0, 24);
+      this.ytSave(win);
+    }
+
+    ytFav(win) {
+      const now = win.yt.now;
+      if (!now) return;
+      const fav = win.yt.data.fav;
+      const at = fav.findIndex((one) => this.ytKey(one) === this.ytKey(now));
+      if (at >= 0) fav.splice(at, 1);
+      else fav.unshift(Object.assign({}, now));
+      win.yt.data.fav = fav.slice(0, YT_MAX);
+      this.ytSave(win);
+      this.ytBar(win);
+    }
+
+    ytRemove(win, raw) {
+      const cut = raw.indexOf(":");
+      if (raw.slice(0, cut) === "ch") {
+        win.yt.data.ch = win.yt.data.ch.filter((one) => one.id !== raw.slice(cut + 1));
+        this.ytSave(win);
+        this.ytPaint(win);
+        return;
+      }
+      const list = raw.slice(0, cut) === "fav" ? "fav" : "recent";
+      win.yt.data[list] = win.yt.data[list].filter((one) => this.ytKey(one) !== raw.slice(cut + 1));
+      this.ytSave(win);
+      this.ytPaint(win);
+    }
+
+    ytBar(win) {
+      const body = win.ytEls;
+      const t = this.t;
+      const now = win.yt.now;
+      const on = !!now && win.yt.data.fav.some((one) => this.ytKey(one) === this.ytKey(now));
+      body.querySelector(".yt-home").hidden = !!now;
+      body.querySelector(".yt-play").hidden = !now;
+      const back = body.querySelector('[data-yt="home"]');
+      back.disabled = !now && !win.yt.view;
+      back.title = now && win.yt.view === "search" ? t.yt_to_results : now && win.yt.view === "channel" ? t.yt_to_channel : t.yt_home;
+      back.setAttribute("aria-label", back.title);
+      const fav = body.querySelector('[data-yt="fav"]');
+      fav.disabled = !now;
+      fav.setAttribute("aria-pressed", String(on));
+      fav.title = on ? t.yt_unfav : t.yt_fav;
+      fav.setAttribute("aria-label", fav.title);
+      fav.querySelector("ha-icon").setAttribute("icon", on ? "mdi:star" : "mdi:star-outline");
+      const title = now && now.t ? `${now.t} – ${t.tool_youtube}` : "";
+      if (win.titleExtra !== title) {
+        win.titleExtra = title;
+        this.renderWindows();
+      }
+    }
+
+    ytHome(win) {
+      this.ytStop(win);
+      win.yt.now = null;
+      win.yt.view = "";
+      win.yt.res = null;
+      win.yt.channel = null;
+      win.ytEls.querySelector("[data-yt-in]").value = "";
+      this.ytMsg(win, "");
+      this.ytPaint(win);
+      this.ytBar(win);
+      if (win.yt.ready) this.ytFeeds(win);
+    }
+
+    /** "1:02:03" */
+    ytLength(sec) {
+      const n = Math.max(0, Math.round(num(sec, 0)));
+      if (!n) return "";
+      const h = Math.floor(n / 3600);
+      const m = Math.floor((n % 3600) / 60);
+      return `${h ? `${h}:${String(m).padStart(2, "0")}` : m}:${String(n % 60).padStart(2, "0")}`;
+    }
+
+    /** "1,2 Mio. Aufrufe · vor 3 Monaten" */
+    ytFacts(one) {
+      const lang = (this.hass && this.hass.language) || undefined;
+      const out = [];
+      try {
+        if (typeof one.views === "number") out.push(this.t.yt_views.replace("{n}", new Intl.NumberFormat(lang, { notation: "compact", maximumFractionDigits: 1 }).format(one.views)));
+        const time = Date.parse(one.date);
+        if (time) {
+          const days = Math.max(0, (Date.now() - time) / 86400000);
+          const [value, unit] = days < 1 ? [Math.floor(days * 24), "hour"] : days < 7 ? [Math.floor(days), "day"] : days < 31 ? [Math.floor(days / 7), "week"] : days < 365 ? [Math.floor(days / 30.44), "month"] : [Math.floor(days / 365.25) || 1, "year"];
+          out.push(new Intl.RelativeTimeFormat(lang, { numeric: "always" }).format(-Math.max(1, value), unit));
+        }
+      } catch (err) {
+        /* ohne */
+      }
+      return out.join(" · ");
+    }
+
+    ytPaintSearch(win, home) {
+      const t = this.t;
+      const res = win.yt.res;
+      const cards = res.items.map((one) => this.ytCard(one)).join("");
+      const top = home.scrollTop;
+      home.innerHTML = `
+        <div class="yt-rh"><h5>${esc(t.yt_results.replace("{q}", res.q))}</h5><button class="yt-lk" data-yt="outside" data-q="${esc(res.q)}"><ha-icon icon="mdi:open-in-new"></ha-icon>${esc(t.yt_outside)}</button></div>
+        ${cards ? `<div class="yt-grid">${cards}</div>` : ""}
+        ${res.busy ? `<p class="yt-wait">${esc(t.yt_loading)}</p>` : res.error ? `<p class="yt-wait yt-bad">${esc(res.error)}</p>` : !cards ? `<p class="yt-wait">${esc(t.yt_empty)}</p>` : ""}
+        ${!res.busy && res.next ? `<div class="yt-more"><button class="yt-btn" data-yt="more">${esc(t.yt_more)}</button></div>` : ""}`;
+      home.scrollTop = res.items.length ? top : 0;
+    }
+
+    ytPaintSetup(win, home) {
+      const t = this.t;
+      const q = win.yt.wait;
+      const outside = q ? `<button class="yt-lk" data-yt="outside" data-q="${esc(q)}"><ha-icon icon="mdi:open-in-new"></ha-icon>${esc(t.yt_outside_once)}</button>` : "";
+      const link = (url, text) => `<a href="${url}" target="_blank" rel="noopener noreferrer">${esc(text)}</a>`;
+      if (!this.ytAdmin()) {
+        home.innerHTML = `<div class="yt-set"><b>${esc(t.yt_setup)}</b><p>${esc(t.yt_setup_user)}</p>${outside}</div>`;
+        return;
+      }
+      home.innerHTML = `
+        <div class="yt-set">
+          <b>${esc(t.yt_setup)}</b>
+          <p>${esc(t.yt_setup_why)}</p>
+          <ol>
+            <li>${esc(t.yt_step1)} ${link("https://console.cloud.google.com/apis/library/youtube.googleapis.com", t.yt_step1_link)}</li>
+            <li>${esc(t.yt_step2)} ${link("https://console.cloud.google.com/apis/credentials", t.yt_step2_link)}</li>
+            <li>${esc(t.yt_step3)}</li>
+          </ol>
+          <div class="yt-kr">
+            <input type="password" data-yt-key autocomplete="off" spellcheck="false" placeholder="${esc(win.yt.key ? t.yt_key_there : "AIza…")}" aria-label="${esc(t.yt_key)}" />
+            <button class="yt-btn main" data-yt="save-key">${esc(q ? t.yt_key_save_go : t.yt_key_save)}</button>
+            ${win.yt.key ? `<button class="yt-btn" data-yt="drop-key">${esc(t.yt_key_drop)}</button>` : ""}
+          </div>
+          <p class="yt-err" role="status"></p>
+          <p class="yt-note">${esc(t.yt_key_note)} ${link("https://www.youtube.com/t/terms", t.yt_terms)} · ${link("https://policies.google.com/privacy", t.yt_policy)}</p>
+          ${outside}
+        </div>`;
+      const input = home.querySelector("[data-yt-key]");
+      input.addEventListener("keydown", (event) => {
+        event.stopPropagation();
+        if (event.key === "Enter") this.ytSaveKey(win);
+      });
+    }
+
+    ytPaint(win) {
+      const t = this.t;
+      const home = win.ytEls && win.ytEls.querySelector(".yt-home");
+      if (!home) return;
+      if (win.yt.view === "search" && win.yt.res) {
+        this.ytPaintSearch(win, home);
+        return;
+      }
+      if (win.yt.view === "setup") {
+        this.ytPaintSetup(win, home);
+        return;
+      }
+      if (win.yt.view === "channel" && win.yt.channel) {
+        this.ytPaintChannel(win, home);
+        return;
+      }
+      const card = (list) => (one) => {
+        const thumb = one.v || one.p;
+        const name = one.t || (one.v ? one.v : t.yt_playlist);
+        return `
+          <div class="yt-card">
+            <button class="yt-item" data-yt-item="${esc(this.ytKey(one))}" title="${esc(name)}">
+              <span class="yt-th">${thumb ? `<img src="https://i.ytimg.com/vi/${esc(thumb)}/mqdefault.jpg" alt="" loading="lazy" referrerpolicy="no-referrer" />` : '<ha-icon icon="mdi:playlist-play"></ha-icon>'}${one.l ? `<em><ha-icon icon="mdi:playlist-play"></ha-icon>${esc(t.yt_playlist)}</em>` : ""}</span>
+              <b>${esc(name)}</b><small>${esc(one.c)}</small>
+            </button>
+            <button class="yt-del" data-yt-del="${list}:${esc(this.ytKey(one))}" title="${esc(t.yt_remove)}" aria-label="${esc(t.yt_remove)}: ${esc(name)}"><ha-icon icon="mdi:close"></ha-icon></button>
+          </div>`;
+      };
+      const { fav, recent, ch } = win.yt.data;
+      const top = home.scrollTop;
+      const fresh = ch
+        .reduce((all, one) => all.concat((win.yt.feeds[one.id] || { items: [] }).items), [])
+        .sort((a, b) => (Date.parse(b.date) || 0) - (Date.parse(a.date) || 0))
+        .slice(0, 12);
+      const channels = `
+        <div class="yt-sec"><h5>${esc(t.yt_chs)}</h5></div>
+        <div class="yt-chs">${ch
+          .map((one) => `<div class="yt-ch"><button data-yt-ch="${esc(one.id)}" title="${esc(one.n)}">${this.ytAvatar(one)}<span>${esc(one.n)}</span></button><button class="yt-del" data-yt-del="ch:${esc(one.id)}" title="${esc(t.yt_remove)}" aria-label="${esc(t.yt_remove)}: ${esc(one.n)}"><ha-icon icon="mdi:close"></ha-icon></button></div>`)
+          .join("")}<div class="yt-ch"><button data-yt="add"><span class="yt-ava yt-plus"><ha-icon icon="mdi:plus"></ha-icon></span><span>${esc(t.yt_ch_add)}</span></button></div></div>
+        ${ch.length ? `<div class="yt-sec"><h5>${esc(t.yt_news)}</h5><button class="yt-lk" data-yt="refresh"${win.yt.feedBusy ? " disabled" : ""}><ha-icon icon="mdi:refresh"></ha-icon><span>${esc(t.yt_refresh)}</span></button></div>${fresh.length ? `<div class="yt-grid">${fresh.map((one) => this.ytCard(one, { fresh: this.ytFresh(win, one) })).join("")}</div>` : `<p class="yt-wait${win.yt.feedError ? " yt-bad" : ""}">${esc(win.yt.feedBusy ? t.yt_ch_loading : win.yt.feedError || t.yt_empty)}</p>`}` : ""}`;
+      home.innerHTML = `
+        <div class="yt-hero"><ha-icon icon="mdi:youtube"></ha-icon><div><b>${esc(t.yt_hero)}</b><p>${esc(t.yt_hint)}</p></div></div>
+        ${channels}
+        ${fav.length ? `<h5>${esc(t.yt_favs)}</h5><div class="yt-grid">${fav.map(card("fav")).join("")}</div>` : ""}
+        ${recent.length ? `<div class="yt-sec"><h5>${esc(t.yt_recent)}</h5><button class="yt-lk" data-yt="clear"><ha-icon icon="mdi:delete-sweep-outline"></ha-icon><span>${esc(t.yt_clear)}</span></button></div><div class="yt-grid">${recent.map(card("recent")).join("")}</div>` : ""}
+        <p class="yt-note">${esc(t.yt_privacy)}</p>`;
+      home.scrollTop = top;
+    }
+
+    ytMsg(win, text) {
+      const msg = win.ytEls && win.ytEls.querySelector(".yt-msg");
+      if (!msg) return;
+      msg.textContent = text;
+      msg.hidden = !text;
+    }
+
     /* --- File editor (1.6.4): Code-Dateien aus dem Explorer bearbeiten */
 
     /**
@@ -6190,7 +8026,7 @@ ha-icon { --mdc-icon-size: 20px; display: inline-flex; }
       const ex = win.ex;
       const rel = this.exJoin(ex.path, name);
       if (ex.root === "config") return `/homeassistant/${rel}`;
-      if (ex.root === "addons") return "";
+      if (ex.root === "addons" || ex.root === "ssl" || EX_DIR.test(ex.root)) return "";
       const r = ex.roots.find((one) => one.id === ex.root);
       const base = r ? String(r.abs || "").replace(/\/+$/, "") : "";
       return base ? `${base}/${rel}` : "";
@@ -7854,20 +9690,331 @@ ha-icon { --mdc-icon-size: 20px; display: inline-flex; }
       });
       this.tbItems = items;
       const html =
-        `<button class="tb-btn tb-start" data-start aria-haspopup="dialog" aria-expanded="${!this.el.sm.hidden}" title="${esc(t.start)}" aria-label="${esc(t.start)}"><ha-icon icon="mdi:home-assistant"></ha-icon></button>` +
+        `<button class="tb-btn tb-start" data-start aria-haspopup="dialog" aria-expanded="${!this.el.sm.hidden}" data-tip="${esc(t.start)}" aria-label="${esc(t.start)}"><ha-icon icon="mdi:home-assistant"></ha-icon></button>` +
         `<span class="tb-sep"${items.length ? "" : " hidden"}></span>` +
         items
           .map((item, index) => {
             const run = item.win ? " data-run" : "";
             const foc = item.win && item.win === focused ? " data-focus" : "";
-            return `<button class="tb-btn" data-tb="${index}"${run}${foc} title="${esc(item.app.name)}" aria-label="${esc(item.app.name)}">${this.tileHtml(item.app)}</button>`;
+            return `<button class="tb-btn" data-tb="${index}"${run}${foc} data-tip="${esc(item.app.name)}" aria-label="${esc(item.app.name)}">${this.tileHtml(item.app)}</button>`;
           })
           .join("");
       if (this.el.apps.__html !== html) {
         this.el.apps.innerHTML = html;
         this.el.apps.__html = html;
         this.paintIcons(this.el.apps);
+        this.refreshTip();
       }
+    }
+
+    /* --- Name und Vorschau (1.6.5) */
+
+    /** Zeigen auf einen Knopf der Taskleiste: der Name sofort, dann die Vorschau. */
+    showTip(node) {
+      const tip = this.el.tip;
+      window.clearTimeout(this.tipOff);
+      if (this.tipNode === node && !tip.hidden) return;
+      window.clearTimeout(this.tipOn);
+      if (!this.el.ctx.hidden || node.hasAttribute("data-drag") || (node.hasAttribute("data-start") && !this.el.sm.hidden)) return;
+      const item = node.dataset.tb !== undefined ? (this.tbItems || [])[Number(node.dataset.tb)] : null;
+      const win = this.cfg.preview && item && item.win && this.allWins().indexOf(item.win) >= 0 ? item.win : null;
+      this.tipNode = node;
+      this.tipWin = win;
+      tip.toggleAttribute("data-win", !!win);
+      tip.style.width = "";
+      if (win) {
+        const r = this.rectOf(win);
+        const bodyH = Math.max(80, r.h - BAR_H);
+        const scale = Math.min(248 / r.w, 170 / bodyH);
+        const name = win.titleExtra || item.app.name;
+        tip.innerHTML = `<div class="tip-h">${this.tileHtml(item.app)}<span class="tip-n">${esc(name)}</span><button class="tip-x" data-tip-close title="${esc(this.t.close)}" aria-label="${esc(this.t.close)}">${ICONS.close}</button></div><button class="tip-pv" data-tip-open tabindex="-1" aria-label="${esc(name)}" style="width:${Math.round(r.w * scale)}px;height:${Math.round(bodyH * scale)}px"></button>`;
+        tip.style.width = `${Math.max(170, Math.round(r.w * scale)) + 16}px`;
+        this.paintIcons(tip);
+        // Erst der Name, die Vorschau einen Moment spaeter
+        this.tipOn = window.setTimeout(() => this.paintPreview(win, r.w, bodyH, scale), 110);
+      } else {
+        tip.innerHTML = `<span class="tip-n">${esc(node.dataset.tip)}</span>`;
+      }
+      tip.hidden = false;
+      this.placeTip();
+    }
+
+    placeTip() {
+      const tip = this.el.tip;
+      const node = this.tipNode;
+      if (!node || tip.hidden) return;
+      const b = node.getBoundingClientRect();
+      const x = clamp(b.left + b.width / 2 - tip.offsetWidth / 2, 8, Math.max(8, window.innerWidth - tip.offsetWidth - 8));
+      tip.style.left = `${Math.round(x)}px`;
+      tip.style.top = this.cfg.position === "top" ? `${this.cfg.size + 6}px` : `${Math.round(window.innerHeight - this.cfg.size - 6 - tip.offsetHeight)}px`;
+    }
+
+    hideTip(wait) {
+      window.clearTimeout(this.tipOff);
+      const off = () => {
+        window.clearTimeout(this.tipOn);
+        this.tipNode = null;
+        this.tipWin = null;
+        if (this.el) {
+          this.el.tip.hidden = true;
+          this.el.tip.replaceChildren();
+        }
+      };
+      if (wait) this.tipOff = window.setTimeout(off, wait);
+      else off();
+    }
+
+    /** Die Taskleiste wurde neu gezeichnet: am neuen Knopf bleiben oder schliessen. */
+    refreshTip() {
+      const node = this.tipNode;
+      if (!node || node.isConnected) return;
+      const index = node.dataset.tb;
+      const next = index !== undefined ? this.el.apps.querySelector(`[data-tb="${index}"]`) : null;
+      const item = next && this.tbItems[Number(index)];
+      if (!next || next.dataset.tip !== node.dataset.tip || (this.tipWin && item.win !== this.tipWin)) {
+        this.hideTip();
+        return;
+      }
+      this.tipNode = next;
+      this.placeTip();
+    }
+
+    /**
+     * Die Vorschau ist eine Momentaufnahme: Der Inhalt des Fensters wird in ein
+     * iframe ohne Skripte kopiert und verkleinert gezeigt. Dort gibt es keine
+     * Bausteine von Home Assistant, es laeuft und laedt also nichts doppelt.
+     */
+    async paintPreview(win, w, h, scale) {
+      const box = this.el && this.el.tip.querySelector(".tip-pv");
+      if (!box || this.tipWin !== win) return;
+      const frame = document.createElement("iframe");
+      frame.setAttribute("sandbox", "allow-same-origin");
+      frame.setAttribute("tabindex", "-1");
+      frame.setAttribute("aria-hidden", "true");
+      frame.setAttribute("scrolling", "no");
+      frame.style.cssText = `width:${w}px;height:${h}px;transform:scale(${scale})`;
+      const loaded = new Promise((done) => {
+        frame.addEventListener("load", done, { once: true });
+        window.setTimeout(done, 120);
+      });
+      box.appendChild(frame);
+      await loaded;
+      if (this.tipWin !== win || !frame.contentDocument) return;
+      // Minimiertes Fenster mit eigener Seite: kurz unsichtbar auslegen, sonst fehlen Tabellenzeilen
+      const node = win.min && win.kind === "frame" ? this.el.wins.querySelector(`.win[data-id="${win.id}"]`) : null;
+      if (node) {
+        node.style.visibility = "hidden";
+        node.hidden = false;
+        await new Promise((done) => window.setTimeout(done, 220));
+      }
+      try {
+        if (this.tipWin === win && this.el) this.copyWindow(win, frame, w, h);
+      } catch (err) {
+        this.hub.log && this.hub.log("preview", err && err.message);
+      }
+      if (node) {
+        node.hidden = !!win.min;
+        node.style.visibility = "";
+      }
+      frame.setAttribute("data-on", "");
+    }
+
+    /** Ein Platzhalter fuer Inhalte fremden Ursprungs (Spiele, YouTube, Apps). */
+    copyHolder(win, doc) {
+      const app = this.appOrGuess(win.path);
+      const box = doc.createElement("div");
+      const video = win.yt && win.yt.now && (win.yt.now.v || win.yt.now.p);
+      const game = win.gmGame && GAMES.find((one) => one[0] === win.gmGame);
+      box.setAttribute("style", `position:absolute;inset:0;display:grid;place-items:center;overflow:hidden;background:${video ? "#000" : `linear-gradient(150deg, ${this.cfg.colors[app.path] || app.color || "#5b6b7a"}, #14171c 85%)`}`);
+      if (video || app.image) {
+        const img = doc.createElement("img");
+        img.setAttribute("referrerpolicy", "no-referrer");
+        img.setAttribute("style", video ? "width:100%;height:100%;object-fit:contain" : "width:28%");
+        img.src = video ? `https://i.ytimg.com/vi/${video}/mqdefault.jpg` : app.image;
+        box.appendChild(img);
+      } else {
+        const text = doc.createElement("span");
+        text.setAttribute("style", "font-size:150px;line-height:1");
+        text.textContent = game ? game[1] : "";
+        box.appendChild(text);
+      }
+      return box;
+    }
+
+    /** Den Inhalt eines Fensters in das Dokument des iframes kopieren. */
+    copyWindow(win, frame, w, h) {
+      const doc = frame.contentDocument;
+      const view = frame.contentWindow;
+      const later = [];
+      const sheets = new Map();
+      let left = 14000;
+      const styles = (from, to) => {
+        const list = from.adoptedStyleSheets;
+        if (!list || !list.length) return;
+        const out = [];
+        [...list].forEach((sheet) => {
+          if (!sheets.has(sheet)) {
+            let copy = null;
+            try {
+              copy = new view.CSSStyleSheet();
+              copy.replaceSync([...sheet.cssRules].map((rule) => rule.cssText).join("\n"));
+            } catch (err) {
+              copy = null;
+            }
+            sheets.set(sheet, copy);
+          }
+          if (sheets.get(sheet)) out.push(sheets.get(sheet));
+        });
+        to.adoptedStyleSheets = out;
+      };
+      // Lange Listen von Farben einzeln: als Text kommen nicht alle Werte heil an
+      const looks = (node, el) => {
+        if (!node.style || node.style.length < 40) return;
+        el.removeAttribute("style");
+        for (let i = 0; i < node.style.length; i += 1) {
+          const name = node.style[i];
+          el.style.setProperty(name, node.style.getPropertyValue(name), node.style.getPropertyPriority(name));
+        }
+      };
+      const bare = (node) => {
+        const el = doc.createElementNS(node.namespaceURI, node.localName);
+        [...node.attributes].forEach((attr) => {
+          if (/^on/i.test(attr.name) || attr.name === "autofocus" || attr.name === "autoplay") return;
+          try {
+            el.setAttribute(attr.name, attr.value);
+          } catch (err) {
+            /* Name geht nicht */
+          }
+        });
+        looks(node, el);
+        return el;
+      };
+      const picture = (node, pw, ph) => {
+        const el = doc.createElement("canvas");
+        el.width = Math.max(1, Math.min(1600, pw));
+        el.height = Math.max(1, Math.round((el.width / Math.max(1, pw)) * ph));
+        ["class", "style", "slot", "id"].forEach((name) => node.hasAttribute(name) && el.setAttribute(name, node.getAttribute(name)));
+        try {
+          el.getContext("2d").drawImage(node, 0, 0, el.width, el.height);
+        } catch (err) {
+          /* nicht lesbar */
+        }
+        return el;
+      };
+      const copy = (node, into) => {
+        if (left <= 0) return;
+        if (node.nodeType === 3) {
+          into.appendChild(doc.createTextNode(node.data));
+          return;
+        }
+        if (node.nodeType !== 1) return;
+        left -= 1;
+        const name = node.localName;
+        if (/^(script|noscript|template|object|embed|base|meta|link|title)$/.test(name)) return;
+        if (name === "iframe") {
+          const hold = doc.createElement("div");
+          hold.setAttribute("style", "position:absolute;inset:0");
+          hold.appendChild(this.copyHolder(win, doc));
+          into.appendChild(hold);
+          return;
+        }
+        if (name === "canvas") {
+          const el = picture(node, node.width, node.height);
+          if (!node.style.width && !el.style.width) el.style.width = `${node.clientWidth || node.width}px`;
+          into.appendChild(el);
+          return;
+        }
+        if (name === "video") {
+          const el = picture(node, node.videoWidth, node.videoHeight);
+          el.style.cssText += ";width:100%;height:100%;object-fit:contain";
+          into.appendChild(el);
+          return;
+        }
+        const el = bare(node);
+        if (name === "img" && node.currentSrc) {
+          el.removeAttribute("srcset");
+          el.removeAttribute("loading");
+          el.setAttribute("src", node.currentSrc);
+        }
+        if (name === "input") {
+          if (node.type === "checkbox" || node.type === "radio") el.toggleAttribute("checked", node.checked);
+          else if (node.type === "password") el.removeAttribute("value");
+          else if (node.type !== "file") el.setAttribute("value", node.value);
+        }
+        into.appendChild(el);
+        if (name === "textarea") {
+          el.textContent = node.value;
+          return;
+        }
+        if (node.shadowRoot) {
+          try {
+            const root = el.attachShadow({ mode: "open" });
+            styles(node.shadowRoot, root);
+            node.shadowRoot.childNodes.forEach((one) => copy(one, root));
+          } catch (err) {
+            /* ohne Innenleben */
+          }
+        }
+        node.childNodes.forEach((one) => copy(one, el));
+        if (name === "select") el.selectedIndex = node.selectedIndex;
+        if (node.scrollTop > 0 || node.scrollLeft > 0) later.push([el, node.scrollTop, node.scrollLeft]);
+      };
+      // Farben und Schriften der Seite, aus der der Inhalt kommt
+      const from = win.kind === "frame" && win.frame ? win.frame.contentDocument : document;
+      if (!from) return;
+      [[from.documentElement, doc.documentElement], [from.body, doc.body]].forEach(([a, b]) => {
+        [...a.attributes].forEach((attr) => !/^on/i.test(attr.name) && b.setAttribute(attr.name, attr.value));
+        looks(a, b);
+      });
+      styles(from, doc);
+      from.querySelectorAll("head > style, head > link[rel=stylesheet]").forEach((one) => {
+        doc.head.appendChild(one.localName === "link" ? doc.importNode(one) : Object.assign(doc.createElement("style"), { textContent: one.sheet && one.sheet.cssRules.length ? [...one.sheet.cssRules].map((rule) => rule.cssText).join("\n") : one.textContent }));
+      });
+      const base = doc.createElement("style");
+      base.textContent = "html,body{margin:0!important;height:100%!important;overflow:hidden!important}";
+      doc.head.appendChild(base);
+      if (win.kind === "tool") {
+        const node = this.el.wins.querySelector(`.win[data-id="${win.id}"] .win-body`);
+        const host = doc.createElement("div");
+        doc.body.appendChild(host);
+        const root = host.attachShadow({ mode: "open" });
+        const css = doc.createElement("style");
+        css.textContent = `${DESKTOP_CSS}\n.win-body{position:fixed!important;inset:0;width:${w}px;height:${h}px;border-radius:0!important}`;
+        root.appendChild(css);
+        const dk = bare(this.el.dk);
+        root.appendChild(dk);
+        const section = bare(node.parentNode);
+        section.removeAttribute("style");
+        section.removeAttribute("hidden");
+        section.setAttribute("style", "display:contents");
+        dk.appendChild(section);
+        copy(node, section);
+      } else {
+        // Kette bis zur Seite: home-assistant › home-assistant-main › ha-drawer
+        const ha = from.querySelector("home-assistant");
+        const main = ha && ha.shadowRoot && ha.shadowRoot.querySelector("home-assistant-main");
+        const page = main && main.shadowRoot && main.shadowRoot.querySelector("partial-panel-resolver");
+        if (!page) return;
+        const outer = bare(ha);
+        doc.body.appendChild(outer);
+        const outerRoot = outer.attachShadow({ mode: "open" });
+        styles(ha.shadowRoot, outerRoot);
+        const inner = bare(main);
+        inner.setAttribute("data-hsd", "open");
+        [["x", "0px"], ["y", "0px"], ["w", `${w}px`], ["h", `${h}px`], ["r", "0px"]].forEach(([key, value]) => inner.style.setProperty(`--hsd-${key}`, value));
+        outerRoot.appendChild(inner);
+        const innerRoot = inner.attachShadow({ mode: "open" });
+        styles(main.shadowRoot, innerRoot);
+        main.shadowRoot.querySelectorAll(":scope > style").forEach((one) => copy(one, innerRoot));
+        const fix = doc.createElement("style");
+        fix.textContent = MAIN_CSS;
+        innerRoot.appendChild(fix);
+        copy(page, innerRoot);
+      }
+      later.forEach(([el, top, leftPos]) => {
+        el.scrollTop = top;
+        el.scrollLeft = leftPos;
+      });
     }
 
     clickTaskItem(index) {
@@ -7901,29 +10048,29 @@ ha-icon { --mdc-icon-size: 20px; display: inline-flex; }
       const parts = [];
       const fmt = this.api.numberFormat(hass);
       cfg.trayEntities.forEach((id) => {
-        parts.push(`<button class="chip" data-more-info="${esc(id)}" title="${esc((hass && hass.states[id] && hass.states[id].attributes.friendly_name) || id)}"><ha-state-icon data-entity="${esc(id)}"></ha-state-icon><span>${esc(this.stateText(id))}</span></button>`);
+        parts.push(`<button class="chip" data-more-info="${esc(id)}" data-tip="${esc((hass && hass.states[id] && hass.states[id].attributes.friendly_name) || id)}"><ha-state-icon data-entity="${esc(id)}"></ha-state-icon><span>${esc(this.stateText(id))}</span></button>`);
       });
       const feed = this.hub.systemFeed();
       const last = this.api.freshPoint(feed);
       cfg.tray.forEach((key) => {
         if (key === "notifications") {
-          parts.push(`<button class="chip" data-notifications title="${esc(t.notifications)}" aria-label="${esc(t.notifications)}"><ha-icon icon="${this.notifications ? "mdi:bell-badge-outline" : "mdi:bell-outline"}"></ha-icon>${this.notifications ? `<span class="badge">${this.notifications}</span>` : ""}</button>`);
+          parts.push(`<button class="chip" data-notifications data-tip="${esc(t.notifications)}" aria-label="${esc(t.notifications)}"><ha-icon icon="${this.notifications ? "mdi:bell-badge-outline" : "mdi:bell-outline"}"></ha-icon>${this.notifications ? `<span class="badge">${this.notifications}</span>` : ""}</button>`);
         } else if (key === "updates") {
           const n = this.pendingUpdates().length;
-          parts.push(`<button class="chip" data-open="/config/updates" title="${esc(t.updates)}" aria-label="${esc(t.updates)}"><ha-icon icon="mdi:package-up"></ha-icon>${n ? `<span class="badge">${n}</span>` : ""}</button>`);
+          parts.push(`<button class="chip" data-open="/config/updates" data-tip="${esc(t.updates)}" aria-label="${esc(t.updates)}"><ha-icon icon="mdi:package-up"></ha-icon>${n ? `<span class="badge">${n}</span>` : ""}</button>`);
         } else if (key === "repairs") {
           const n = this.repairs.length;
-          parts.push(`<button class="chip" data-open="/config/repairs" title="${esc(t.repairs)}" aria-label="${esc(t.repairs)}"><ha-icon icon="mdi:wrench-outline"></ha-icon>${n ? `<span class="badge" data-warn>${n}</span>` : ""}</button>`);
+          parts.push(`<button class="chip" data-open="/config/repairs" data-tip="${esc(t.repairs)}" aria-label="${esc(t.repairs)}"><ha-icon icon="mdi:wrench-outline"></ha-icon>${n ? `<span class="badge" data-warn>${n}</span>` : ""}</button>`);
         } else if (key === "cpu" || key === "ram") {
           const value = last ? `${fmt.whole(key === "cpu" ? last.cpu : last.mem)} %` : "–";
-          parts.push(`<button class="chip" data-open="/config/hardware" title="${esc(key === "cpu" ? t.cpu : t.ram)}"><ha-icon icon="${key === "cpu" ? "mdi:cpu-64-bit" : "mdi:memory"}"></ha-icon><span>${esc(value)}</span></button>`);
+          parts.push(`<button class="chip" data-open="/config/hardware" data-tip="${esc(key === "cpu" ? t.cpu : t.ram)}"><ha-icon icon="${key === "cpu" ? "mdi:cpu-64-bit" : "mdi:memory"}"></ha-icon><span>${esc(value)}</span></button>`);
         } else if (key === "user") {
-          parts.push(`<button class="chip" data-open="/profile" title="${esc(t.profile)}" aria-label="${esc(t.profile)}">${this.avatarHtml()}</button>`);
+          parts.push(`<button class="chip" data-open="/profile" data-tip="${esc(t.profile)}" aria-label="${esc(t.profile)}">${this.avatarHtml()}</button>`);
         }
       });
       parts.push(`<button class="clock" data-clock aria-haspopup="dialog"><span class="tm"></span>${cfg.clockDate ? '<span class="dt"></span>' : ""}</button>`);
       if (cfg.tray.indexOf("peek") >= 0) {
-        parts.push(`<button class="peek" data-peek title="${esc(t.show_desktop)}" aria-label="${esc(t.show_desktop)}"></button>`);
+        parts.push(`<button class="peek" data-peek data-tip="${esc(t.show_desktop)}" aria-label="${esc(t.show_desktop)}"></button>`);
       }
       const html = parts.join("");
       if (this.el.tray.__html !== html) {
@@ -7976,7 +10123,7 @@ ha-icon { --mdc-icon-size: 20px; display: inline-flex; }
         } catch (err) {
           full = date;
         }
-        clock.title = full;
+        clock.dataset.tip = full;
       }
     }
 
@@ -8156,6 +10303,12 @@ ha-icon { --mdc-icon-size: 20px; display: inline-flex; }
     }
 
     renderStart() {
+      // Waehrend ein Programm gezogen wird, bleibt die Liste stehen
+      if (this.smDrag) return;
+      const oldList = this.el.sm.querySelector(".sm-list");
+      const view = `${this.cat}|${this.query}`;
+      const top = oldList && this.smView === view ? oldList.scrollTop : 0;
+      this.smView = view;
       const t = this.t;
       const hass = this.hass;
       const cats = [
@@ -8188,6 +10341,7 @@ ha-icon { --mdc-icon-size: 20px; display: inline-flex; }
           <button class="sm-act" data-leave><ha-icon icon="mdi:logout-variant"></ha-icon><span>${esc(t.leave)}</span></button>
         </div>`;
       this.renderStartList(pinned);
+      if (top) sm.querySelector(".sm-list").scrollTop = top;
       const input = sm.querySelector(".sm-search input");
       input.addEventListener("input", () => {
         this.query = input.value;
@@ -8197,6 +10351,139 @@ ha-icon { --mdc-icon-size: 20px; display: inline-flex; }
         input.focus();
         input.setSelectionRange(input.value.length, input.value.length);
       }
+    }
+
+    /** Programme einer Kategorie in der eigenen Reihenfolge, Neues dahinter. */
+    sortApps(cat, apps) {
+      const order = this.cfg.order[cat];
+      if (!order) return apps;
+      const at = (app) => {
+        const i = order.indexOf(app.path);
+        return i < 0 ? order.length : i;
+      };
+      return apps.map((app, i) => [at(app), i, app]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map((one) => one[2]);
+    }
+
+    saveOrder(cat, paths) {
+      const order = Object.assign({}, this.cfg.order);
+      if (paths) order[cat] = paths.slice(0, START_MAX);
+      else delete order[cat];
+      this.save({ desktop_start_order: order });
+    }
+
+    /** Ein Programm in seiner Kategorie verschieben (Menue, auch Tastatur). */
+    moveApp(cat, path, step) {
+      const paths = this.sortApps(cat, this.allApps().filter((app) => app.cat === cat)).map((app) => app.path);
+      const from = paths.indexOf(path);
+      if (from < 0) return;
+      const to = clamp(step === "first" ? 0 : step === "last" ? paths.length - 1 : from + step, 0, paths.length - 1);
+      paths.splice(to, 0, paths.splice(from, 1)[0]);
+      this.saveOrder(cat, paths);
+    }
+
+    /**
+     * 1.6.5: Ein Programm im Startmenue ziehen. Maus: einfach ziehen. Finger:
+     * lange druecken und dann ziehen (kurz wischen scrollt die Liste weiter).
+     */
+    dragApp(event, node) {
+      if (event.button > 0) return;
+      const grid = node.closest(".sm-grid");
+      const cat = grid.dataset.sort;
+      const list = this.el.sm.querySelector(".sm-list");
+      const touch = event.pointerType !== "mouse";
+      const start = { x: event.clientX, y: event.clientY };
+      const id = event.pointerId;
+      let ghost = null;
+      let shift = null;
+      let last = start;
+      let scroll = 0;
+      this.smArmed = false;
+      const arm = touch ? window.setTimeout(() => (this.smArmed = true), LONG_PRESS) : 0;
+      const place = () => {
+        ghost.style.left = `${last.x - shift.x}px`;
+        ghost.style.top = `${last.y - shift.y}px`;
+        const hit = [...grid.children].find((one) => {
+          const b = one.getBoundingClientRect();
+          return one !== node && last.x >= b.left && last.x <= b.right && last.y >= b.top && last.y <= b.bottom;
+        });
+        if (!hit || hit.getAnimations().length) return;
+        const nodes = [...grid.children];
+        const before = nodes.map((one) => one.getBoundingClientRect());
+        if (nodes.indexOf(hit) > nodes.indexOf(node)) hit.after(node);
+        else hit.before(node);
+        // Die anderen gleiten an ihren neuen Platz
+        nodes.forEach((one, i) => {
+          if (one === node) return;
+          const b = one.getBoundingClientRect();
+          const dx = before[i].left - b.left;
+          const dy = before[i].top - b.top;
+          if (dx || dy) one.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: "none" }], { duration: 140, easing: "ease-out" });
+        });
+      };
+      const begin = () => {
+        const b = node.getBoundingClientRect();
+        shift = { x: start.x - b.left, y: start.y - b.top };
+        window.clearTimeout(this.pressTimer);
+        this.el.ctx.hidden = true;
+        ghost = node.cloneNode(true);
+        ghost.removeAttribute("data-app");
+        ghost.className = "app sm-ghost";
+        ghost.style.width = `${b.width}px`;
+        this.el.dk.appendChild(ghost);
+        this.paintIcons(ghost);
+        node.setAttribute("data-drag", "");
+        this.el.sm.setAttribute("data-sorting", "");
+        this.smDrag = true;
+        // Am Rand der Liste scrollen
+        scroll = window.setInterval(() => {
+          const l = list.getBoundingClientRect();
+          const step = last.y < l.top + 34 ? -9 : last.y > l.bottom - 34 ? 9 : 0;
+          if (step) {
+            list.scrollTop += step;
+            place();
+          }
+        }, 16);
+      };
+      const move = (ev) => {
+        if (ev.pointerId !== id) return;
+        last = { x: ev.clientX, y: ev.clientY };
+        if (!ghost) {
+          const far = Math.abs(last.x - start.x) + Math.abs(last.y - start.y);
+          if (far < (touch ? 12 : 6)) return;
+          if (touch && !this.smArmed) {
+            end();
+            return;
+          }
+          begin();
+        }
+        ev.preventDefault();
+        place();
+      };
+      const end = (ev) => {
+        if (ev && ev.pointerId !== id) return;
+        window.clearTimeout(arm);
+        window.clearInterval(scroll);
+        this.smArmed = false;
+        window.removeEventListener("pointermove", move, true);
+        window.removeEventListener("pointerup", end, true);
+        window.removeEventListener("pointercancel", end, true);
+        this.dragEnd = null;
+        if (!ghost) return;
+        ghost.remove();
+        node.removeAttribute("data-drag");
+        this.smDrag = false;
+        this.suppressClick = Date.now();
+        if (!this.el) return;
+        this.el.sm.removeAttribute("data-sorting");
+        const paths = [...grid.children].map((one) => one.dataset.app);
+        const old = this.sortApps(cat, this.allApps().filter((app) => app.cat === cat)).map((app) => app.path);
+        if (grid.isConnected && ev && ev.type === "pointerup" && paths.join("|") !== old.join("|")) this.saveOrder(cat, paths);
+        else this.renderStart();
+      };
+      this.dragEnd = () => end();
+      window.addEventListener("pointermove", move, true);
+      window.addEventListener("pointerup", end, true);
+      window.addEventListener("pointercancel", end, true);
     }
 
     renderStartList(pinned) {
@@ -8226,11 +10513,11 @@ ha-icon { --mdc-icon-size: 20px; display: inline-flex; }
       // Unter "Alle" oben die sechs zuletzt genutzten
       if (!q && this.cat === "all") apps.unshift(...recentApps.slice(0, 6));
       const titles = { recent: t.cat_recent, settings: t.cat_settings, system: t.cat_system, panels: t.cat_panels, tools: t.cat_tools, more: t.cat_more };
-      const groups = q || this.cat !== "all" ? [[q ? "" : titles[this.cat] || "", apps]] : ["recent", "settings", "system", "panels", "tools", "more"].map((cat) => [titles[cat], apps.filter((app) => app.cat === cat)]);
+      const groups = q ? [["", apps, ""]] : (this.cat !== "all" ? [this.cat] : ["recent", "settings", "system", "panels", "tools", "more"]).map((cat) => [titles[cat] || "", this.sortApps(cat, apps.filter((app) => app.cat === cat)), START_CATS.indexOf(cat) >= 0 ? cat : ""]);
       let html = "";
-      groups.forEach(([title, items]) => {
+      groups.forEach(([title, items, sort]) => {
         if (!items.length) return;
-        html += `${title ? `<div class="sm-sec">${esc(title)}</div>` : ""}<div class="sm-grid">${items
+        html += `${title ? `<div class="sm-sec">${esc(title)}</div>` : ""}<div class="sm-grid"${sort ? ` data-sort="${sort}"` : ""}>${items
           .map((app) => `<button class="app" data-app="${esc(app.path)}" title="${esc(app.name)}">${this.tileHtml(app)}<span class="lbl">${esc(app.name)}</span></button>`)
           .join("")}</div>`;
       });
@@ -8321,18 +10608,28 @@ ha-icon { --mdc-icon-size: 20px; display: inline-flex; }
       this.ctxKeepStart = !!keepStart && !this.el.sm.hidden;
       const ctx = this.el.ctx;
       this.ctxItems = items;
-      ctx.innerHTML = items
-        .map((item, index) => {
-          if (item === "-") return "<hr />";
-          if (item.cap) return `<div class="cap">${esc(item.cap)}</div>`;
-          if (item.swatches) {
-            return `<div class="sw-row" role="group" aria-label="${esc(item.label || "")}">${item.swatches
-              .map((color) => `<button role="menuitemradio" data-ctx="${index}" data-sw="${esc(color)}" style="--sw:${esc(color)}" aria-checked="${item.current === color}" title="${esc(color)}" aria-label="${esc(color)}"></button>`)
-              .join("")}</div>`;
-          }
-          return `<button role="menuitem" data-ctx="${index}"${item.disabled ? " disabled" : ""}>${item.icon ? `<ha-icon icon="${esc(item.icon)}"></ha-icon>` : '<span style="width:18px"></span>'}<span>${esc(item.label)}</span></button>`;
-        })
-        .join("");
+      window.clearTimeout(this.subTimer);
+      ctx.innerHTML = this.menuHtml(items, "");
+      if (!ctx.__subs) {
+        ctx.__subs = true;
+        // Maus: Untermenue oeffnet beim Verweilen, das alte schliesst
+        ctx.addEventListener("pointerover", (event) => {
+          if (event.pointerType !== "mouse") return;
+          const button = event.target.closest && event.target.closest("button");
+          if (!button) return;
+          window.clearTimeout(this.subTimer);
+          this.subTimer = window.setTimeout(() => {
+            if (ctx.hidden || !button.isConnected) return;
+            if (button.dataset.ctxSub !== undefined && !button.disabled) {
+              if (button.getAttribute("aria-expanded") !== "true") this.openSub(button, false);
+            } else {
+              const panel = button.closest(".ctx-sub");
+              this.closeSubs(panel ? panel.dataset.path : "", true);
+            }
+          }, 140);
+        });
+        ctx.addEventListener("pointerleave", () => window.clearTimeout(this.subTimer));
+      }
       ctx.hidden = false;
       const w = ctx.offsetWidth;
       const h = ctx.offsetHeight;
@@ -8344,7 +10641,87 @@ ha-icon { --mdc-icon-size: 20px; display: inline-flex; }
       if (firstButton && !this.lastTouch) firstButton.focus({ preventScroll: true });
     }
 
-    appMenu(x, y, path, from) {
+    /** Zeilen eines Menues; Pfad = Stelle im Menue ("2" oder "2.0"). */
+    menuHtml(items, prefix) {
+      return items
+        .map((item, index) => {
+          const at = `${prefix}${index}`;
+          if (item === "-") return "<hr />";
+          if (item.cap) return `<div class="cap">${esc(item.cap)}</div>`;
+          if (item.swatches) {
+            return `<div class="sw-row" role="group" aria-label="${esc(item.label || "")}">${item.swatches
+              .map((color) => `<button role="menuitemradio" data-ctx="${at}" data-sw="${esc(color)}" style="--sw:${esc(color)}" aria-checked="${item.current === color}" title="${esc(color)}" aria-label="${esc(color)}"></button>`)
+              .join("")}</div>`;
+          }
+          const icon = item.image ? `<img class="ctx-img" src="${esc(item.image)}" alt="" />` : item.icon ? `<ha-icon icon="${esc(item.icon)}"></ha-icon>` : '<span class="ctx-gap"></span>';
+          if (item.sub) {
+            return `<button role="menuitem" aria-haspopup="menu" aria-expanded="false" data-ctx-sub="${at}"${item.disabled ? " disabled" : ""}>${icon}<span class="ctx-l">${esc(item.label)}</span><ha-icon class="ctx-more" icon="mdi:chevron-right"></ha-icon></button>`;
+          }
+          return `<button role="menuitem" data-ctx="${at}"${item.disabled ? " disabled" : ""}>${icon}<span class="ctx-l">${esc(item.label)}</span></button>`;
+        })
+        .join("");
+    }
+
+    /** Der Eintrag zu einer Stelle im Menue. */
+    ctxItem(at) {
+      let list = this.ctxItems || [];
+      let item = null;
+      String(at)
+        .split(".")
+        .forEach((part) => {
+          item = (list && list[Number(part)]) || null;
+          list = item && item.sub;
+        });
+      return item;
+    }
+
+    /** 1.6.5: Untermenue neben dem Eintrag oeffnen (rechts, sonst links). */
+    openSub(button, focus) {
+      const ctx = this.el.ctx;
+      const at = button.dataset.ctxSub;
+      const item = this.ctxItem(at);
+      if (!item || !item.sub || button.disabled) return;
+      const from = button.closest(".ctx-sub") || ctx;
+      this.closeSubs(from === ctx ? "" : from.dataset.path, true);
+      const sub = document.createElement("div");
+      sub.className = "ctx-sub";
+      sub.dataset.path = at;
+      sub.setAttribute("role", "menu");
+      sub.setAttribute("aria-label", item.label);
+      sub.innerHTML = this.menuHtml(item.sub, `${at}.`);
+      ctx.appendChild(sub);
+      button.setAttribute("aria-expanded", "true");
+      const base = ctx.getBoundingClientRect();
+      const box = from.getBoundingClientRect();
+      const row = button.getBoundingClientRect();
+      const w = sub.offsetWidth;
+      const h = sub.offsetHeight;
+      const right = box.right - 3 + w <= window.innerWidth - 4;
+      const x = right ? box.right - 3 : Math.max(4, box.left + 3 - w);
+      const y = clamp(row.top - 6, 4, Math.max(4, window.innerHeight - h - 4));
+      sub.style.left = `${Math.round(x - base.left)}px`;
+      sub.style.top = `${Math.round(y - base.top)}px`;
+      if (focus) {
+        const first = sub.querySelector("button:not([disabled])");
+        if (first) first.focus({ preventScroll: true });
+      }
+    }
+
+    /** Untermenues schliessen: at und alles darunter (inner: nur darunter). */
+    closeSubs(at, inner) {
+      const ctx = this.el.ctx;
+      ctx.querySelectorAll(".ctx-sub").forEach((sub) => {
+        const path = sub.dataset.path;
+        const below = !at || path.indexOf(`${at}.`) === 0;
+        if (below || (!inner && path === at)) {
+          const button = ctx.querySelector(`[data-ctx-sub="${path}"]`);
+          if (button) button.setAttribute("aria-expanded", "false");
+          sub.remove();
+        }
+      });
+    }
+
+    appMenu(x, y, path, from, cat) {
       const t = this.t;
       const cfg = this.cfg;
       const pinned = cfg.pinned.indexOf(path) >= 0;
@@ -8379,18 +10756,41 @@ ha-icon { --mdc-icon-size: 20px; display: inline-flex; }
         });
       } else if (cfg.folders.length) {
         items.push("-");
-        cfg.folders.slice(0, 8).forEach((folder) => {
+        const sub = [];
+        items.push({ label: t.folder_put_menu, icon: "mdi:folder-arrow-right-outline", sub });
+        cfg.folders.forEach((folder) => {
           const inside = folder.items.indexOf(path) >= 0;
-          items.push({ label: t.folder_put.replace("{name}", folder.name || t.folder_default), icon: inside ? "mdi:check" : folder.icon || "mdi:folder", run: () => this.putInFolder(path, folder.id), disabled: inside });
+          sub.push({ label: folder.name || t.folder_default, icon: inside ? "mdi:check" : folder.icon || "mdi:folder", run: () => this.putInFolder(path, folder.id), disabled: inside });
         });
       }
       const color = cfg.colors[path];
-      items.push(
+      if (!isProgram(path)) items.splice(1, items.length);
+      else items.push(
         "-",
-        { cap: t.icon_color },
-        { swatches: PALETTE, current: color, label: t.icon_color, run: (value) => this.changeColor(path, value) },
-        { label: t.icon_color_reset, icon: "mdi:palette-swatch-outline", run: () => this.changeColor(path, ""), disabled: !color }
+        {
+          label: t.icon_color,
+          icon: "mdi:palette-outline",
+          sub: [
+            { swatches: PALETTE, current: color, label: t.icon_color, run: (value) => this.changeColor(path, value) },
+            { label: t.icon_color_reset, icon: "mdi:palette-swatch-outline", run: () => this.changeColor(path, ""), disabled: !color },
+          ],
+        }
       );
+      if (cat) {
+        // 1.6.5: Reihenfolge auch ohne Ziehen
+        items.push({
+          label: t.order,
+          icon: "mdi:sort",
+          sub: [
+            { label: t.order_first, icon: "mdi:page-first", run: () => this.moveApp(cat, path, "first") },
+            { label: t.order_prev, icon: "mdi:chevron-left", run: () => this.moveApp(cat, path, -1) },
+            { label: t.order_next, icon: "mdi:chevron-right", run: () => this.moveApp(cat, path, 1) },
+            { label: t.order_last, icon: "mdi:page-last", run: () => this.moveApp(cat, path, "last") },
+            "-",
+            { label: t.order_reset, icon: "mdi:restore", run: () => this.saveOrder(cat, null), disabled: !cfg.order[cat] },
+          ],
+        });
+      }
       if (from === "task") {
         const item = (this.tbItems || []).find((one) => one.app.path === path || (one.win && this.appOrGuess(one.win.path).path === path));
         if (item && item.win) {
@@ -8405,27 +10805,46 @@ ha-icon { --mdc-icon-size: 20px; display: inline-flex; }
       const area = this.el.area.getBoundingClientRect();
       const px = area.width ? (x - area.left) / area.width : 0.5;
       const py = area.height ? (y - area.top) / area.height : 0.1;
-      const add = (type) => () =>
+      const add = (type, chosen) => () =>
         this.changeWidgets((list) =>
-          list.concat([{ id: uid(), type, x: +clamp(px, 0, 0.9).toFixed(4), y: +clamp(py, 0, 0.9).toFixed(4), w: type === "clock" ? WIDGET_SIZES.s : WIDGET_SIZES.m, title: "", items: [] }]).slice(0, WIDGETS_MAX)
+          list.concat([{ id: uid(), type, x: +clamp(px, 0, 0.9).toFixed(4), y: +clamp(py, 0, 0.9).toFixed(4), w: type === "clock" ? WIDGET_SIZES.s : WIDGET_SIZES.m, title: "", items: chosen || [] }]).slice(0, WIDGETS_MAX)
         );
       const full = this.cfg.widgets.length >= WIDGETS_MAX;
-      const items = [{ cap: t.widget_add }];
+      const widgets = [];
       WIDGET_TYPES.forEach((type) => {
         const [icon, label] = this.widgetMeta(type);
+        if (type === "camera") {
+          // 1.6.5: gleich die Kamera waehlen
+          widgets.push({
+            label,
+            icon,
+            disabled: full,
+            sub: this.cameraItems("", (id) => add(type, [id])()),
+          });
+          return;
+        }
+        if (type === "card") widgets.push("-");
         const run = type === "card" ? () => this.openCardDialog("", { x: px, y: py }) : add(type);
-        items.push({ label: type === "card" ? `${label} …` : label, icon, run, disabled: full });
+        widgets.push({ label: type === "card" ? `${label} …` : label, icon, run, disabled: full });
       });
+      const items = [{ label: t.widget_add, icon: "mdi:widgets-outline", sub: widgets }];
       // 1.6.4: neuer Ordner an der Stelle des Rechtsklicks
       const iconArea = this.el.icons.getBoundingClientRect();
       const { rows, cols } = this.iconCells();
       const cell = [clamp(Math.round((x - iconArea.left - 12 - 40) / CELL_W), 0, cols - 1), clamp(Math.round((y - iconArea.top - 12 - 40) / CELL_H), 0, rows - 1)];
-      items.push("-", { label: t.folder_new, icon: "mdi:folder-plus-outline", run: () => this.newFolder(cell), disabled: this.cfg.folders.length >= FOLDERS_MAX });
-      items.push({ label: t.style_hub, icon: "mdi:palette-outline", run: () => this.openStyleHub() });
+      items.push({ label: t.folder_new, icon: "mdi:folder-plus-outline", run: () => this.newFolder(cell), disabled: this.cfg.folders.length >= FOLDERS_MAX });
+      items.push({ label: t.cat_tools, icon: "mdi:tools", sub: this.tools().map((one) => ({ label: one.name, icon: one.icon, image: one.image, run: () => this.openApp(one.path) })) });
       if (this.allWins().length) {
-        items.push({ label: t.show_desktop, icon: "mdi:monitor", run: () => this.peek() });
-        if (this.wins.length) items.push({ label: t.close_all, icon: "mdi:close-box-multiple-outline", run: () => this.wins.slice().forEach((win) => this.closeWin(win)) });
+        items.push({
+          label: t.windows,
+          icon: "mdi:dock-window",
+          sub: [
+            { label: t.show_desktop, icon: "mdi:monitor", run: () => this.peek() },
+            { label: t.close_all, icon: "mdi:close-box-multiple-outline", run: () => this.wins.slice().forEach((win) => this.closeWin(win)), disabled: !this.wins.length },
+          ],
+        });
       }
+      items.push("-", { label: t.style_hub, icon: "mdi:palette-outline", run: () => this.openStyleHub() });
       this.menu(x, y, items);
     }
 
@@ -8435,9 +10854,20 @@ ha-icon { --mdc-icon-size: 20px; display: inline-flex; }
       if (!w) return;
       const size = (px) => () => this.changeWidgets((list) => list.map((one) => (one.id === id ? Object.assign({}, one, { w: px }) : one)));
       const sizes = WIDGET_SIZES;
-      const items = [{ cap: t.widget_size }];
-      Object.keys(sizes).forEach((key) => items.push({ label: t[`size_${key}`], icon: w.w === sizes[key] ? "mdi:check" : "", run: size(sizes[key]) }));
-      items.push("-");
+      const change = (values) => () => this.changeWidgets((list) => list.map((one) => (one.id === id ? Object.assign({}, one, values) : one)));
+      const items = [
+        { label: t.widget_size, icon: "mdi:resize", sub: Object.keys(sizes).map((key) => ({ label: t[`size_${key}`], icon: w.w === sizes[key] ? "mdi:check" : "", run: size(sizes[key]) })) },
+        "-",
+      ];
+      if (w.type === "camera") {
+        const id2 = w.items[0];
+        if (id2) items.push({ label: t.cam_window, icon: "mdi:open-in-new", run: () => this.openCamera(id2) });
+        items.push(
+          { label: t.cam_choose, icon: "mdi:cctv", sub: this.cameraItems(id2, (one) => change({ items: [one] })()) },
+          { label: t.cam_live, icon: w.live ? "mdi:check" : "", run: change({ live: !w.live }) },
+          "-"
+        );
+      }
       if (w.type === "card") items.push({ label: t.card_edit, icon: "mdi:card-bulleted-settings-outline", run: () => this.openCardDialog(id) });
       if (w.type === "system") {
         // 1.6.4: Verlauf unter den Werten ein- oder ausblenden
@@ -8489,6 +10919,7 @@ ha-icon { --mdc-icon-size: 20px; display: inline-flex; }
 
     closePops() {
       if (!this.el) return;
+      if (this.smDrag && typeof this.dragEnd === "function") this.dragEnd();
       ["sm", "cal", "ctx"].forEach((key) => {
         this.el[key].hidden = true;
       });
@@ -8602,6 +11033,28 @@ ha-icon { --mdc-icon-size: 20px; display: inline-flex; }
           event.preventDefault();
         }
       });
+      // 1.6.5: Name eines Programms sofort zeigen, nicht erst nach Sekunden
+      const tipFor = (event) => {
+        const el = this.own(event);
+        return (el && el.closest && el.closest(".tb [data-tip]")) || null;
+      };
+      sh.addEventListener("pointerover", (event) => {
+        if (event.pointerType !== "mouse") return;
+        const node = tipFor(event);
+        const el = this.own(event);
+        if (node) this.showTip(node);
+        else if (el && el.closest && el.closest(".tip")) window.clearTimeout(this.tipOff);
+        else if (this.tipNode) this.hideTip(this.tipWin ? 220 : 60);
+      });
+      this.host.addEventListener("pointerleave", () => this.tipNode && this.hideTip(120));
+      sh.addEventListener("focusin", (event) => {
+        const node = tipFor(event);
+        if (node && node.matches(":focus-visible")) this.showTip(node);
+      });
+      sh.addEventListener("focusout", (event) => tipFor(event) && this.hideTip(80));
+      sh.addEventListener("pointerdown", (event) => tipFor(event) && this.hideTip(), true);
+      // Finger im Startmenue: nach langem Druck zieht er das Programm statt zu scrollen
+      sh.addEventListener("touchmove", (event) => this.smArmed && event.cancelable && event.preventDefault(), { passive: false });
       sh.addEventListener("click", (event) => this.click(event));
       sh.addEventListener("dblclick", (event) => this.dblClick(event));
       sh.addEventListener("contextmenu", (event) => this.contextMenu(event));
@@ -8697,12 +11150,15 @@ ha-icon { --mdc-icon-size: 20px; display: inline-flex; }
         this.dragWidget(event, handle.closest(".wg"));
         return;
       }
-      if (!el.closest(".pop") && !el.closest("[data-start]") && !el.closest("[data-clock]")) {
+      if (!el.closest(".pop") && !el.closest(".tip") && !el.closest("[data-start]") && !el.closest("[data-clock]")) {
         this.closePops();
       } else if (!this.el.ctx.hidden && !el.closest(".ctx")) {
         // Klick ins offene Startmenue: nur das Kontextmenue schliesst
         this.el.ctx.hidden = true;
       }
+      // 1.6.5: Programme im Startmenue sortieren
+      const app = el.closest(".sm-grid[data-sort] .app");
+      if (app) this.dragApp(event, app);
       // Symbole auf dem Desktop und angeheftete Programme lassen sich ziehen
       const icon = el.closest(".icons .icon");
       if (icon) {
@@ -8738,6 +11194,22 @@ ha-icon { --mdc-icon-size: 20px; display: inline-flex; }
         else if (hit.dataset.act === "close") this.closeWin(win);
         return;
       }
+      if (t("[data-tip-close]") || t("[data-tip-open]")) {
+        const win = this.tipWin;
+        const close = !!t("[data-tip-close]");
+        this.hideTip();
+        if (!win || this.allWins().indexOf(win) < 0) return;
+        if (close) {
+          this.closeWin(win);
+        } else {
+          this.closePops();
+          win.min = false;
+          this.focus(win);
+          this.renderWindows();
+          this.renderTaskbar();
+        }
+        return;
+      }
       if (t("[data-start]")) {
         this.toggleStart(event.detail === 0);
         return;
@@ -8761,10 +11233,26 @@ ha-icon { --mdc-icon-size: 20px; display: inline-flex; }
         if (!wid) return;
         if (hit.dataset.wgAct === "fold") this.toggleWidget(wid);
         else if (hit.dataset.wgAct === "edit") this.openCardDialog(wid);
+        else if (hit.dataset.wgAct === "camera") {
+          const one = this.cfg.widgets.find((w) => w.id === wid);
+          if (one && one.items[0]) this.openCamera(one.items[0]);
+        }
+        return;
+      }
+      // Klick auf das Bild einer Kamera: gross in einem Fenster
+      if ((hit = t(".wg-cam"))) {
+        const one = this.cfg.widgets.find((w) => w.id === hit.closest(".wg").dataset.id);
+        if (one && one.items[0]) this.openCamera(one.items[0]);
+        return;
+      }
+      if ((hit = t("[data-ctx-sub]"))) {
+        const open = hit.getAttribute("aria-expanded") === "true";
+        if (open && this.lastTouch) this.closeSubs(hit.dataset.ctxSub);
+        else this.openSub(hit, event.detail === 0);
         return;
       }
       if ((hit = t("[data-ctx]"))) {
-        const item = (this.ctxItems || [])[Number(hit.dataset.ctx)];
+        const item = this.ctxItem(hit.dataset.ctx);
         const stay = this.ctxKeepStart && item && !item.leave;
         if (stay) {
           this.el.ctx.hidden = true;
@@ -8865,7 +11353,8 @@ ha-icon { --mdc-icon-size: 20px; display: inline-flex; }
       if (!el || !el.closest) return;
       let hit;
       if ((hit = el.closest("[data-app]"))) {
-        this.appMenu(x, y, hit.dataset.app, "start");
+        const grid = hit.closest(".sm-grid[data-sort]");
+        this.appMenu(x, y, hit.dataset.app, "start", grid ? grid.dataset.sort : "");
         this.el.sm.hidden = false;
         this.el.ctx.hidden = false;
         return;
@@ -8967,8 +11456,25 @@ ha-icon { --mdc-icon-size: 20px; display: inline-flex; }
         return;
       }
       // Pfeiltasten im Kontextmenue
+      // 1.6.5: nach rechts ins Untermenue, nach links zurueck
+      if (!this.el.ctx.hidden && (event.key === "ArrowRight" || event.key === "ArrowLeft")) {
+        const at = this.shadow.activeElement;
+        if (at && at.closest(".ctx")) {
+          const sub = at.closest(".ctx-sub");
+          if (event.key === "ArrowRight" && at.dataset.ctxSub !== undefined) this.openSub(at, true);
+          else if (event.key === "ArrowLeft" && sub) {
+            const parent = this.el.ctx.querySelector(`[data-ctx-sub="${sub.dataset.path}"]`);
+            this.closeSubs(sub.dataset.path);
+            if (parent) parent.focus({ preventScroll: true });
+          } else return;
+          event.preventDefault();
+        }
+        return;
+      }
       if (!this.el.ctx.hidden && (event.key === "ArrowDown" || event.key === "ArrowUp")) {
-        const buttons = [...this.el.ctx.querySelectorAll("button:not([disabled])")];
+        const at = this.shadow.activeElement;
+        const panel = (at && at.closest && at.closest(".ctx-sub")) || this.el.ctx;
+        const buttons = [...panel.querySelectorAll("button:not([disabled])")].filter((one) => (one.closest(".ctx-sub") || this.el.ctx) === panel);
         const index = buttons.indexOf(this.shadow.activeElement);
         const next = buttons[(index + (event.key === "ArrowDown" ? 1 : -1) + buttons.length) % buttons.length];
         if (next) {

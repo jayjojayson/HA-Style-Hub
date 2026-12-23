@@ -34,7 +34,13 @@ from .const import (
     DESKTOP_ALIGNS,
     DESKTOP_COLORS_MAX,
     DESKTOP_GRID_MAX,
+    DESKTOP_PARTICLES_CHOICES,
+    DESKTOP_PARTICLES_RANGES,
+    DESKTOP_START_CATS,
+    DESKTOP_START_MAX,
     DESKTOP_TOOLS,
+    EXPLORER_DIR_PATTERN,
+    EXPLORER_DIRS_MAX,
     EXPLORER_EXTRA_ROOTS,
     DESKTOP_ICONS_MAX,
     DESKTOP_FOLDERS_MAX,
@@ -417,6 +423,8 @@ def _clean_paths(raw: Any) -> list[str]:
 
 _DESKTOP_WIDGET_ID = re.compile(r"[a-z0-9]{1,12}")
 _HEX_COLOR6 = re.compile(r"#[0-9a-fA-F]{6}")
+_EXPLORER_DIR = re.compile(EXPLORER_DIR_PATTERN)
+_CAMERA_ID = re.compile(r"camera\.[a-z0-9_]{1,240}")
 
 
 def _clean_css_text(raw: Any, limit: int = 400) -> str:
@@ -518,6 +526,9 @@ def _clean_desktop_widgets(raw: Any) -> list[dict[str, Any]]:
             items = _clean_list(one.get("items"), len(DESKTOP_SYSTEM_ITEMS), lambda v: v in DESKTOP_SYSTEM_ITEMS)
         elif kind == "entities":
             items = _clean_list(one.get("items"), 8, lambda v: len(v) <= 255 and bool(_ENTITY_ID.fullmatch(v)))
+        elif kind == "camera":
+            # 1.6.5: eine Kamera je Widget
+            items = _clean_list(one.get("items"), 1, lambda v: bool(_CAMERA_ID.fullmatch(v)))
         else:
             items = []
         entry: dict[str, Any] = {
@@ -535,8 +546,43 @@ def _clean_desktop_widgets(raw: Any) -> list[dict[str, Any]]:
             entry["collapsed"] = True
         if kind == "system" and one.get("chart") is False:
             entry["chart"] = False
+        if kind == "camera" and one.get("live") is False:
+            entry["live"] = False
         widgets.append(entry)
     return widgets
+
+
+def _clean_desktop_image(image: Any) -> str:
+    """A picture: path in Home Assistant or http(s) address, "" if unusable."""
+    image = image.strip() if isinstance(image, str) else ""
+    if image and not (
+        (len(image) <= 500 and _LINK_PATH.fullmatch(image)) or (len(image) <= EXTERNAL_URL_MAX and _EXTERNAL_URL.fullmatch(image))
+    ):
+        return ""
+    return image
+
+
+def _clean_desktop_particles(settings: dict[str, Any]) -> None:
+    """Check the particles of the desktop background (1.6.5), in place."""
+    prefix = "desktop_particles"
+    for name, (low, high) in DESKTOP_PARTICLES_RANGES.items():
+        key = f"{prefix}_{name}"
+        value = settings.get(key)
+        good = isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
+        settings[key] = max(low, min(high, int(value))) if good else DEFAULT_SETTINGS[key]
+    for name, allowed in DESKTOP_PARTICLES_CHOICES.items():
+        key = f"{prefix}_{name}"
+        if settings.get(key) not in allowed:
+            settings[key] = DEFAULT_SETTINGS[key]
+    for name in ("color", "line_color", "stroke_color"):
+        key = f"{prefix}_{name}"
+        value = settings.get(key)
+        value = value.strip() if isinstance(value, str) else ""
+        settings[key] = value.lower() if _HEX_COLOR6.fullmatch(value) else ""
+    settings[f"{prefix}_image"] = _clean_desktop_image(settings.get(f"{prefix}_image"))
+    for key, default in DEFAULT_SETTINGS.items():
+        if key.startswith(prefix) and isinstance(default, bool) and not isinstance(settings.get(key), bool):
+            settings[key] = default
 
 
 def _clean_desktop(settings: dict[str, Any]) -> None:
@@ -553,15 +599,11 @@ def _clean_desktop(settings: dict[str, Any]) -> None:
     angle = settings.get("desktop_background_angle")
     angle = int(angle) if isinstance(angle, (int, float)) and not isinstance(angle, bool) and math.isfinite(angle) else 135
     settings["desktop_background_angle"] = max(0, min(360, angle))
-    image = settings.get("desktop_image")
-    image = image.strip() if isinstance(image, str) else ""
-    if image and not (
-        (len(image) <= 500 and _LINK_PATH.fullmatch(image)) or (len(image) <= EXTERNAL_URL_MAX and _EXTERNAL_URL.fullmatch(image))
-    ):
-        image = ""
-    settings["desktop_image"] = image
+    settings["desktop_image"] = _clean_desktop_image(settings.get("desktop_image"))
+    _clean_desktop_particles(settings)
     for key in (
         "desktop_taskbar_transparent",
+        "desktop_taskbar_preview",
         "desktop_sidebar",
         "desktop_multi_window",
         "desktop_clock_date",
@@ -583,7 +625,9 @@ def _clean_desktop(settings: dict[str, Any]) -> None:
     )
     # 1.6.4: Explorer - zugeschaltete Speicherorte
     settings["desktop_explorer_roots"] = _clean_list(
-        settings.get("desktop_explorer_roots"), len(EXPLORER_EXTRA_ROOTS), lambda v: v in EXPLORER_EXTRA_ROOTS
+        settings.get("desktop_explorer_roots"),
+        len(EXPLORER_EXTRA_ROOTS) + EXPLORER_DIRS_MAX,
+        lambda v: v in EXPLORER_EXTRA_ROOTS or bool(_EXPLORER_DIR.fullmatch(v)),
     )
     # 1.6.4: Ordner - darin Programme (keine Ordner im Ordner)
     folders: list[dict[str, Any]] = []
@@ -643,6 +687,15 @@ def _clean_desktop(settings: dict[str, Any]) -> None:
             if isinstance(key, str) and _desktop_path(key) and isinstance(value, str) and _HEX_COLOR6.fullmatch(value):
                 clean_colors[key] = value.lower()
     settings["desktop_icon_colors"] = clean_colors
+    # 1.6.5: Reihenfolge im Startmenue je Kategorie
+    order = settings.get("desktop_start_order")
+    clean_order: dict[str, list[str]] = {}
+    if isinstance(order, dict):
+        for cat in DESKTOP_START_CATS:
+            paths = _clean_list(order.get(cat), DESKTOP_START_MAX, lambda v: _desktop_path(v) and not v.startswith("folder:"))
+            if paths:
+                clean_order[cat] = paths
+    settings["desktop_start_order"] = clean_order
 
 
 # 1.6.0: Farben der Bewegung - Hex, rgb()/hsl(), Namen oder var(--x); nichts,
@@ -705,6 +758,33 @@ def _clean_background(values: dict[str, Any]) -> None:
         values.pop("card_border_color2", None)
     if values.get("card_border_two_sides") not in CARD_BORDER_TWO_SIDES or not values.get("card_border_two_sides"):
         values.pop("card_border_two_sides", None)
+
+
+def _clean_dash_particles(values: dict[str, Any]) -> None:
+    """Check the particles of the dashboards (1.6.5), in place.
+
+    Kept is only what differs from the default - a theme without particles
+    stays as small as before.
+    """
+    prefix = "dash_particles"
+    for name, (low, high) in DESKTOP_PARTICLES_RANGES.items():
+        key = f"{prefix}_{name}"
+        try:
+            values[key] = str(int(max(low, min(high, float(values[key])))))
+        except (KeyError, TypeError, ValueError, OverflowError):
+            values.pop(key, None)
+    for name, allowed in DESKTOP_PARTICLES_CHOICES.items():
+        if values.get(f"{prefix}_{name}") not in allowed:
+            values.pop(f"{prefix}_{name}", None)
+    for name in ("color", "line_color", "stroke_color"):
+        key = f"{prefix}_{name}"
+        if not _HEX_COLOR6.fullmatch(str(values.get(key) or "")):
+            values.pop(key, None)
+    if not _clean_desktop_image(values.get(f"{prefix}_image")):
+        values.pop(f"{prefix}_image", None)
+    for key, default in THEME_EXTRAS.items():
+        if key.startswith(f"{prefix}_") and key in values and values[key] == default:
+            del values[key]
 
 
 def _merge_theme(data: Any) -> dict[str, Any]:
@@ -777,6 +857,7 @@ def _merge_theme(data: Any) -> dict[str, Any]:
                 values[key] = value.strip()
 
         _clean_background(values)
+        _clean_dash_particles(values)
         theme[mode] = values
 
     return theme

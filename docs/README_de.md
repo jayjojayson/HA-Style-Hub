@@ -6,7 +6,7 @@
 
 <p align="center">
   <a href="https://hacs.xyz"><img src="https://img.shields.io/badge/HACS-custom-orange.svg" alt="HACS"></a>
-  <a href="https://github.com/jayjojayson/HA-Style-Hub/releases"><img src="https://img.shields.io/badge/version-1.6.4-blue.svg" alt="Version"></a>
+  <a href="https://github.com/jayjojayson/HA-Style-Hub/releases"><img src="https://img.shields.io/badge/version-1.6.5-blue.svg" alt="Version"></a>
   <a href="https://github.com/jayjojayson/HA-Style-Hub/actions/workflows/validate.yml"><img src="https://github.com/jayjojayson/HA-Style-Hub/actions/workflows/validate.yml/badge.svg" alt="Validate"></a>
   <a href="https://github.com/jayjojayson/HA-Style-Hub/releases"><img src="https://img.shields.io/github/downloads/jayjojayson/HA-Style-Hub/total.svg" alt="Downloads"></a>
   <a href="https://github.com/jayjojayson/HA-Style-Hub/blob/main/LICENSE"><img src="https://img.shields.io/github/license/jayjojayson/HA-Style-Hub.svg" alt="License"></a>
@@ -88,7 +88,8 @@ das komplette Aussehen — inklusive *Einstellungen*, *Benachrichtigungen* und
 * **Desktop-Ansicht** (1.6.4): die Einstellungsseite als Desktop wie am PC -
   Taskleiste, Startmenü mit allen Seiten der Einstellungen, Programme in
   Fenstern (mehrere gleichzeitig - kein Springen mehr zwischen Browser-Tabs),
-  Widgets, Ordner, Tools (Taschenrechner, Notizen, Screenshot, Draw, Explorer) und ein
+  Widgets (auch Kameras), Ordner, Tools (Taschenrechner, Notizen, Screenshot, Draw,
+  Pixelshop, Explorer, Games, YouTube, Radio), animierte Partikel und ein
   Infobereich neben der Uhr. Je Browser
   einschaltbar: der PC zeigt den Desktop, Handy und Tablet die normale Seite
 * **Farbpalette wählen**: Hauptfarbe wählen, und die Farben beider
@@ -117,7 +118,8 @@ das komplette Aussehen — inklusive *Einstellungen*, *Benachrichtigungen* und
 * **Diagnose**: Versionen, was HA Style Hub auf der Seite findet und welche
   anderen Werkzeuge die Seitenleiste verändern – zum Kopieren in ein Issue (1.6.2)
 * **Bewegte Hintergründe**: wandernde Farbinseln, ein wandernder Verlauf oder
-  ein langsamer Farbwechsel hinter dem Dashboard (1.6.0)
+  ein langsamer Farbwechsel hinter dem Dashboard (1.6.0) – dazu animierte
+  Partikel, vom Liniennetz bis zum Schneefall (1.6.5)
 * **Bubble Card und Mushroom** mit je einem Haken ans Theme anbinden – Akzent,
   Ecken und Schriftgrößen folgen deinem Theme (1.6.0)
 * **Neustart-Knopf** auf Wunsch im Raster — nur für Administratoren, mit
@@ -731,6 +733,36 @@ Theme aus der `configuration.yaml`.
   nur Werte tragen, keine Animation, deshalb ist es nicht Teil des
   YAML-Exports. Wünscht das System weniger Bewegung, bewegt sich nichts.
 
+  **Partikel** (1.6.5): animierte Partikel zwischen dem Hintergrund und den
+  Karten deiner Dashboards – über Farbe, Verlauf, Bild oder Bewegung.
+
+  ![Ein Dashboard mit animierten Partikeln bei 10 % Deckkraft](img/de/theme-particles.gif)
+
+  *Partikel auf den Dashboards zeigen* anhaken und eine Vorlage wählen (*Netz*,
+  *Sterne*, *Schnee*, *Blasen*, *Vielecke*) oder alles selbst einstellen:
+  Anzahl, Form oder eigenes Bild, Farben, Größe, Deckkraft, Verbindungslinien,
+  Geschwindigkeit, Richtung und was beim Zeigen oder beim Klick auf eine freie
+  Stelle passiert. Die Einstellungen sind dieselben wie bei der
+  Desktop-Ansicht, nur von Haus aus dezenter (20 % Deckkraft, der
+  Clip zeigt 10 %) und getrennt für Hell und Dunkel. Solange du diese Gruppe
+  bearbeitest, zeigt die Vorschau nur die oberen Karten – so siehst du jede
+  Änderung sofort; *Alle Elemente zeigen* holt den Rest zurück. Karten mit etwas Transparenz (*Cards › Card-Design*) lassen die
+  Partikel durchscheinen. Beim Scrollen bleiben sie stehen, auf anderen Seiten
+  laufen sie nicht. Auf schwachen Wandtablets weniger Partikel nehmen oder die
+  Linien ausschalten.
+
+  > **Die Partikel sind nicht Bestandteil des Themes.** Eingestellt werden sie
+  > auf der Seite *Theme*, aber ein Theme von Home Assistant kann nur Farben und
+  > andere Werte tragen, keine Animation. HA Style Hub zeichnet die Partikel auf
+  > den Dashboards, solange sein Theme aktiv ist. Deshalb fehlen sie im
+  > YAML-Export des Themes und das exportierte Theme zeigt ohne HA Style Hub keine
+  > Partikel. In der kompletten Konfiguration (*Export / Import*) sind sie
+  > enthalten.
+
+  Sie basieren auf
+  [particles.js](https://github.com/VincentGarreau/particles.js) von Vincent
+  Garreau, siehe [Credits](#credits).
+
   **Wohin das Bild kommt.** PNG, JPEG, GIF oder WebP bis 8 MB (geprüft wird der
   Inhalt, nicht der Dateiname; SVG wird abgelehnt, weil es Skripte enthalten
   kann). Die Datei landet als `ha_style_hub_media/background-<Hash>.<Endung>` im
@@ -1108,6 +1140,8 @@ Header bleiben unberührt.
 > müssen. Einstellungen, Dashboards, Automationen und Tools liegen
 > nebeneinander auf einem Desktop.
 
+![Desktop-Ansicht einschalten und nutzen: Startmenü, angedockte Fenster, Explorer und Tetris](img/de/desktop-demo.gif)
+
 Statt der Einstellungsseite ein Desktop wie am PC: Ein Klick auf
 *Einstellungen* in der Seitenleiste öffnet einen Desktop mit Taskleiste,
 Startmenü, Fenstern und Widgets. Die Seiten selbst bleiben die Seiten von
@@ -1132,7 +1166,11 @@ steht in Home Assistant und gilt für jeden Browser, der ihn nutzt.
   (führt zur Startseite; der nächste Klick auf *Einstellungen* bringt den
   Desktop zurück). Dunkel oder hell richtet sich nach Home Assistant.
   Anheften, Farben und die anderen Einträge des Rechtsklick-Menüs lassen das
-  Startmenü offen.
+  Startmenü offen. **Eigene Reihenfolge** (1.6.5): Ein Programm in seiner
+  Kategorie an einen anderen Platz ziehen - mit dem Finger erst lange drücken,
+  dann ziehen. Im Rechtsklick-Menü geht dasselbe mit *Reihenfolge* (an den
+  Anfang, ein Platz nach vorn, zurück zur Standard-Reihenfolge). *Kürzlich
+  genutzt* richtet sich immer nach der Nutzung.
 * **Offene Fenster bleiben gemerkt**: Wer den Desktop verlässt (oder die
   Seite neu lädt), findet beim nächsten Betreten dieselben Programme am
   selben Platz wieder - mit Größe, Lage, maximiert oder angedockt und der
@@ -1142,8 +1180,11 @@ steht in Home Assistant und gilt für jeden Browser, der ihn nutzt.
 * **Rechtsklick** (oder langes Drücken bei Touch) auf ein Programm:
   *Öffnen*, *In neuem Fenster öffnen*, *An Taskleiste anheften*, *Zum
   Desktop hinzufügen* und *Farbe des Symbols* - 12 Farben, damit wichtige
-  Programme leicht zu finden sind. Ein Rechtsklick auf den Desktop fügt ein Widget hinzu,
-  zeigt den Desktop oder schließt alle Fenster.
+  Programme leicht zu finden sind. Ein Rechtsklick auf den Desktop
+  führt zu *Widget hinzufügen*, *Neuer Ordner*, *Tools*, *Fenster* (Desktop
+  anzeigen, alle schließen) und *Desktop gestalten*. Seit 1.6.5 klappen
+  längere Listen wie in einem Betriebssystem als Untermenü neben dem Eintrag
+  auf - beim Darüberfahren, per Klick oder Tippen oder mit den Pfeiltasten.
 * **Fenster**: an der Titelleiste verschieben, an jedem Rand in der Größe
   ändern, minimieren, maximieren (auch per Doppelklick auf die Titelleiste);
   an den oberen Rand gezogen wird ein Fenster maximiert, an den linken oder
@@ -1151,7 +1192,12 @@ steht in Home Assistant und gilt für jeden Browser, der ihn nutzt.
 * **Taskleiste** (*HA-Settings › Desktop › Taskleiste*): unten oder oben,
   Programme links, mittig oder rechts, Höhe 36 bis 72 px (Symbole und Uhr
   rechts wachsen mit), eigene Farbe oder *Transparent*. Angeheftete Programme werden per Drag & Drop direkt in der
-  Taskleiste sortiert.
+  Taskleiste sortiert. Beim Zeigen auf ein Programm steht sein Name sofort da
+  und bei einem offenen Fenster dazu eine kleine **Vorschau** (1.6.5): Ein Klick
+  darauf holt das Fenster nach vorn, das Kreuz schließt es. Die Vorschau ist
+  eine Momentaufnahme des Fensters; bei Spielen, YouTube und Pixelshop zeigt
+  sie deren Symbol oder das Bild des Videos. *Vorschau der Fenster* schaltet
+  sie aus - der Name bleibt.
 * **Symbole auf dem Desktop** liegen in einem Raster; per Drag & Drop an einen
   anderen Platz ziehen - auf einem belegten Platz tauschen die beiden.
 * **Tools** (Startmenü › *Tools*):
@@ -1168,10 +1214,18 @@ steht in Home Assistant und gilt für jeden Browser, der ihn nutzt.
     Seite oder auf einem geöffneten Bild (ein Screenshot, eine Zeichnung oder
     ein Bild vom Rechner); gespeichert als PNG in *Medien › ha-style-hub* oder
     heruntergeladen. Klappt mit Maus, Stift und Finger.
+  * *Pixelshop* (1.6.5) - ein Bildeditor für alles, was über Draw hinausgeht:
+    Ebenen mit Deckkraft und Mischmodus, Auswahlen, Freistellen, Text, Formen,
+    Füllen, Filter, Rückgängig/Wiederholen und Export als PNG oder
+    JPG. Bilder vom Rechner kommen über das Menü oder per Drag & Drop hinein.
+    Er läuft abgeschottet in einer eigenen Sandbox, braucht kein Internet und
+    merkt sich Sprache, hellen oder dunklen Modus und die Einheit der Lineale
+    je Browser. Ist etwas noch nicht exportiert, fragt das Fenster vor dem
+    Schließen nach.
   * *Explorer* - ein Dateimanager im Stil des Explorers von Windows 11 für
     den Konfigurationsordner von Home Assistant. Weitere Speicherorte
-    (`media`, `addons`, `addon_configs`) und versteckte Dateien und Ordner wie
-    `.storage` schaltet man mit dem Zahnrad im Explorer oder unter
+    (`media`, `share`, `ssl` und eigene Ordner, siehe unten) und versteckte
+    Dateien und Ordner wie `.storage` schaltet man mit dem Zahnrad im Explorer oder unter
     *HA-Settings › Desktop › Explorer* dazu. Kopieren, Ausschneiden und
     Einfügen (auch Strg+C / Strg+X / Strg+V), Verschieben per Drag & Drop
     (Strg = kopieren), neuer Ordner oder neue Datei, Umbenennen (F2), Löschen
@@ -1191,10 +1245,85 @@ steht in Home Assistant und gilt für jeden Browser, der ihn nutzt.
     dem Explorer starten); ohne sie - oder bei Speicherorten, die die App
     nicht öffnen darf (Option `enforce_basepath`) - wird die Datei nur zum
     Lesen gezeigt. Den Explorer können nur Administratoren nutzen; Speicherorte
-    und versteckte Einträge prüft der Server bei jeder Anfrage. Der Explorer
-    sieht, was Home Assistant selbst sieht: Ob `/addons` und `/addon_configs`
-    da sind, hängt von der Installation ab - sonst sind sie als nicht
-    vorhanden markiert.
+    und versteckte Einträge prüft der Server bei jeder Anfrage.
+
+    | Speicherort | Was es ist | Ändern |
+    | --- | --- | --- |
+    | `config` | Konfiguration von Home Assistant - immer da | ja |
+    | `media` | Medienordner, auch Netzwerkspeicher der Art *Medien* | ja |
+    | `share` (1.6.5) | gemeinsamer Ordner für Apps, auch Netzwerkspeicher der Art *Freigabe* | ja |
+    | `ssl` (1.6.5) | Zertifikate und ihre Schlüssel | nur ansehen und herunterladen |
+    | eigene Ordner (1.6.5) | jeder Ordner, den du in `configuration.yaml` mit `allowlist_external_dirs` oder als weiteren Eintrag von `media_dirs` freigibst | ja |
+
+    Der Explorer sieht, was Home Assistant selbst sieht. Unter Home Assistant
+    OS sind das die ersten vier. `/addons` und `/addon_configs` werden dort
+    nicht an Home Assistant durchgereicht - sie stehen nur in Installationen
+    zur Wahl, in denen es sie gibt. Auch eigene Ordner muss Home Assistant
+    sehen können (im Container als Volume):
+
+    ```yaml
+    homeassistant:
+      allowlist_external_dirs:
+        - /mnt/nas
+    ```
+  * *Games* (1.6.5) - zwölf Spiele: Tetris, Defender,
+    Asteroids, Centipede, Pac-Man, Space Invaders, Snake, Mastermind,
+    Minesweeper, Frogger, 2048 und *SEKTOR NULL 3D*, ein 3D-Shooter in der
+    Polarstation (braucht WebGL 2, Tastatur und Maus und eine Grafikkarte, die
+    etwas kann). Im Fenster ein Spiel wählen, *Alle Spiele* führt zurück, die
+    Knöpfe rechts zeigen es im Vollbild oder starten es neu. Die Spiele laufen
+    abgeschottet in einer eigenen Sandbox - sie kommen nicht an Home
+    Assistant heran und laden nichts aus dem Internet. Die meisten lassen
+    sich mit Tastatur, Maus oder Finger spielen (Snake nur mit der Tastatur, SEKTOR
+    NULL 3D mit Tastatur und Maus).
+  * *YouTube* (1.6.5) - Videos suchen und in einem Fenster des Desktops
+    ansehen: oben einen Suchbegriff eingeben, ein Ergebnis anklicken und es
+    läuft direkt dort; der Pfeil führt zurück zu den Ergebnissen. Der Link zu
+    einem Video, Short, einer Playlist oder einem Kanal
+    geht auch - einfügen oder ins Fenster ziehen.
+    Favoriten und zuletzt angesehene Videos merkt sich Home Assistant je
+    Benutzer. Jeder Eintrag hat ein Kreuz zum Entfernen, *Verlauf löschen*
+    entfernt alle angesehenen Videos. Minimiert läuft der Ton weiter.
+
+    **Kanäle ohne API-Schlüssel.** Den Link eines Kanals einfügen
+    (`youtube.com/@name`, `/channel/…`, `/c/…`, `/user/…` oder nur `@name`): Er
+    zeigt die neuesten Videos und wird gemerkt. Die Übersicht zeigt dann deine
+    Kanäle und *Neu aus deinen Kanälen* - die neuesten Videos von allen,
+    frische mit *NEU* markiert. Bis zu 30 Kanäle je Benutzer; die Videos
+    stammen aus dem öffentlichen Feed, den YouTube für jeden Kanal anbietet
+    (die neuesten 15, höchstens alle 15 Minuten neu geholt).
+
+    **Suche einmalig einrichten.** Für die Suche verlangt YouTube einen eigenen
+    API-Schlüssel. Er ist kostenlos und erlaubt im Normalfall 100 Suchen am Tag
+    (*Mehr laden* zählt als eine). Die erste Suche - oder das Zahnrad im
+    Fenster - zeigt den Weg: in einem Google-Projekt die
+    [YouTube Data API v3](https://console.cloud.google.com/apis/library/youtube.googleapis.com)
+    aktivieren, unter
+    [Anmeldedaten](https://console.cloud.google.com/apis/credentials) einen
+    API-Schlüssel erstellen und einfügen. Den Schlüssel auf die *YouTube Data
+    API v3* beschränken, aber nicht auf Webseiten, denn die Anfrage stellt Home
+    Assistant selbst. Beim Speichern wird er geprüft, er gilt für alle Benutzer
+    der Installation und lässt sich dort wieder löschen. Ohne Schlüssel laufen
+    Links und Kanäle weiterhin und eine Suche lässt sich in einem neuen Tab
+    öffnen.
+
+    Sicherheit: Geladen wird nur der offizielle Player
+    (`youtube-nocookie.com/embed`), abgeschottet in einem Rahmen mit fremdem
+    Ursprung - er kommt weder an die Seite noch an die Anmeldung oder die Daten
+    von Home Assistant und kann sie nicht umleiten. Die Adresse entsteht nur
+    aus der geprüften ID; andere Webseiten lassen sich nicht öffnen. Die Suche
+    läuft auf dem Server: Der Schlüssel liegt in
+    `.storage/ha_style_hub.youtube`, geht nie an einen Browser und steht in
+    keinem Export; Ergebnisse werden nur als Text gezeigt. Auch Kanäle sucht der
+    Server: Er fragt nur feste Adressen von `www.youtube.com` - einmal die
+    öffentliche Seite des Kanals für seine ID, danach seinen Feed. YouTube erfährt die
+    Suchbegriffe und die Adresse deines Home Assistant (nur den Host, ohne
+    Pfad), weil der Player das verlangt. Videos, deren Einbettung gesperrt ist,
+    erscheinen nicht in der Suche; für Links dorthin gibt es *Auf YouTube
+    öffnen*.
+  * *Radio* (1.6.5) - öffnet den *Radio Browser* im Medienbrowser von Home
+    Assistant. Der Eintrag erscheint, wenn die Integration *Radio Browser*
+    eingerichtet ist.
 * **Ordner**: Rechtsklick auf den Desktop › *Neuer Ordner*. Ein Ordner
   bekommt Namen, Symbol und Farbe und nimmt Programme und Dateien auf.
   Programme zieht man auf den Ordner (oder Rechtsklick › *In Ordner legen*)
@@ -1207,7 +1336,8 @@ steht in Home Assistant und gilt für jeden Browser, der ihn nutzt.
 * **Neben der Uhr**: Benachrichtigungen, Updates, Reparaturen, Prozessor,
   Arbeitsspeicher, der Benutzer und ein Streifen, der den Desktop zeigt -
   dazu bis zu vier Entitäten. Ein Klick auf die Uhr öffnet einen Kalender.
-* **Widgets**: Systemmonitor, Updates, Reparaturen, Entitäten und eine Uhr -
+* **Widgets**: Systemmonitor, Updates, Reparaturen, Entitäten, Uhr und
+  Kameras -
   im Panel oder per Rechtsklick auf den Desktop hinzugefügt, an ihrer
   Titelzeile verschoben. Wie die Symbole liegen sie auf einem Raster und
   überlappen nie: Widgets stapeln sich in Spalten, beim Ziehen zeigt ein
@@ -1215,7 +1345,17 @@ steht in Home Assistant und gilt für jeden Browser, der ihn nutzt.
   (mehr Updates) oder wird es mit dem Pfeil in der Titelzeile eingeklappt,
   rücken die Widgets darunter mit. Alle Widgets nutzen dieselben Größen
   (*Klein*, *Mittel*, *Groß*, *Sehr groß*). Der Systemmonitor kann seinen
-  Verlauf ausblenden (Rechtsklick › *Verlauf anzeigen*).
+  Verlauf und den Balken des Speichers ausblenden (Rechtsklick › *Verlauf
+  und Balken anzeigen*).
+* **Kameras als Widget** (1.6.5): Rechtsklick auf den Desktop › *Widget
+  hinzufügen* › *Kamera* und eine deiner Kameras wählen - Reolink, ONVIF,
+  generisch … jede `camera`-Entität funktioniert. Das Bild läuft live im
+  Player von Home Assistant selbst: WebRTC, wenn Kamera und Home Assistant es
+  anbieten, sonst HLS oder MJPEG. Ein Klick auf das Bild öffnet die Kamera groß
+  in einem eigenen Fenster mit Ton-Regler und Vollbild. Im Rechtsklick-Menü des
+  Widgets wählst du eine andere Kamera oder wechselst vom Live-Video zu einem
+  Standbild alle 10 Sekunden (spart Daten und Strom). Ein eingeklapptes Widget
+  und ein minimiertes Fenster laden kein Video.
 * **Karten aus Home Assistant als Widgets**: Rechtsklick auf den Desktop ›
   *Widget hinzufügen* › *Karte aus Home Assistant …* öffnet das Kartenmenü
   von Home Assistant - dasselbe wie im Dashboard, eigene Karten aus HACS
@@ -1230,8 +1370,26 @@ steht in Home Assistant und gilt für jeden Browser, der ihn nutzt.
   Hintergrundbild (ein Pfad in Home Assistant wie `/local/wallpaper.jpg` oder
   eine `http(s)`-Adresse), das Home-Assistant-Logo in der Mitte und auf
   Wunsch die Seitenleiste von Home Assistant neben dem Desktop.
+* **Partikel** (1.6.5, *HA-Settings › Desktop › Partikel*): animierte Partikel
+  über der Hintergrundfarbe, dem Verlauf oder dem Hintergrundbild, unter
+  Symbolen, Widgets und Fenstern. Fünf Vorlagen - *Netz*, *Sterne*, *Schnee*,
+  *Blasen* und *Vielecke* - und jede Einstellung einzeln: Anzahl, Form (Kreis,
+  Quadrat, Dreieck, Vieleck, Stern oder eigenes Bild), Farbe oder zufällige
+  Farben, Größe, Deckkraft, Rand, Verbindungslinien, Geschwindigkeit, Richtung,
+  Verhalten am Rand und was beim Zeigen (verbinden, vergrößern, wegschieben)
+  oder beim Klick auf den freien Desktop passiert (hinzufügen, entfernen,
+  vergrößern, wegschieben). Die Vorschau im Panel zeigt es live. Sie pausieren,
+  solange ein maximiertes Fenster den Desktop verdeckt oder der Tab im
+  Hintergrund liegt und stehen still, wenn das System weniger Bewegung wünscht.
+  Die Partikel basieren auf
+  [particles.js](https://github.com/VincentGarreau/particles.js) von Vincent
+  Garreau, siehe [Credits](#credits).
 
 ![Startmenü](img/de/desktop-start.webp)
+
+| Partikel über dem Hintergrund | Vorschau eines Fensters in der Taskleiste |
+|---|---|
+| ![Desktop mit animierten Partikeln](img/de/desktop-particles.webp) | ![Vorschau eines Fensters über der Taskleiste](img/de/desktop-preview.webp) |
 
 ![Tools: Taschenrechner, Notizen und Screenshot](img/de/desktop-tools.webp)
 
@@ -1245,6 +1403,10 @@ steht in Home Assistant und gilt für jeden Browser, der ihn nutzt.
 
 ![Die Bildansicht des Explorers](img/de/desktop-viewer.webp)
 
+| Pixelshop | Games |
+|---|---|
+| ![Pixelshop - der Bildeditor des Desktops](img/de/desktop-pixelshop.webp) | ![Games auf dem Desktop](img/de/desktop-games.webp) |
+
 | Karten aus Home Assistant als Widgets | Kartenmenü und Karteneditor von Home Assistant |
 |---|---|
 | ![Thermostat-, Wetter- und Kachel-Karte auf dem Desktop](img/de/desktop-widgets.webp) | ![Karteneditor mit Vorschau, Titel und Breite](img/de/desktop-cards.webp) |
@@ -1252,6 +1414,10 @@ steht in Home Assistant und gilt für jeden Browser, der ihn nutzt.
 | Zwei Fenster nebeneinander | Rechtsklick: anheften, auf den Desktop, Farbe |
 |---|---|
 | ![Zwei Fenster an den Bildschirmhälften angedockt](img/de/desktop-windows.webp) | ![Kontextmenü eines Programms mit Symbolfarben](img/de/desktop-pin.webp) |
+
+| Kameras live auf dem Desktop | Untermenüs im Rechtsklick-Menü |
+|---|---|
+| ![Zwei Kamera-Widgets und eine Kamera im eigenen Fenster](img/de/desktop-camera.webp) | ![Rechtsklick-Menü mit den Untermenüs für Widgets und Kameras](img/de/desktop-menu.webp) |
 | **Heller Modus, Taskleiste oben, Verlauf und Kalender** | **HA-Settings › Desktop im Panel** |
 | ![Heller Desktop mit Taskleiste oben](img/de/desktop-light.webp) | ![Einstellungen der Desktop-Ansicht im Panel](img/de/panel-desktop.webp) |
 
@@ -1275,6 +1441,17 @@ Neuladen wieder im Originalzustand.
 ## Changelog
 
 Alle Änderungen jeder Version stehen ausführlich in [changelog_de.md](changelog_de.md) (englisch: [changelog.md](changelog.md)).
+
+## Credits
+
+* **[particles.js](https://github.com/VincentGarreau/particles.js)** von
+  **[Vincent Garreau](https://vincentgarreau.com)** (MIT-Lizenz) - die
+  animierten Partikel der Dashboards und des Desktops. HA Style Hub liefert eine
+  angepasste Fassung mit (`www/ha-style-hub-particles.js`, Lizenztext und Liste
+  der Änderungen stehen in der Datei). Vielen Dank für dieses tolle Projekt!
+* **[three.js](https://github.com/mrdoob/three.js)** (MIT-Lizenz) und
+  **[N8AO](https://github.com/N8python/n8ao)** (CC0) zeichnen *SEKTOR NULL 3D*;
+  die Schrift darin ist **Saira Condensed** (SIL Open Font License 1.1).
 
 ## Lizenz
 

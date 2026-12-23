@@ -7,7 +7,7 @@ from typing import Any, Final
 
 DOMAIN: Final = "ha_style_hub"
 NAME: Final = "HA Style Hub"
-VERSION: Final = "1.6.4"
+VERSION: Final = "1.6.5"
 
 # Storage
 STORAGE_KEY: Final = f"{DOMAIN}.config"
@@ -424,12 +424,45 @@ DEFAULT_SETTINGS: Final[dict[str, Any]] = {
     "desktop_taskbar_size": 48,
     "desktop_taskbar_background": "",
     "desktop_taskbar_transparent": False,
+    # 1.6.5: kleine Vorschau des Fensters beim Zeigen auf ein Programm.
+    "desktop_taskbar_preview": True,
     # Hintergrund des Desktops: Farbe oder Verlauf (leer = eigener Verlauf),
     # dazu auf Wunsch ein Bild (Pfad in Home Assistant oder http(s)).
     "desktop_background": "",
     # 1.6.4: zweite Farbe = Verlauf (Richtung in Grad), Logo in der Mitte.
     "desktop_background2": "",
     "desktop_background_angle": 135,
+    # 1.6.5: Partikel ueber Farbe oder Bild (particles.js von Vincent Garreau,
+    # MIT) - Farben leer = passend zum Hintergrund, Deckkraft in Prozent.
+    "desktop_particles": False,
+    "desktop_particles_number": 50,
+    "desktop_particles_color": "",
+    "desktop_particles_multicolor": False,
+    "desktop_particles_shape": "circle",
+    "desktop_particles_sides": 5,
+    "desktop_particles_image": "",
+    "desktop_particles_stroke_width": 0,
+    "desktop_particles_stroke_color": "",
+    "desktop_particles_size": 5,
+    "desktop_particles_size_random": True,
+    "desktop_particles_size_anim": False,
+    "desktop_particles_opacity": 50,
+    "desktop_particles_opacity_random": False,
+    "desktop_particles_opacity_anim": False,
+    "desktop_particles_lines": True,
+    "desktop_particles_line_distance": 150,
+    "desktop_particles_line_color": "",
+    "desktop_particles_line_opacity": 40,
+    "desktop_particles_line_width": 1,
+    "desktop_particles_move": True,
+    "desktop_particles_speed": 4,
+    "desktop_particles_direction": "none",
+    "desktop_particles_straight": False,
+    "desktop_particles_out_mode": "out",
+    "desktop_particles_attract": False,
+    "desktop_particles_hover": "repulse",
+    "desktop_particles_click": "push",
+    "desktop_particles_distance": 120,
     "desktop_logo": True,
     "desktop_image": "",
     # Seitenleiste von Home Assistant neben dem Desktop zeigen.
@@ -450,6 +483,9 @@ DEFAULT_SETTINGS: Final[dict[str, Any]] = {
     "desktop_icon_grid": {},
     # 1.6.4: eigene Farben der Programm-Symbole {Programm: "#rrggbb"}.
     "desktop_icon_colors": {},
+    # 1.6.5: eigene Reihenfolge im Startmenue {Kategorie: [Programme]}; was
+    # fehlt (neue Seiten), steht dahinter.
+    "desktop_start_order": {},
     # 1.6.4: Ordner des Desktops {id, name, icon, color, items (Programme)};
     # auf dem Desktop als "folder:<id>". Ihre Dateien liegen in den Medien
     # unter ha-style-hub/folders/<id>/.
@@ -470,7 +506,7 @@ DEFAULT_SETTINGS: Final[dict[str, Any]] = {
 DESKTOP_POSITIONS: Final = ("bottom", "top")
 DESKTOP_ALIGNS: Final = ("left", "center", "right")
 DESKTOP_TRAY: Final = ("notifications", "updates", "repairs", "cpu", "ram", "user", "peek")
-DESKTOP_WIDGET_TYPES: Final = ("system", "updates", "repairs", "entities", "clock", "card")
+DESKTOP_WIDGET_TYPES: Final = ("system", "updates", "repairs", "entities", "clock", "card", "camera")
 # 1.6.4: a card of Home Assistant as a widget - each card at most POPUP_CARD_MAX
 # bytes and all cards together at most DESKTOP_CARDS_MAX. Every widget may be
 # up to DESKTOP_CARD_WIDTH_MAX wide (one size scale for all widgets).
@@ -488,12 +524,18 @@ DESKTOP_SELF_KEYS: Final = (
     "desktop_widgets",
     "desktop_icon_grid",
     "desktop_icon_colors",
+    "desktop_start_order",
     "desktop_folders",
     "desktop_explorer_roots",
     "desktop_explorer_hidden",
 )
 #: 1.6.4: Speicherorte des Explorers, die man zu config dazuschalten kann.
-EXPLORER_EXTRA_ROOTS: Final = ("media", "addons", "addon_configs")
+EXPLORER_EXTRA_ROOTS: Final = ("media", "share", "ssl", "addons", "addon_configs")
+#: 1.6.5: nur ansehen und herunterladen (Zertifikate und ihre Schluessel).
+EXPLORER_READONLY_ROOTS: Final = ("ssl",)
+#: 1.6.5: Ordner, die in configuration.yaml freigegeben sind, als "dir_<hash>".
+EXPLORER_DIR_PATTERN: Final = r"dir_[0-9a-f]{8}"
+EXPLORER_DIRS_MAX: Final = 20
 #: 1.6.4: Ordner des Desktops.
 DESKTOP_FOLDERS_MAX: Final = 24
 DESKTOP_FOLDER_ITEMS_MAX: Final = 60
@@ -507,7 +549,30 @@ WS_TYPE_FOLDER_IMPORT: Final = f"{DOMAIN}/folder_import"
 WS_TYPE_FOLDER_RELEASE: Final = f"{DOMAIN}/folder_release"
 DESKTOP_COLORS_MAX: Final = 100
 #: 1.6.4: Tools des Desktops - stehen als "tool:<name>" in Taskleiste und Symbolen.
-DESKTOP_TOOLS: Final = ("calculator", "notes", "screenshot", "draw", "explorer")
+DESKTOP_TOOLS: Final = ("calculator", "notes", "screenshot", "draw", "explorer", "games", "youtube", "pixelshop")
+#: 1.6.5: Startmenue - Kategorien mit eigener Reihenfolge.
+DESKTOP_START_CATS: Final = ("settings", "system", "panels", "tools", "more")
+DESKTOP_START_MAX: Final = 120
+#: 1.6.5: Partikel - Zahlen (kleinster, groesster Wert) und Auswahl.
+DESKTOP_PARTICLES_RANGES: Final = {
+    "number": (1, 200),
+    "sides": (3, 12),
+    "stroke_width": (0, 10),
+    "size": (1, 60),
+    "opacity": (5, 100),
+    "line_distance": (20, 400),
+    "line_opacity": (5, 100),
+    "line_width": (1, 10),
+    "speed": (1, 20),
+    "distance": (30, 400),
+}
+DESKTOP_PARTICLES_CHOICES: Final = {
+    "shape": ("circle", "edge", "triangle", "polygon", "star", "image"),
+    "direction": ("none", "top", "top-right", "right", "bottom-right", "bottom", "bottom-left", "left", "top-left"),
+    "out_mode": ("out", "bounce"),
+    "hover": ("none", "grab", "bubble", "repulse"),
+    "click": ("none", "push", "remove", "bubble", "repulse"),
+}
 DESKTOP_GRID_MAX: Final = 60
 #: 1.6.4: Notizen (eigene Speicherdatei) und Screenshots (Medienordner).
 NOTES_STORAGE_KEY: Final = f"{DOMAIN}.notes"
@@ -1065,6 +1130,38 @@ THEME_EXTRAS: Final[dict[str, Any]] = {
     "dash_motion_color1": "",
     "dash_motion_color2": "",
     "dash_motion_color3": "",
+    # 1.6.5: Partikel ueber dem Hintergrund der Dashboards (particles.js von
+    # Vincent Garreau, MIT) - dieselben Werte wie desktop_particles_*, hier wie
+    # alle Zahlen des Themes als Text. Zeichnet der Injector.
+    "dash_particles": False,
+    "dash_particles_number": "50",
+    "dash_particles_color": "",
+    "dash_particles_multicolor": False,
+    "dash_particles_shape": "circle",
+    "dash_particles_sides": "5",
+    "dash_particles_image": "",
+    "dash_particles_stroke_width": "0",
+    "dash_particles_stroke_color": "",
+    "dash_particles_size": "5",
+    "dash_particles_size_random": True,
+    "dash_particles_size_anim": False,
+    "dash_particles_opacity": "20",
+    "dash_particles_opacity_random": False,
+    "dash_particles_opacity_anim": False,
+    "dash_particles_lines": True,
+    "dash_particles_line_distance": "150",
+    "dash_particles_line_color": "",
+    "dash_particles_line_opacity": "20",
+    "dash_particles_line_width": "1",
+    "dash_particles_move": True,
+    "dash_particles_speed": "3",
+    "dash_particles_direction": "none",
+    "dash_particles_straight": False,
+    "dash_particles_out_mode": "out",
+    "dash_particles_attract": False,
+    "dash_particles_hover": "repulse",
+    "dash_particles_click": "push",
+    "dash_particles_distance": "120",
     # 1.6.0: eigenen Hintergrund der Dashboards (--view-background) durch den
     # des Themes ersetzen - macht ebenfalls der Injector.
     "dash_override": False,

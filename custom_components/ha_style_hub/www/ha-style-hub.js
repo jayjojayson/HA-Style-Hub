@@ -1,6 +1,6 @@
 /*
  * HA Style Hub - ha-style-hub.js
- * Version: 1.6.4
+ * Version: 1.6.5
  *
  * Runtime patcher for the Home Assistant sidebar (ha-sidebar).
  *
@@ -26,7 +26,7 @@
 (() => {
   "use strict";
 
-  const VERSION = "1.6.4";
+  const VERSION = "1.6.5";
   const TAG = "[HA Style Hub]";
   // 1.6.4: Home Assistant in einem weiteren Fenster der Desktop-Ansicht
   // (iframe) - dort gibt es keinen zweiten Desktop.
@@ -37,7 +37,7 @@
       return false;
     }
   })();
-  const DESKTOP_URL = "/ha_style_hub-static/ha-style-hub-desktop.js?v=1.6.4";
+  const DESKTOP_URL = "/ha_style_hub-static/ha-style-hub-desktop.js?v=1.6.5";
 
   const EVENT_UPDATED = "ha_style_hub_updated";
   const WS_SUBSCRIBE = "ha_style_hub/subscribe";
@@ -174,6 +174,38 @@
     desktop_clock_seconds: false,
     desktop_pinned: ["/config/integrations", "/config/automation", "/config/areas", "/config/system"],
     desktop_icons: ["/config/integrations", "/config/automation", "/config/lovelace/dashboards", "/config/updates"],
+    // 1.6.5: Vorschau der Fenster, Reihenfolge im Startmenue, Partikel
+    desktop_taskbar_preview: true,
+    desktop_start_order: {},
+    desktop_particles: false,
+    desktop_particles_number: 50,
+    desktop_particles_color: "",
+    desktop_particles_multicolor: false,
+    desktop_particles_shape: "circle",
+    desktop_particles_sides: 5,
+    desktop_particles_image: "",
+    desktop_particles_stroke_width: 0,
+    desktop_particles_stroke_color: "",
+    desktop_particles_size: 5,
+    desktop_particles_size_random: true,
+    desktop_particles_size_anim: false,
+    desktop_particles_opacity: 50,
+    desktop_particles_opacity_random: false,
+    desktop_particles_opacity_anim: false,
+    desktop_particles_lines: true,
+    desktop_particles_line_distance: 150,
+    desktop_particles_line_color: "",
+    desktop_particles_line_opacity: 40,
+    desktop_particles_line_width: 1,
+    desktop_particles_move: true,
+    desktop_particles_speed: 4,
+    desktop_particles_direction: "none",
+    desktop_particles_straight: false,
+    desktop_particles_out_mode: "out",
+    desktop_particles_attract: false,
+    desktop_particles_hover: "repulse",
+    desktop_particles_click: "push",
+    desktop_particles_distance: 120,
     desktop_icon_grid: {},
     desktop_icon_colors: {},
     desktop_folders: [],
@@ -615,6 +647,8 @@
     out.desktop_icon_grid = grid && typeof grid === "object" && !Array.isArray(grid) ? JSON.parse(JSON.stringify(grid)) : {};
     const colors = settings && settings.desktop_icon_colors;
     out.desktop_icon_colors = colors && typeof colors === "object" && !Array.isArray(colors) ? JSON.parse(JSON.stringify(colors)) : {};
+    const order = settings && settings.desktop_start_order;
+    out.desktop_start_order = order && typeof order === "object" && !Array.isArray(order) ? JSON.parse(JSON.stringify(order)) : {};
     return out;
   };
   // Eine Liste von Pfaden innerhalb von Home Assistant, jeder einmal.
@@ -1516,6 +1550,19 @@
     colors: isObject(mode) ? [mode.dash_motion_color1, mode.dash_motion_color2, mode.dash_motion_color3] : [],
     override: isObject(mode) && mode.dash_override === true,
   });
+  /** 1.6.5: die Partikel eines Modus (dash_particles_*) oder null. */
+  const particlesOf = (mode) => {
+    if (!isObject(mode) || mode.dash_particles !== true) {
+      return null;
+    }
+    const out = {};
+    Object.keys(mode).forEach((key) => {
+      if (key.indexOf("dash_particles_") === 0) {
+        out[key] = mode[key];
+      }
+    });
+    return out;
+  };
   /**
    * 1.6.2: Hochgeladene Hintergrundbilder. Im Theme steht nur noch eine
    * Variable je Bild (--ha-style-hub-bg-<hash>); das Bild selbst gibt es nur
@@ -1524,6 +1571,7 @@
    */
   const MEDIA_NAME = /^\/ha_style_hub-media\/(background-([0-9a-f]{12})\.(?:png|jpg|gif|webp))$/;
   const MEDIA_SERVE = "/api/ha_style_hub/media";
+  const PARTICLES_URL = "/ha_style_hub-static/ha-style-hub-particles.js";
   const mediaVar = (name) => `--ha-style-hub-bg-${MEDIA_NAME.exec(name)[2]}`;
 
   /** 1.6.2: der schwebende App-Rahmen eines Modus. */
@@ -1550,6 +1598,11 @@
       motion: {
         dark: motionOf(theme.dark),
         light: motionOf(theme.light),
+      },
+      // 1.6.5: Partikel ueber dem Hintergrund der Dashboards
+      particles: {
+        dark: particlesOf(theme.dark),
+        light: particlesOf(theme.light),
       },
       // 1.6.2: die hochgeladenen Hintergrundbilder (Namen) - der Injector
       // laedt sie mit Anmeldung und setzt die Variablen, die im Theme stehen.
@@ -8709,6 +8762,91 @@
     }
 
     /**
+     * 1.6.5: Partikel ueber dem Hintergrund der Dashboards - particles.js von
+     * Vincent Garreau (MIT), angepasst in ha-style-hub-particles.js. Wie die
+     * Bewegung gehoeren sie zum Theme und zum Modus (Hell/Dunkel). Die Ebene
+     * liegt in <hui-view-container> zwischen Hintergrund und Karten; ihr Inhalt
+     * bleibt beim Scrollen stehen.
+     */
+    applyParticles(root) {
+      const hass = this.root && this.root.hass;
+      const container = root.querySelector("hui-view-container");
+      const mode = this.config.advanced.enabled !== false ? activeThemeMode(this.config, hass) : "";
+      const values = mode && ((this.config.theme || {}).particles || {})[mode];
+      const old = this.particles && this.particles.root === root ? this.particles : null;
+      if (this.particles && !old) {
+        // anderes Dashboard: das alte zeichnet nicht mehr
+        this.stopParticles();
+      }
+      if (!container || !values) {
+        this.stopParticles();
+        return;
+      }
+      const lib = window.__haStyleHubParticles;
+      if (!lib) {
+        // Erst laden, wenn jemand die Partikel wirklich nutzt
+        if (!this.particlesLoad) {
+          this.particlesLoad = import(`${PARTICLES_URL}?v=${VERSION}`)
+            .then(() => this.applyMotion(root.host && root.host.isConnected ? root : undefined))
+            .catch(() => null);
+        }
+        return;
+      }
+      const still = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+      const params = lib.params(values, { prefix: "dash_particles_", dark: mode === "dark", still });
+      const sig = JSON.stringify(params);
+      if (old && old.sig === sig && old.container === container) {
+        this.placeParticles();
+        return;
+      }
+      this.stopParticles();
+      const box = document.createElement("div");
+      box.setAttribute("data-sh-particles", "");
+      box.setAttribute("aria-hidden", "true");
+      box.style.cssText = "position:absolute;inset:0;z-index:-1;display:block;max-width:none;pointer-events:none";
+      const inner = document.createElement("div");
+      inner.style.cssText = "position:sticky;top:0;width:100%;height:min(100%, var(--hsd-h, 100vh))";
+      box.appendChild(inner);
+      this.particles = { root, container, box, sig, one: null, watch: null };
+      this.placeParticles();
+      // Home Assistant nimmt beim Wechsel der Ansicht das letzte Kind heraus
+      this.particles.watch = new MutationObserver(() => this.placeParticles());
+      this.particles.watch.observe(container, { childList: true });
+      this.particles.one = lib(inner, container, params, (event) =>
+        // Klicks auf Karten, Badges und Knoepfe zaehlen nicht
+        !event.composedPath().some((node, index, path) =>
+          index < path.indexOf(container) && node.localName && /^(a|button|input|ha-card|hui-card|hui-badge|ha-control-.*|ha-.*button|ha-assist-chip|hui-.*edit-mode)$/.test(node.localName))
+      );
+    }
+
+    /** Die Ebene gleich hinter den Hintergrund legen (nie ans Ende). */
+    placeParticles() {
+      const now = this.particles;
+      if (!now) {
+        return;
+      }
+      const back = now.container.querySelector(":scope > hui-view-background");
+      if (now.box.parentNode !== now.container || now.box.previousSibling !== back) {
+        now.container.insertBefore(now.box, back ? back.nextSibling : now.container.firstChild);
+      }
+    }
+
+    stopParticles() {
+      const now = this.particles;
+      this.particles = null;
+      if (!now) {
+        return;
+      }
+      if (now.watch) {
+        now.watch.disconnect();
+      }
+      if (now.one) {
+        now.one.destroy();
+      }
+      now.box.remove();
+    }
+
+    /**
      * 1.6.0: Bewegter Hintergrund. Haengt am Modus (Hell/Dunkel) und am
      * gewaehlten Theme - beides setzt Home Assistant als style am <html>.
      * Ein Beobachter dort schreibt die Regel nach jedem Wechsel neu.
@@ -8730,6 +8868,7 @@
       const enabled = this.config.advanced.enabled !== false;
       const css = enabled ? buildMotionCss(this.config, this.root && this.root.hass) : "";
       this.sheet(root, "motion").write(css);
+      this.applyParticles(root);
       // 1.6.2: Rahmen ohne Seitenleiste (Kiosk, "Seitenleiste immer
       // ausblenden"): Home Assistant rueckt die Ansicht links nur auf dem
       // Handy ein - mit Rahmen stuende sie sonst unter seinem Rand.

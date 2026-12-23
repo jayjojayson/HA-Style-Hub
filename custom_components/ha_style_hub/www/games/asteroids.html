@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+
+    <meta charset="UTF-8">
+<script>
+/* HA Style Hub 1.6.5: das Spiel laeuft abgeschottet im Desktop-Fenster - Meldungen
+   erscheinen im Spiel statt als Browser-Dialog, Neustarts brauchen keine Rueckfrage. */
+(function () {
+  function show(text) {
+    var box = document.createElement("div");
+    box.textContent = String(text == null ? "" : text);
+    box.style.cssText = "position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2147483647;max-width:84%;padding:18px 24px;border-radius:14px;background:rgba(15,17,23,.95);color:#fff;font:600 16px/1.45 system-ui,sans-serif;text-align:center;white-space:pre-line;box-shadow:0 12px 40px rgba(0,0,0,.6);cursor:pointer";
+    box.onclick = function () { box.remove(); };
+    (document.body || document.documentElement).appendChild(box);
+    setTimeout(function () { box.remove(); }, 4000);
+  }
+  window.alert = show;
+  window.confirm = function () { return true; };
+  window.prompt = function () { return null; };
+  var memory = {};
+  var store = {
+    getItem: function (k) { return Object.prototype.hasOwnProperty.call(memory, k) ? memory[k] : null; },
+    setItem: function (k, v) { memory[k] = String(v); },
+    removeItem: function (k) { delete memory[k]; },
+    clear: function () { memory = {}; },
+    key: function (i) { return Object.keys(memory)[i] || null; },
+    get length() { return Object.keys(memory).length; }
+  };
+  try { window.localStorage.getItem("x"); } catch (e) {
+    try { Object.defineProperty(window, "localStorage", { value: store, configurable: true }); } catch (e2) { /* egal */ }
+  }
+})();
+</script>
+    <title>HA Asteroids - Neon Edition</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <style>
+        :root {
+            --bg-color: #050507;
+            --ship-color: #03a9f4; /* Neon Blau */
+            --asteroid-color: #ffffff; /* Weißer Glow */
+            --asteroid-fill: #1a1a1a;   /* Dunkle Füllung */
+            --laser-color: #ff3d00;    /* Neon Rot */
+            --particle-color: #ffeb3b; /* Gelb für Trümmer */
+            --text-color: #ffffff;
+            --card-bg: #1c2028;
+            --border-radius: 12px;
+        }
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            font-family: 'Courier New', Courier, monospace;
+            overflow: hidden;
+            background: radial-gradient(circle at center, #1a1a22 0%, #050507 100%);
+        }
+        #header {
+            flex: 0 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 20px;
+            background: rgba(17, 17, 17, 0.9);
+            border-bottom: 2px solid #333;
+            z-index: 10;
+        }
+        #score-box { font-size: 1.2em; font-weight: bold; text-shadow: 0 0 5px var(--ship-color); }
+        #score { color: var(--ship-color); }
+
+        #game-container {
+            flex: 1 1 auto;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px;
+            min-height: 0;
+        }
+        canvas {
+            background: transparent;
+            border: 2px solid #333;
+            border-radius: var(--border-radius);
+            max-height: 100%;
+            max-width: 100%;
+            box-shadow: 0 0 15px rgba(3, 169, 244, 0.1);
+        }
+
+        #controls {
+            flex: 0 0 auto;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            padding: 15px;
+            max-width: 450px;
+            margin: 0 auto;
+            z-index: 10;
+        }
+        .btn {
+            background: var(--card-bg);
+            color: white;
+            border: 1px solid #444;
+            padding: 18px;
+            text-align: center;
+            border-radius: var(--border-radius);
+            font-size: 1.3em;
+            user-select: none;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+            transition: all 0.1s;
+        }
+        .btn:active { background: #333; transform: scale(0.98); }
+        .btn-move:active { background-color: #333; border-color: var(--ship-color); color: var(--ship-color); }
+        .btn-fire { background: var(--laser-color); border-color: #b71c1c; font-weight: bold; }
+        .btn-fire:active { background: #b71c1c; }
+
+        #reset-btn { background: none; border: 1px solid #444; color: white; cursor: pointer; border-radius: 4px; padding: 4px 10px; font-size: 0.8em; }
+        #reset-btn:hover { border-color: var(--danger-color); color: var(--danger-color); }
+
+        #game-over-msg {
+            position: absolute;
+            color: white;
+            font-size: 3em;
+            font-weight: bold;
+            text-align: center;
+            display: none;
+            text-shadow: 0 0 10px var(--laser-color);
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+    <div id="header">
+        <div id="score-box">SCORE: <span id="score">0</span></div>
+        <button id="reset-btn" onclick="confirmReset()">RESTART</button>
+    </div>
+    <div id="game-container">
+        <canvas id="asteroidsCanvas"></canvas>
+        <div id="game-over-msg">GAME OVER</div>
+    </div>
+    <div id="controls">
+        <div class="btn btn-move" onmousedown="rotateLeft()" onmouseup="stopRotate()" ontouchstart="rotateLeft()" ontouchend="stopRotate()">↺</div>
+        <div class="btn btn-move" onmousedown="thrust()" onmouseup="stopThrust()" ontouchstart="thrust()" ontouchend="stopThrust()">▲</div>
+        <div class="btn btn-move" onmousedown="rotateRight()" onmouseup="stopRotate()" ontouchstart="rotateRight()" ontouchend="stopRotate()">↻</div>
+        <div style="grid-column: span 3; display: flex; justify-content: center; margin-top: 5px;">
+            <div class="btn btn-fire" style="width: 100%;" onclick="fire()">FIRE</div>
+        </div>
+    </div>
+
+<script>
+    const canvas = document.getElementById('asteroidsCanvas');
+    const ctx = canvas.getContext('2d');
+    const scoreEl = document.getElementById('score');
+    const gameOverEl = document.getElementById('game-over-msg');
+
+    // Interne Auflösung festlegen
+    canvas.width = 600;
+    canvas.height = 600;
+
+    let score = 0;
+    let gameActive = true;
+    let frameCount = 0;
+
+    // Spielelemente
+    let ship = { x: 300, y: 300, r: 12, angle: -Math.PI/2, rot: 0, thrusting: false, velX: 0, velY: 0, blink: 0 };
+    let bullets = [];
+    let asteroids = [];
+    let particles = [];
+
+    // Sterne
+    let stars = Array.from({length: 50}, () => ({
+        x: Math.random() * 600,
+        y: Math.random() * 600,
+        s: Math.random() * 2 + 0.5,
+        v: Math.random() * 0.3 + 0.1
+    }));
+
+    // Hilfsfunktionen
+    function getCol(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+    function setGlow(color, blur) { ctx.shadowColor = color; ctx.shadowBlur = blur; }
+    function resetGlow() { ctx.shadowBlur = 0; }
+
+    function createExplosion(x, y, color, count=10, speed=3) {
+        for (let i = 0; i < count; i++) {
+            particles.push({
+                x: x, y: y,
+                velX: (Math.random() - 0.5) * speed * 2,
+                velY: (Math.random() - 0.5) * speed * 2,
+                r: Math.random() * 2 + 1,
+                life: Math.random() * 30 + 20,
+                color: color
+            });
+        }
+    }
+
+    function spawnAsteroid(x, y, radius, level = 3) {
+        const speed = (Math.random() * 1.5 + 0.5) * (4 - level);
+        const angle = Math.random() * Math.PI * 2;
+        const vert = Math.floor(Math.random() * 4 + 8); // 8-11 Ecken
+        let offsets = [];
+        for(let i=0; i<vert; i++) offsets.push(Math.random() * 0.3 + 0.85); // Weniger zerklüftet
+
+        asteroids.push({
+            x: x || Math.random() * canvas.width,
+            y: y || Math.random() * canvas.height,
+            velX: Math.cos(angle) * speed,
+            velY: Math.sin(angle) * speed,
+            r: radius || 45,
+            level: level,
+            vert: vert,
+            offsets: offsets,
+            rotSpeed: (Math.random() - 0.5) * 0.02,
+            angle: Math.random() * Math.PI * 2
+        });
+    }
+
+    // Initial asteroids
+    for(let i=0; i<4; i++) spawnAsteroid();
+
+    // --- Controls ---
+    function rotateLeft() { if(gameActive) ship.rot = -0.08; }
+    function rotateRight() { if(gameActive) ship.rot = 0.08; }
+    function stopRotate() { ship.rot = 0; }
+    function thrust() { if(gameActive) ship.thrusting = true; }
+    function stopThrust() { ship.thrusting = false; }
+    function fire() {
+        if(!gameActive) return;
+        bullets.push({
+            x: ship.x + Math.cos(ship.angle) * ship.r,
+            y: ship.y + Math.sin(ship.angle) * ship.r,
+            velX: Math.cos(ship.angle) * 8 + ship.velX, // Add ship velocity
+            velY: Math.sin(ship.angle) * 8 + ship.velY,
+            life: 55,
+            r: 2.5
+        });
+    }
+
+    // Tastatur
+    window.addEventListener('keydown', (e) => {
+        if(e.key === 'ArrowLeft') rotateLeft();
+        if(e.key === 'ArrowRight') rotateRight();
+        if(e.key === 'ArrowUp') thrust();
+        if(e.key === ' ') { e.preventDefault(); fire(); }
+    });
+    window.addEventListener('keyup', (e) => {
+        if(e.key === 'ArrowLeft' || e.key === 'ArrowRight') stopRotate();
+        if(e.key === 'ArrowUp') stopThrust();
+    });
+
+    // Screen Wrapping
+    function wrap(obj, margin = 0) {
+        if(obj.x < -margin) obj.x = canvas.width + margin;
+        if(obj.x > canvas.width + margin) obj.x = -margin;
+        if(obj.y < -margin) obj.y = canvas.height + margin;
+        if(obj.y > canvas.height + margin) obj.y = -margin;
+    }
+
+    // --- Game Logic ---
+    function gameOver() {
+        gameActive = false;
+        gameOverEl.style.display = 'block';
+        createExplosion(ship.x, ship.y, getCol('--ship-color'), 25, 4);
+        createExplosion(ship.x, ship.y, '#ff9800', 15, 6); // Feuer
+    }
+
+    function confirmReset() { if (score === 0 || confirm("Spiel neu starten?")) resetGame(); }
+
+    function resetGame() {
+        ship = { x: 300, y: 300, r: 12, angle: -Math.PI/2, rot: 0, thrusting: false, velX: 0, velY: 0, blink: 0 };
+        asteroids = [];
+        for(let i=0; i<4; i++) spawnAsteroid();
+        bullets = []; particles = [];
+        score = 0; scoreEl.innerText = score;
+        gameActive = true;
+        gameOverEl.style.display = 'none';
+    }
+
+    function update() {
+        frameCount++;
+
+        // Sterne
+        stars.forEach(s => { s.y += s.v; if (s.y > 600) s.y = 0; });
+
+        // Partikel
+        particles.forEach((p, i) => {
+            p.x += p.velX; p.y += p.velY;
+            p.life--;
+            p.velX *= 0.98; p.velY *= 0.98; // Reibung
+            if (p.life <= 0) particles.splice(i, 1);
+        });
+
+        if(!gameActive) return;
+
+        // Ship Physik
+        ship.angle += ship.rot;
+        if(ship.thrusting) {
+            ship.velX += Math.cos(ship.angle) * 0.18;
+            ship.velY += Math.sin(ship.angle) * 0.18;
+        } else {
+            ship.velX *= 0.985; ship.velY *= 0.985; // Leicht erhöhte Reibung
+        }
+        // Speed Limit
+        const speed = Math.hypot(ship.velX, ship.velY);
+        if(speed > 8) { ship.velX = (ship.velX/speed)*8; ship.velY = (ship.velY/speed)*8; }
+
+        ship.x += ship.velX; ship.y += ship.velY;
+        wrap(ship, ship.r);
+
+        // Bullets
+        bullets.forEach((b, i) => {
+            b.x += b.velX; b.y += b.velY;
+            b.life--;
+            wrap(b);
+            if(b.life <= 0) bullets.splice(i, 1);
+        });
+
+        // Asteroids
+        asteroids.forEach((a, ai) => {
+            a.x += a.velX; a.y += a.velY;
+            a.angle += a.rotSpeed;
+            wrap(a, a.r);
+
+            // Kollision Ship (Radius-basiert, leicht tolerant)
+            const dist = Math.hypot(ship.x - a.x, ship.y - a.y);
+            if(dist < a.r + ship.r - 4) gameOver();
+
+            // Kollision Bullets
+            bullets.forEach((b, bi) => {
+                const bDist = Math.hypot(b.x - a.x, b.y - a.y);
+                if(bDist < a.r + b.r) {
+                    createExplosion(a.x, a.y, getCol('--asteroid-color'), a.level*6, a.level*1.5);
+                    if(a.level > 1) {
+                        spawnAsteroid(a.x, a.y, a.r * 0.6, a.level - 1);
+                        spawnAsteroid(a.x, a.y, a.r * 0.6, a.level - 1);
+                    }
+                    asteroids.splice(ai, 1);
+                    bullets.splice(bi, 1);
+                    score += (4 - a.level) * 100;
+                    scoreEl.innerText = score;
+                }
+            });
+        });
+
+        // Respawn wenn zu wenige Asteroiden
+        if(asteroids.length < 3) spawnAsteroid();
+    }
+
+    // --- Rendering (PIXEL ART, GLOW, DETAILED) ---
+    function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height); // Hintergrund leeren (Gradient wird per CSS gemacht)
+
+        // Sterne (ohne Glow)
+        resetGlow();
+        ctx.fillStyle = 'rgba(255,255,255,0.7)';
+        stars.forEach(s => ctx.fillRect(s.x, s.y, s.s, s.s));
+
+        // Partikel (Neon Trümmer)
+        setGlow(getCol('--particle-color'), 5);
+        particles.forEach(p => {
+            ctx.fillStyle = p.color;
+            ctx.globalAlpha = p.life / 50; // Fade out
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI*2);
+            ctx.fill();
+        });
+        ctx.globalAlpha = 1; // Reset alpha
+
+        // Asteroids (Neon Weiß, Detailliert)
+        setGlow(getCol('--asteroid-color'), 8);
+        ctx.strokeStyle = getCol('--asteroid-color');
+        ctx.fillStyle = getCol('--asteroid-fill');
+        ctx.lineWidth = 2.5;
+
+        asteroids.forEach(a => {
+            ctx.save();
+            ctx.translate(a.x, a.y);
+            ctx.rotate(a.angle);
+
+            // Hauptform
+            ctx.beginPath();
+            for(let i=0; i<a.vert; i++) {
+                const ang = (i / a.vert) * Math.PI * 2;
+                const r = a.r * a.offsets[i];
+                const x = Math.cos(ang) * r;
+                const y = Math.sin(ang) * r;
+                if(i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+            }
+            ctx.closePath();
+            ctx.fill(); // Dunkel füllen
+            ctx.stroke(); // Neon Rand
+
+            // Interne Details (Krater/Linien)
+            ctx.lineWidth = 1;
+            ctx.strokeStyle = 'rgba(255,255,255,0.3)';
+            ctx.beginPath();
+            ctx.arc(-a.r/3, -a.r/4, a.r/5, 0, Math.PI*2);
+            ctx.moveTo(a.r/2, a.r/3);
+            ctx.lineTo(a.r/4, a.r/2);
+            ctx.stroke();
+
+            ctx.restore();
+        });
+
+        // Ship (Neon Blau, Animiert)
+        if(gameActive) {
+            setGlow(getCol('--ship-color'), 10);
+            ctx.save();
+            ctx.translate(ship.x, ship.y);
+            ctx.rotate(ship.angle);
+            ctx.strokeStyle = getCol('--ship-color');
+            ctx.lineWidth = 2.5;
+
+            // Schiffsform
+            ctx.beginPath();
+            ctx.moveTo(ship.r, 0); // Spitze
+            ctx.lineTo(-ship.r, -ship.r/1.3); // Hinten Links
+            ctx.lineTo(-ship.r * 0.6, 0); // Einbuchtung Hinten
+            ctx.lineTo(-ship.r, ship.r/1.3); // Hinten Rechts
+            ctx.closePath();
+            ctx.stroke();
+
+            // Cockpit Detail
+            ctx.fillStyle = 'white';
+            ctx.beginPath(); ctx.arc(ship.r*0.2, 0, 2, 0, Math.PI*2); ctx.fill();
+
+            // Triebwerk flamme (Neon Orange, Flackernd)
+            if(ship.thrusting && frameCount % 4 < 3) {
+                resetGlow();
+                setGlow('#ff9800', 10);
+                ctx.fillStyle = (frameCount % 2 === 0) ? '#ff9800' : '#f44336'; // Orange/Rot Wechsel
+                ctx.beginPath();
+                ctx.moveTo(-ship.r * 0.8, -3);
+                ctx.lineTo(-ship.r - 12 - Math.random()*5, 0); // Flackernde Spitze
+                ctx.lineTo(-ship.r * 0.8, 3);
+                ctx.closePath();
+                ctx.fill();
+            }
+            ctx.restore();
+        }
+
+        // Bullets (Neon Rot, Kreise)
+        resetGlow();
+        setGlow(getCol('--laser-color'), 10);
+        ctx.fillStyle = getCol('--laser-color');
+        bullets.forEach(b => {
+            ctx.beginPath();
+            ctx.arc(b.x, b.y, b.r, 0, Math.PI*2);
+            ctx.fill();
+            // Hellerer Kern
+            ctx.fillStyle = 'white';
+            ctx.beginPath(); ctx.arc(b.x, b.y, 1, 0, Math.PI*2); ctx.fill();
+            ctx.fillStyle = getCol('--laser-color'); // Reset
+        });
+        resetGlow();
+    }
+
+    // --- Main Loop ---
+    function loop() { update(); draw(); requestAnimationFrame(loop); }
+    resetGame();
+    loop();
+</script>
+</body>
+</html>

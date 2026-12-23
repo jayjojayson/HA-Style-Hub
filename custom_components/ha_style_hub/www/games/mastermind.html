@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+
+    <meta charset="UTF-8">
+<script>
+/* HA Style Hub 1.6.5: das Spiel laeuft abgeschottet im Desktop-Fenster - Meldungen
+   erscheinen im Spiel statt als Browser-Dialog, Neustarts brauchen keine Rueckfrage. */
+(function () {
+  function show(text) {
+    var box = document.createElement("div");
+    box.textContent = String(text == null ? "" : text);
+    box.style.cssText = "position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2147483647;max-width:84%;padding:18px 24px;border-radius:14px;background:rgba(15,17,23,.95);color:#fff;font:600 16px/1.45 system-ui,sans-serif;text-align:center;white-space:pre-line;box-shadow:0 12px 40px rgba(0,0,0,.6);cursor:pointer";
+    box.onclick = function () { box.remove(); };
+    (document.body || document.documentElement).appendChild(box);
+    setTimeout(function () { box.remove(); }, 4000);
+  }
+  window.alert = show;
+  window.confirm = function () { return true; };
+  window.prompt = function () { return null; };
+  var memory = {};
+  var store = {
+    getItem: function (k) { return Object.prototype.hasOwnProperty.call(memory, k) ? memory[k] : null; },
+    setItem: function (k, v) { memory[k] = String(v); },
+    removeItem: function (k) { delete memory[k]; },
+    clear: function () { memory = {}; },
+    key: function (i) { return Object.keys(memory)[i] || null; },
+    get length() { return Object.keys(memory).length; }
+  };
+  try { window.localStorage.getItem("x"); } catch (e) {
+    try { Object.defineProperty(window, "localStorage", { value: store, configurable: true }); } catch (e2) { /* egal */ }
+  }
+})();
+</script>
+    <title>HA Mastermind Pro - Deluxe Edition</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <style>
+        :root {
+            --primary-bg: #101216;
+            --card-bg: #1c2028;
+            --text-color: #e1e1e1;
+            --accent-color: #03a9f4;
+            --danger-color: #f44336;
+            --border-radius: 16px;
+            /* Neue 3D-Effekt Farben */
+            --peg-shadow: inset 0 -3px 5px rgba(0,0,0,0.5), inset 0 3px 5px rgba(255,255,255,0.2);
+            --board-shadow: 0 8px 20px rgba(0,0,0,0.5);
+        }
+
+        body {
+            background-color: var(--primary-bg);
+            color: var(--text-color);
+            font-family: 'Roboto', sans-serif;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        #header {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 20px;
+            background-color: var(--card-bg);
+            box-shadow: 0 3px 15px rgba(0,0,0,0.6);
+            box-sizing: border-box;
+            z-index: 10;
+        }
+
+        .header-left { display: flex; align-items: center; gap: 15px; }
+        h2 { margin: 0; font-size: 1.2em; color: var(--text-color); font-weight: 300; }
+        
+        #tries-counter {
+            background-color: #333;
+            color: var(--accent-color);
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: bold;
+            border: 1px solid #444;
+        }
+
+        #game-board {
+            flex: 1;
+            padding: 20px;
+            display: flex;
+            flex-direction: column-reverse; /* Neue Versuche unten */
+            gap: 10px;
+            width: 100%;
+            max-width: 360px;
+            overflow-y: auto;
+            background: linear-gradient(180deg, #14161a 0%, #101216 100%);
+            scrollbar-width: thin; /* Für Firefox */
+            scrollbar-color: #333 var(--primary-bg);
+        }
+        
+        /* Scrollbar Styling für Chrome/Edge/Safari */
+        #game-board::-webkit-scrollbar { width: 6px; }
+        #game-board::-webkit-scrollbar-track { background: var(--primary-bg); }
+        #game-board::-webkit-scrollbar-thumb { background-color: #333; border-radius: 3px; }
+
+        .row {
+            display: flex;
+            align-items: center;
+            background: rgba(28, 32, 40, 0.6);
+            padding: 10px;
+            border-radius: var(--border-radius);
+            gap: 12px;
+            border: 1px solid #2a2f38;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+            animation: slideIn 0.3s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .pegs { display: flex; gap: 10px; flex: 1; justify-content: space-around;}
+        
+        /* Basis-Styling für alle Stecker (3D Effekt) */
+        .peg {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: #2a2f38;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.6);
+            border: 2px solid #3a3f4a;
+            position: relative;
+            transition: all 0.2s ease;
+        }
+        
+        /* Glanzlicht-Effekt für farbige Stecker */
+        .peg::after {
+            content: '';
+            position: absolute;
+            top: 5px; left: 7px;
+            width: 8px; height: 8px;
+            background: rgba(255,255,255,0.3);
+            border-radius: 50%;
+            filter: blur(1px);
+        }
+
+        .hints {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 4px;
+            padding: 5px;
+            background: rgba(0,0,0,0.2);
+            border-radius: 8px;
+        }
+        .hint {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #2a2f38;
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.5);
+            border: 1px solid #3a3f4a;
+        }
+
+        #controls {
+            background: var(--card-bg);
+            padding: 15px 20px 20px 20px;
+            width: 100%;
+            max-width: 360px;
+            border-radius: var(--border-radius) var(--border-radius) 0 0;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            box-shadow: 0 -5px 15px rgba(0,0,0,0.5);
+            box-sizing: border-box;
+            border-top: 1px solid #2a2f38;
+        }
+
+        .color-picker {
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .picker-btn {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 3px solid transparent;
+            transition: transform 0.1s, border-color 0.2s;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.4);
+            position: relative;
+        }
+        
+        .picker-btn::after {
+            content: ''; position: absolute; top: 6px; left: 9px;
+            width: 10px; height: 10px; background: rgba(255,255,255,0.3);
+            border-radius: 50%; filter: blur(1px);
+        }
+
+        .picker-btn.active { border-color: white; transform: scale(1.15) translateY(-3px); }
+
+        #submit-btn {
+            background: linear-gradient(180deg, #03a9f4 0%, #0277bd 100%);
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 1em;
+            letter-spacing: 1px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+            transition: all 0.2s;
+        }
+
+        #submit-btn:disabled { 
+            background: #333; 
+            color: #666; 
+            box-shadow: none; 
+            cursor: not-allowed;
+            border: 1px solid #444;
+        }
+        #submit-btn:not(:disabled):active { transform: translateY(2px); box-shadow: 0 2px 4px rgba(0,0,0,0.3); }
+
+        /* Farb-Definitionen mit Farbverläufen für 3D Effekt */
+        .red { background: radial-gradient(circle at 30% 30%, #ff5252, #b71c1c); box-shadow: var(--peg-shadow); border-color: #b71c1c; }
+        .blue { background: radial-gradient(circle at 30% 30%, #448aff, #0d47a1); box-shadow: var(--peg-shadow); border-color: #0d47a1; }
+        .green { background: radial-gradient(circle at 30% 30%, #69f0ae, #1b5e20); box-shadow: var(--peg-shadow); border-color: #1b5e20; }
+        .yellow { background: radial-gradient(circle at 30% 30%, #ffff8d, #f57f17); box-shadow: var(--peg-shadow); border-color: #f57f17; }
+        .orange { background: radial-gradient(circle at 30% 30%, #ffab40, #e65100); box-shadow: var(--peg-shadow); border-color: #e65100; }
+        .purple { background: radial-gradient(circle at 30% 30%, #e040fb, #4a148c); box-shadow: var(--peg-shadow); border-color: #4a148c; }
+        
+        /* Hint Stecker */
+        .hint-black { background: radial-gradient(circle at 30% 30%, #fff, #bbb); border-color: #999; box-shadow: 0 0 5px rgba(255,255,255,0.5); } 
+        .hint-white { background: radial-gradient(circle at 30% 30%, #aaa, #555); border-color: #444; } 
+
+        #reset-btn {
+            background: rgba(244, 67, 54, 0.1);
+            border: 1px solid var(--danger-color);
+            color: var(--danger-color);
+            padding: 6px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 0.8em;
+            transition: background 0.2s;
+        }
+        #reset-btn:active { background: rgba(244, 67, 54, 0.3); }
+
+        /* Behebt Hover-Effekte auf Touchscreens */
+        @media (hover: hover) {
+            .picker-btn:hover:not(.active) { transform: scale(1.05); border-color: rgba(255,255,255,0.5); }
+        }
+    </style>
+</head>
+<body>
+
+<div id="header">
+    <div class="header-left">
+        <h2>Mastermind</h2>
+        <div id="tries-counter">Versuch: 0</div>
+    </div>
+    <button id="reset-btn" onclick="initGame()">NEU</button>
+</div>
+
+<div id="game-board"></div>
+
+<div id="controls">
+    <div class="color-picker" id="picker">
+        <div class="picker-btn red" onclick="selectColor(1)"></div>
+        <div class="picker-btn blue" onclick="selectColor(2)"></div>
+        <div class="picker-btn green" onclick="selectColor(3)"></div>
+        <div class="picker-btn yellow" onclick="selectColor(4)"></div>
+        <div class="picker-btn orange" onclick="selectColor(5)"></div>
+        <div class="picker-btn purple" onclick="selectColor(6)"></div>
+    </div>
+    
+    <div style="display: flex; gap: 10px; justify-content: center; background: rgba(0,0,0,0.2); padding: 10px; border-radius: 12px;" id="current-attempt">
+        <div class="peg" onclick="clearSlot(0)"></div>
+        <div class="peg" onclick="clearSlot(1)"></div>
+        <div class="peg" onclick="clearSlot(2)"></div>
+        <div class="peg" onclick="clearSlot(3)"></div>
+    </div>
+
+    <button id="submit-btn" onclick="checkGuess()" disabled>CODE PRÜFEN</button>
+</div>
+
+<script>
+    const COLORS = [null, 'red', 'blue', 'green', 'yellow', 'orange', 'purple'];
+    let secretCode = [];
+    let currentGuess = [0, 0, 0, 0];
+    let selectedColorIdx = 1;
+    let tries = 0;
+
+    function initGame() {
+        // Generiere Code
+        secretCode = Array.from({length: 4}, () => Math.floor(Math.random() * 6) + 1);
+        console.log("Cheat:", secretCode.map(c => COLORS[c]).join(', ')); // Zum Testen im Browser-Konsole
+
+        // Reset Variablen
+        tries = 0;
+        currentGuess = [0, 0, 0, 0];
+        
+        // UI aufräumen
+        document.getElementById('game-board').innerHTML = '';
+        document.getElementById('tries-counter').innerText = 'Versuch: 0';
+        updateCurrentDisplay();
+        selectColor(1);
+    }
+
+    function selectColor(idx) {
+        selectedColorIdx = idx;
+        const btns = document.querySelectorAll('.picker-btn');
+        btns.forEach((b, i) => b.classList.toggle('active', i === idx - 1));
+        
+        // Fülle den nächsten freien Slot automatisch
+        const freeSlot = currentGuess.indexOf(0);
+        if(freeSlot !== -1) {
+            currentGuess[freeSlot] = idx;
+            updateCurrentDisplay();
+        }
+    }
+
+    function clearSlot(i) {
+        currentGuess[i] = 0;
+        updateCurrentDisplay();
+    }
+
+    function updateCurrentDisplay() {
+        const slots = document.querySelectorAll('#current-attempt .peg');
+        slots.forEach((s, i) => {
+            // Entferne alte Farben, füge neue hinzu
+            s.className = 'peg ' + (COLORS[currentGuess[i]] || '');
+        });
+        // Button aktivieren wenn voll
+        document.getElementById('submit-btn').disabled = currentGuess.includes(0);
+    }
+
+    function checkGuess() {
+        tries++;
+        document.getElementById('tries-counter').innerText = 'Versuch: ' + tries;
+
+        let blacks = 0;
+        let whites = 0;
+        let tempCode = [...secretCode];
+        let tempGuess = [...currentGuess];
+
+        // 1. Schwarze Stecker (Position & Farbe korrekt)
+        for (let i = 0; i < 4; i++) {
+            if (tempGuess[i] === tempCode[i]) {
+                blacks++;
+                tempCode[i] = tempGuess[i] = -1; // Markieren als verarbeitet
+            }
+        }
+
+        // 2. Weiße Stecker (Nur Farbe korrekt)
+        for (let i = 0; i < 4; i++) {
+            if (tempGuess[i] !== -1) {
+                let matchIdx = tempCode.indexOf(tempGuess[i]);
+                if (matchIdx !== -1) {
+                    whites++;
+                    tempCode[matchIdx] = -1; // Markieren als verarbeitet
+                }
+            }
+        }
+
+        addBoardRow(currentGuess, blacks, whites);
+        
+        if (blacks === 4) {
+            setTimeout(() => {
+                alert(`🎉 Gewonnen! 🎉\nDu hast den Code in ${tries} Versuchen geknackt.`);
+                initGame();
+            }, 100);
+        } else {
+            // Reset Tipp-Zeile für nächsten Versuch
+            currentGuess = [0, 0, 0, 0];
+            updateCurrentDisplay();
+        }
+    }
+
+    function addBoardRow(guess, blacks, whites) {
+        const board = document.getElementById('game-board');
+        const row = document.createElement('div');
+        row.className = 'row';
+        
+        // Stecker
+        let pegsHTML = '<div class="pegs">';
+        guess.forEach(g => pegsHTML += `<div class="peg ${COLORS[g]}"></div>`);
+        pegsHTML += '</div>';
+
+        // Hinweise (immer 4 anzeigen, um Layout stabil zu halten)
+        let hintsHTML = '<div class="hints">';
+        for(let i=0; i<blacks; i++) hintsHTML += '<div class="hint hint-black"></div>';
+        for(let i=0; i<whites; i++) hintsHTML += '<div class="hint hint-white"></div>';
+        for(let i=0; i<(4-blacks-whites); i++) hintsHTML += '<div class="hint"></div>';
+        hintsHTML += '</div>';
+
+        row.innerHTML = pegsHTML + hintsHTML;
+        board.appendChild(row);
+        
+        // Automatisch zum neuesten Versuch scrollen
+        board.scrollTop = board.scrollHeight;
+    }
+
+    // Start
+    initGame();
+</script>
+
+</body>
+</html>

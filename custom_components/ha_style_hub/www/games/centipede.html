@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+
+    <meta charset="UTF-8">
+<script>
+/* HA Style Hub 1.6.5: das Spiel laeuft abgeschottet im Desktop-Fenster - Meldungen
+   erscheinen im Spiel statt als Browser-Dialog, Neustarts brauchen keine Rueckfrage. */
+(function () {
+  function show(text) {
+    var box = document.createElement("div");
+    box.textContent = String(text == null ? "" : text);
+    box.style.cssText = "position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2147483647;max-width:84%;padding:18px 24px;border-radius:14px;background:rgba(15,17,23,.95);color:#fff;font:600 16px/1.45 system-ui,sans-serif;text-align:center;white-space:pre-line;box-shadow:0 12px 40px rgba(0,0,0,.6);cursor:pointer";
+    box.onclick = function () { box.remove(); };
+    (document.body || document.documentElement).appendChild(box);
+    setTimeout(function () { box.remove(); }, 4000);
+  }
+  window.alert = show;
+  window.confirm = function () { return true; };
+  window.prompt = function () { return null; };
+  var memory = {};
+  var store = {
+    getItem: function (k) { return Object.prototype.hasOwnProperty.call(memory, k) ? memory[k] : null; },
+    setItem: function (k, v) { memory[k] = String(v); },
+    removeItem: function (k) { delete memory[k]; },
+    clear: function () { memory = {}; },
+    key: function (i) { return Object.keys(memory)[i] || null; },
+    get length() { return Object.keys(memory).length; }
+  };
+  try { window.localStorage.getItem("x"); } catch (e) {
+    try { Object.defineProperty(window, "localStorage", { value: store, configurable: true }); } catch (e2) { /* egal */ }
+  }
+})();
+</script>
+    <title>HA Centipede - Neon Vektor Edition</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <style>
+        :root {
+            --bg-color: #050507;
+            --grid-color: #1a1a22;
+            --card-bg: #1c2028;
+            --text-color: #ffffff;
+            --player-color: #03a9f4; /* Neon Blau */
+            --centipede-head: #ff00ff; /* Neon Magenta */
+            --centipede-body: #00ff00; /* Neon Grün */
+            --mushroom-color: #ffeb3b; /* Neon Gelb */
+            --bullet-color: #ffffff; /* Weißer Glow */
+            --particle-color: #ff5722; /* Neon Orange für Explosionen */
+            --border-radius: 12px;
+        }
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            font-family: 'Courier New', Courier, monospace;
+            overflow: hidden;
+            background: radial-gradient(circle at center, #1a1a22 0%, #050507 100%);
+        }
+        #header {
+            flex: 0 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 20px;
+            background: rgba(17, 17, 17, 0.9);
+            border-bottom: 2px solid #333;
+            z-index: 10;
+        }
+        #score-box { font-size: 1.2em; font-weight: bold; text-shadow: 0 0 5px var(--player-color); }
+        #score { color: var(--player-color); }
+
+        #game-container {
+            flex: 1 1 auto;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 5px;
+            min-height: 0;
+        }
+        canvas {
+            background: transparent;
+            max-height: 100%;
+            max-width: 100%;
+            border: 2px solid #333;
+            border-radius: var(--border-radius);
+            image-rendering: pixelated; /* Für scharfe Neon-Linien */
+            box-shadow: 0 0 15px rgba(0, 255, 0, 0.1);
+        }
+
+        #controls {
+            flex: 0 0 auto;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            padding: 15px;
+            max-width: 450px;
+            margin: 0 auto;
+            z-index: 10;
+        }
+        .btn {
+            background: var(--card-bg);
+            color: white;
+            border: 1px solid #444;
+            padding: 18px;
+            text-align: center;
+            border-radius: var(--border-radius);
+            font-size: 1.5em;
+            user-select: none;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+            transition: all 0.1s;
+        }
+        .btn:active { background: #333; transform: scale(0.98); }
+        .btn-move:active { background-color: #333; border-color: var(--player-color); color: var(--player-color); }
+        .btn-fire { background: var(--centipede-head); color: black; font-weight: bold; border-color: #c51162; grid-column: 2;}
+        .btn-fire:active { background: #c51162; }
+
+        #reset-btn { background: none; border: 1px solid #444; color: white; cursor: pointer; border-radius: 4px; padding: 4px 10px; font-size: 0.8em; }
+        #reset-btn:hover { border-color: #f44336; color: #f44336; }
+
+        #game-over-msg {
+            position: absolute;
+            color: white;
+            font-size: 3em;
+            font-weight: bold;
+            text-align: center;
+            display: none;
+            text-shadow: 0 0 10px #f44336;
+            pointer-events: none;
+            font-family: 'Courier New', Courier, monospace;
+        }
+    </style>
+</head>
+<body>
+    <div id="header">
+        <div id="score-box">SCORE: <span id="score">0000</span></div>
+        <button id="reset-btn" onclick="confirmReset()">RESET</button>
+    </div>
+    <div id="game-container">
+        <canvas id="centipedeCanvas"></canvas>
+        <div id="game-over-msg">GAME OVER</div>
+    </div>
+    <div id="controls">
+        <div class="btn btn-move" onmousedown="moveLeft()" onmouseup="stopMove()" ontouchstart="moveLeft()" ontouchend="stopMove()">◀</div>
+        <div class="btn btn-move" onmousedown="moveUp()" onmouseup="stopMove()" ontouchstart="moveUp()" ontouchend="stopMove()">▲</div>
+        <div class="btn btn-move" onmousedown="moveRight()" onmouseup="stopMove()" ontouchstart="moveRight()" ontouchend="stopMove()">▶</div>
+        <div style="grid-column: 1;"></div>
+        <div class="btn btn-move" onmousedown="moveDown()" onmouseup="stopMove()" ontouchstart="moveDown()" ontouchend="stopMove()">▼</div>
+        <div style="grid-column: 3;"></div>
+        <div style="grid-column: span 3; display: flex; justify-content: center; margin-top: 5px;">
+            <div class="btn btn-fire" style="width: 100%;" onclick="fire()">FIRE</div>
+        </div>
+    </div>
+
+<script>
+    const canvas = document.getElementById('centipedeCanvas');
+    const ctx = canvas.getContext('2d');
+    const scoreEl = document.getElementById('score');
+    const gameOverEl = document.getElementById('game-over-msg');
+
+    const GRID_SIZE = 20;
+    // Interne Auflösung festlegen
+    canvas.width = 400;
+    canvas.height = 500;
+
+    let score = 0;
+    let gameActive = true;
+    let frameCount = 0;
+
+    // Spielelemente
+    let mushrooms = [];
+    let bullets = [];
+    let segments = [];
+    let particles = [];
+    let player = { x: 200, y: 460, w: 16, h: 16, dx: 0, dy: 0 };
+
+    // Hintergrund Raster
+    let gridOffset = 0;
+
+    // Hilfsfunktionen
+    function getCol(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+    function setGlow(color, blur) { ctx.shadowColor = color; ctx.shadowBlur = blur; }
+    function resetGlow() { ctx.shadowBlur = 0; }
+
+    function checkCollision(rect1, rect2) {
+        return rect1.x < rect2.x + rect2.w && rect1.x + rect1.w > rect2.x && rect1.y < rect2.y + rect2.h && rect1.y + rect1.h > rect2.y;
+    }
+
+    function createExplosion(x, y, color, count=8) {
+        for (let i = 0; i < count; i++) {
+            particles.push({
+                x: x, y: y,
+                velX: (Math.random() - 0.5) * 4,
+                velY: (Math.random() - 0.5) * 4,
+                r: Math.random() * 2 + 1,
+                life: Math.random() * 20 + 15,
+                color: color
+            });
+        }
+    }
+
+    // --- Initialisierung ---
+    function initMushrooms() {
+        mushrooms = [];
+        const cols = canvas.width / GRID_SIZE;
+        const rows = (canvas.height - 120) / GRID_SIZE;
+        for (let i = 0; i < 45; i++) { // Mehr Pilze
+            let x, y;
+            do {
+                x = Math.floor(Math.random() * cols) * GRID_SIZE;
+                y = Math.floor(Math.random() * rows) * GRID_SIZE + 40;
+            } while (mushrooms.some(m => m.x === x && m.y === y));
+
+            mushrooms.push({ x, y, hp: 4 });
+        }
+    }
+
+    function spawnCentipede(length, y = 0) {
+        segments = [];
+        const startX = Math.floor(canvas.width / 2 / GRID_SIZE) * GRID_SIZE;
+        for (let i = 0; i < length; i++) {
+            segments.push({
+                x: startX + (i * GRID_SIZE),
+                y: y,
+                dirX: -1,
+                dirY: 1, // Startet nach unten
+                isHead: i === 0,
+                animOffset: Math.random() * 10
+            });
+        }
+    }
+
+    // --- Steuerung ---
+    function moveLeft() { if(gameActive) player.dx = -5; }
+    function moveRight() { if(gameActive) player.dx = 5; }
+    function moveUp() { if(gameActive) player.dy = -5; }
+    function moveDown() { if(gameActive) player.dy = 5; }
+    function stopMove() { player.dx = 0; player.dy = 0; }
+
+    function fire() {
+        if (gameActive && bullets.length < 3) {
+            bullets.push({ x: player.x + player.w / 2 - 1.5, y: player.y, w: 3, h: 12 });
+        }
+    }
+
+    // Tastatur
+    window.addEventListener('keydown', (e) => {
+        if (!gameActive) return;
+        if (e.key === 'ArrowLeft') moveLeft();
+        if (e.key === 'ArrowRight') moveRight();
+        if (e.key === 'ArrowUp') moveUp();
+        if (e.key === 'ArrowDown') moveDown();
+        if (e.key === ' ' || e.code === 'Space') { e.preventDefault(); fire(); }
+    });
+    window.addEventListener('keyup', stopMove);
+
+    // --- Game Status ---
+    function gameOver() {
+        gameActive = false;
+        gameOverEl.style.display = 'block';
+        createExplosion(player.x + player.w/2, player.y + player.h/2, getCol('--player-color'), 20);
+    }
+
+    function confirmReset() { if (score === 0 || confirm("Spiel neu starten?")) resetGame(); }
+
+    function resetGame() {
+        score = 0; scoreEl.innerText = '0000';
+        gameActive = true;
+        gameOverEl.style.display = 'none';
+        bullets = []; particles = [];
+        player.x = 200; player.y = 460; player.dx = 0; player.dy = 0;
+        initMushrooms();
+        spawnCentipede(12);
+    }
+
+    // --- Update Logik ---
+    function update() {
+        frameCount++;
+
+        // Hintergrund Raster bewegen
+        gridOffset = (gridOffset + 0.5) % GRID_SIZE;
+
+        // Partikel update
+        particles.forEach((p, i) => {
+            p.x += p.velX; p.y += p.velY;
+            p.life--;
+            if (p.life <= 0) particles.splice(i, 1);
+        });
+
+        if (!gameActive) return;
+
+        // Player Bewegung
+        player.x += player.dx;
+        player.y += player.dy;
+        // Begrenzung
+        player.x = Math.max(5, Math.min(canvas.width - player.w - 5, player.x));
+        player.y = Math.max(canvas.height - 120, Math.min(canvas.height - player.h - 10, player.y));
+
+        // Bullets
+        bullets.forEach((b, bi) => {
+            b.y -= 9;
+            if (b.y < 0) bullets.splice(bi, 1);
+
+            // Mush-Kollision
+            mushrooms.forEach((m, mi) => {
+                if (checkCollision(b, {x: m.x, y: m.y, w: GRID_SIZE, h: GRID_SIZE})) {
+                    m.hp--;
+                    bullets.splice(bi, 1);
+                    createExplosion(m.x + GRID_SIZE/2, m.y + GRID_SIZE/2, getCol('--mushroom-color'));
+                    if (m.hp <= 0) mushrooms.splice(mi, 1);
+                    score += 10; scoreEl.innerText = score.toString().padStart(4, '0');
+                }
+            });
+
+            // Segmente-Kollision
+            segments.forEach((s, si) => {
+                if (checkCollision(b, {x: s.x, y: s.y, w: GRID_SIZE, h: GRID_SIZE})) {
+                    // Pilz an der Stelle erstellen
+                    mushrooms.push({ x: Math.floor(s.x / GRID_SIZE) * GRID_SIZE, y: Math.floor(s.y / GRID_SIZE) * GRID_SIZE, hp: 4 });
+                    createExplosion(s.x + GRID_SIZE/2, s.y + GRID_SIZE/2, s.isHead ? getCol('--centipede-head') : getCol('--centipede-body'));
+                    segments.splice(si, 1);
+                    bullets.splice(bi, 1);
+                    score += s.isHead ? 100 : 50;
+                    scoreEl.innerText = score.toString().padStart(4, '0');
+                    // Neues Kopf-Segment bestimmen
+                    if (segments[si]) segments[si].isHead = true;
+                }
+            });
+        });
+
+        // Centipede Bewegung (Tick-basiert)
+        const moveTick = Math.max(2, 6 - Math.floor(score/5000)); // Wird schneller
+        if (frameCount % moveTick === 0) {
+            segments.forEach(s => {
+                // Horizontale Bewegung
+                let nextX = s.x + (s.dirX * GRID_SIZE);
+                let hitMush = mushrooms.some(m => checkCollision({x: nextX, y: s.y, w: GRID_SIZE, h: GRID_SIZE}, {x: m.x, y: m.y, w: GRID_SIZE, h: GRID_SIZE}));
+
+                if (nextX < 0 || nextX > canvas.width - GRID_SIZE || hitMush) {
+                    s.dirX *= -1; // Richtung ändern
+                    s.y += GRID_SIZE * s.dirY; // Eine Reihe runter (oder hoch)
+
+                    // Am unteren Rand umkehren
+                    if (s.y > canvas.height - GRID_SIZE - 20) {
+                        s.y = canvas.height - GRID_SIZE - 20;
+                        s.dirY = -1; // Bewege dich hoch
+                    }
+                    // Am oberen Rand der Player-Zone umkehren
+                    if (s.y < 20) {
+                        s.y = 20;
+                        s.dirY = 1; // Bewege dich runter
+                    }
+                } else {
+                    s.x = nextX;
+                }
+
+                // Player Kollision
+                if (checkCollision({x: s.x, y: s.y, w: GRID_SIZE, h: GRID_SIZE}, player)) gameOver();
+            });
+        }
+
+        // Neue Welle wenn Centipede zerstört
+        if (segments.length === 0) spawnCentipede(12 + Math.floor(score/10000));
+    }
+
+    // --- Draw Logik (NEON VECTOR STYLE) ---
+    function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height); // Hintergrund leeren (Gradient per CSS)
+
+        // Hintergrund Raster zeichnen
+        resetGlow();
+        ctx.strokeStyle = getCol('--grid-color'); ctx.lineWidth = 1;
+        for (let x = 0; x < canvas.width; x += GRID_SIZE) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke(); }
+        for (let y = gridOffset; y < canvas.height; y += GRID_SIZE) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke(); }
+
+        // Player Area Trennlinie
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.2)'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(0, canvas.height - 120); ctx.lineTo(canvas.width, canvas.height - 120); ctx.stroke();
+
+        // Partikel (Neon Trümmer)
+        particles.forEach(p => {
+            ctx.fillStyle = p.color;
+            ctx.globalAlpha = p.life / 30; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI*2); ctx.fill();
+        });
+        ctx.globalAlpha = 1; // Reset alpha
+
+        // Pilze (Neon Gelb, Vektor Form)
+        setGlow(getCol('--mushroom-color'), 10);
+        ctx.strokeStyle = getCol('--mushroom-color'); ctx.lineWidth = 2;
+        mushrooms.forEach(m => {
+            ctx.fillStyle = `rgba(26, 26, 26, ${m.hp / 4})`; // Füllung wird blasser
+            ctx.beginPath();
+            // Hut
+            ctx.arc(m.x + GRID_SIZE/2, m.y + GRID_SIZE/2 - 2, GRID_SIZE/2 - 2, Math.PI, 0);
+            ctx.lineTo(m.x + GRID_SIZE - 4, m.y + GRID_SIZE - 6);
+            ctx.lineTo(m.x + 4, m.y + GRID_SIZE - 6);
+            ctx.closePath();
+            ctx.fill(); ctx.stroke();
+            // Stiel
+            ctx.fillStyle = getCol('--mushroom-color');
+            ctx.fillRect(m.x + GRID_SIZE/2 - 2, m.y + GRID_SIZE - 6, 4, 4);
+        });
+
+        // Player (Neon Blau, Dreieck)
+        setGlow(getCol('--player-color'), 12);
+        ctx.fillStyle = getCol('--player-color');
+        ctx.beginPath();
+        ctx.moveTo(player.x + player.w/2, player.y);
+        ctx.lineTo(player.x, player.y + player.h);
+        ctx.lineTo(player.x + player.w, player.y + player.h);
+        ctx.closePath(); ctx.fill();
+
+        // Bullets (Neon Weiß, Linien)
+        resetGlow();
+        setGlow(getCol('--bullet-color'), 8);
+        ctx.fillStyle = getCol('--bullet-color');
+        bullets.forEach(b => ctx.fillRect(b.x, b.y, b.w, b.h));
+
+        // Centipede (Neon Magenta/Grün, Vektor Segmente + Beine)
+        segments.forEach((s, i) => {
+            const col = s.isHead ? getCol('--centipede-head') : getCol('--centipede-body');
+            setGlow(col, 10);
+
+            // Segments-Kreis
+            ctx.fillStyle = col;
+            ctx.beginPath(); ctx.arc(s.x + GRID_SIZE/2, s.y + GRID_SIZE/2, GRID_SIZE/2 - 2, 0, Math.PI * 2); ctx.fill();
+
+            // Beine zeichnen (animiert)
+            const legAnim = Math.sin((frameCount + s.animOffset) * 0.5) * 3;
+            ctx.strokeStyle = col; ctx.lineWidth = 2; resetGlow(); // Beine ohne Glow für Schärfe
+
+            ctx.beginPath();
+            // Linke Beine
+            ctx.moveTo(s.x + 4, s.y + 6 + legAnim); ctx.lineTo(s.x - 2, s.y + 4 + legAnim);
+            ctx.moveTo(s.x + 4, s.y + 14 - legAnim); ctx.lineTo(s.x - 2, s.y + 16 - legAnim);
+            // Rechte Beine
+            ctx.moveTo(s.x + GRID_SIZE - 4, s.y + 6 + legAnim); ctx.lineTo(s.x + GRID_SIZE + 2, s.y + 4 + legAnim);
+            ctx.moveTo(s.x + GRID_SIZE - 4, s.y + 14 - legAnim); ctx.lineTo(s.x + GRID_SIZE + 2, s.y + 16 - legAnim);
+            ctx.stroke();
+
+            // Kopf-Details (Augen)
+            if (s.isHead) {
+                setGlow('white', 8);
+                ctx.fillStyle = 'white';
+                ctx.beginPath(); ctx.arc(s.x + GRID_SIZE/2 - 4, s.y + GRID_SIZE/2 - 2, 2, 0, Math.PI*2); ctx.fill();
+                ctx.beginPath(); ctx.arc(s.x + GRID_SIZE/2 + 4, s.y + GRID_SIZE/2 - 2, 2, 0, Math.PI*2); ctx.fill();
+            }
+        });
+        resetGlow();
+    }
+
+    // --- Main Loop ---
+    function loop() { update(); draw(); requestAnimationFrame(loop); }
+    resetGame();
+    loop();
+</script>
+</body>
+</html>

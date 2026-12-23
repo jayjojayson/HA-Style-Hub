@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+
+    <meta charset="UTF-8">
+<script>
+/* HA Style Hub 1.6.5: das Spiel laeuft abgeschottet im Desktop-Fenster - Meldungen
+   erscheinen im Spiel statt als Browser-Dialog, Neustarts brauchen keine Rueckfrage. */
+(function () {
+  function show(text) {
+    var box = document.createElement("div");
+    box.textContent = String(text == null ? "" : text);
+    box.style.cssText = "position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2147483647;max-width:84%;padding:18px 24px;border-radius:14px;background:rgba(15,17,23,.95);color:#fff;font:600 16px/1.45 system-ui,sans-serif;text-align:center;white-space:pre-line;box-shadow:0 12px 40px rgba(0,0,0,.6);cursor:pointer";
+    box.onclick = function () { box.remove(); };
+    (document.body || document.documentElement).appendChild(box);
+    setTimeout(function () { box.remove(); }, 4000);
+  }
+  window.alert = show;
+  window.confirm = function () { return true; };
+  window.prompt = function () { return null; };
+  var memory = {};
+  var store = {
+    getItem: function (k) { return Object.prototype.hasOwnProperty.call(memory, k) ? memory[k] : null; },
+    setItem: function (k, v) { memory[k] = String(v); },
+    removeItem: function (k) { delete memory[k]; },
+    clear: function () { memory = {}; },
+    key: function (i) { return Object.keys(memory)[i] || null; },
+    get length() { return Object.keys(memory).length; }
+  };
+  try { window.localStorage.getItem("x"); } catch (e) {
+    try { Object.defineProperty(window, "localStorage", { value: store, configurable: true }); } catch (e2) { /* egal */ }
+  }
+})();
+</script>
+    <title>HA 2048 Deluxe</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <style>
+        :root {
+            --primary-bg: #101216;
+            --card-bg: #1c2028;
+            --text-color: #e1e1e1;
+            --accent-color: #03a9f4;
+            --grid-bg: #2a2f38;
+            --tile-empty: rgba(238, 228, 218, 0.08);
+            --tile-shadow: 0 4px 8px rgba(0,0,0,0.3);
+            --tile-inner-shadow: inset 0 -3px 5px rgba(0,0,0,0.3), inset 0 3px 5px rgba(255,255,255,0.1);
+        }
+
+        body {
+            background-color: var(--primary-bg);
+            color: var(--text-color);
+            font-family: 'Roboto', sans-serif;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+            touch-action: none; /* Verhindert Scrollen beim Wischen */
+        }
+
+        #header {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 20px;
+            background-color: var(--card-bg);
+            box-shadow: 0 3px 15px rgba(0,0,0,0.6);
+            box-sizing: border-box;
+            z-index: 10;
+        }
+
+        .header-left { display: flex; align-items: center; gap: 15px; }
+        h2 { margin: 0; font-size: 1.2em; color: var(--text-color); font-weight: 300; }
+
+        .score-container {
+            background: #333;
+            padding: 6px 18px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.9em;
+            border: 1px solid #444;
+        }
+        .score-container span { color: var(--accent-color); }
+
+        #game-container {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            background: linear-gradient(180deg, #14161a 0%, #101216 100%);
+        }
+
+        #grid {
+            width: 330px;
+            height: 330px;
+            background-color: var(--grid-bg);
+            border-radius: 16px;
+            padding: 12px;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            grid-template-rows: repeat(4, 1fr);
+            gap: 12px;
+            position: relative;
+            box-shadow: inset 0 4px 10px rgba(0,0,0,0.5), 0 10px 30px rgba(0,0,0,0.5);
+            box-sizing: border-box;
+        }
+
+        .tile {
+            width: 100%;
+            height: 100%;
+            background: var(--tile-empty);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.6em;
+            font-weight: bold;
+            color: #f9f6f2;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Glanzlicht-Effekt für farbige Kacheln */
+        .tile::after {
+            content: '';
+            position: absolute;
+            top: 5px; left: 7px;
+            width: 10px; height: 10px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 50%;
+            filter: blur(1px);
+        }
+        .tile:not([class*="tile-"])::after { display: none; } /* Verstecke Glanz auf leeren Kacheln */
+
+
+        /* Neue Animationen */
+        @keyframes popIn {
+            0% { transform: scale(0.5); opacity: 0; }
+            80% { transform: scale(1.1); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        @keyframes merge {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.15); }
+            100% { transform: scale(1); }
+        }
+
+        .tile-new { animation: popIn 0.2s ease-out; }
+        .tile-merged { animation: merge 0.2s ease-in-out; }
+
+        /* Aufgehübschte Kachel-Farben mit Radial-Gradients */
+        .tile-2 { background: radial-gradient(circle at 30% 30%, #eee4da, #dccfbf); color: #776e65; box-shadow: var(--tile-shadow), var(--tile-inner-shadow); border: 1px solid #dccfbf;}
+        .tile-4 { background: radial-gradient(circle at 30% 30%, #ede0c8, #d9c8aa); color: #776e65; box-shadow: var(--tile-shadow), var(--tile-inner-shadow); border: 1px solid #d9c8aa;}
+        .tile-8 { background: radial-gradient(circle at 30% 30%, #f2b179, #bf7a4a); box-shadow: var(--tile-shadow), var(--tile-inner-shadow); border: 1px solid #bf7a4a;}
+        .tile-16 { background: radial-gradient(circle at 30% 30%, #f59563, #bf6739); box-shadow: var(--tile-shadow), var(--tile-inner-shadow); border: 1px solid #bf6739;}
+        .tile-32 { background: radial-gradient(circle at 30% 30%, #f67c5f, #bf4d30); box-shadow: var(--tile-shadow), var(--tile-inner-shadow); border: 1px solid #bf4d30;}
+        .tile-64 { background: radial-gradient(circle at 30% 30%, #f65e3b, #bf2d0a); box-shadow: var(--tile-shadow), var(--tile-inner-shadow); border: 1px solid #bf2d0a;}
+        .tile-128 { background: radial-gradient(circle at 30% 30%, #edcf72, #bfa02a); font-size: 1.4em; box-shadow: 0 0 15px #edcf72, var(--tile-inner-shadow); border: 1px solid #bfa02a;}
+        .tile-256 { background: radial-gradient(circle at 30% 30%, #edcc61, #bf9c20); font-size: 1.4em; box-shadow: 0 0 20px #edcc61, var(--tile-inner-shadow); border: 1px solid #bf9c20;}
+        .tile-512 { background: radial-gradient(circle at 30% 30%, #edc850, #bf9815); font-size: 1.4em; box-shadow: 0 0 25px #edc850, var(--tile-inner-shadow); border: 1px solid #bf9815;}
+        .tile-1024 { background: radial-gradient(circle at 30% 30%, #edc53f, #bf940a); font-size: 1.2em; box-shadow: 0 0 30px #edc53f, var(--tile-inner-shadow); border: 1px solid #bf940a;}
+        .tile-2048 { background: radial-gradient(circle at 30% 30%, #edc22e, #bf8f00); font-size: 1.2em; box-shadow: 0 0 40px #edc22e, var(--tile-inner-shadow); border: 1px solid #bf8f00;}
+
+        #reset-btn {
+            background: rgba(3, 169, 244, 0.1);
+            border: 1px solid var(--accent-color);
+            color: var(--accent-color);
+            padding: 6px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 0.85em;
+            transition: background 0.2s;
+        }
+        #reset-btn:active { background: rgba(3, 169, 244, 0.3); }
+
+        #instructions {
+            padding: 10px 0 25px 0;
+            font-size: 0.8em;
+            color: #666;
+            text-align: center;
+            background-color: var(--primary-bg);
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+
+<div id="header">
+    <div class="header-left">
+        <h2>2048 Deluxe</h2>
+        <div class="score-container">Score: <span id="score">0</span></div>
+    </div>
+    <button id="reset-btn" onclick="initGame()">NEU</button>
+</div>
+
+<div id="game-container">
+    <div id="grid"></div>
+</div>
+
+<div id="instructions">
+    Wische zum Bewegen oder nutze die Pfeiltasten
+</div>
+
+<script>
+    let grid = [];
+    let score = 0;
+    const size = 4;
+    let newTilePos = null; // Position der neu hinzugefügten Kachel
+    let mergedTilesPos = []; // Positionen der verschmolzenen Kacheln
+
+    function initGame() {
+        score = 0;
+        document.getElementById('score').innerText = score;
+        grid = Array(size).fill().map(() => Array(size).fill(0));
+        mergedTilesPos = [];
+        addRandomTile();
+        addRandomTile();
+        updateBoard(true); // true = Initialisierung, keine Animationen
+    }
+
+    function addRandomTile() {
+        let emptyTiles = [];
+        for (let r = 0; r < size; r++) {
+            for (let c = 0; c < size; c++) {
+                if (grid[r][c] === 0) emptyTiles.push({r, c});
+            }
+        }
+        if (emptyTiles.length > 0) {
+            let {r, c} = emptyTiles[Math.floor(Math.random() * emptyTiles.length)];
+            grid[r][c] = Math.random() < 0.9 ? 2 : 4;
+            newTilePos = {r, c}; // Merke Position für Animation
+        }
+    }
+
+    function updateBoard(isInit = false) {
+        const gridElement = document.getElementById('grid');
+        gridElement.innerHTML = '';
+        for (let r = 0; r < size; r++) {
+            for (let c = 0; c < size; c++) {
+                const tileValue = grid[r][c];
+                const tile = document.createElement('div');
+                
+                let classes = ['tile'];
+                if (tileValue) {
+                    classes.push(`tile-${tileValue}`);
+                    
+                    // Animationen hinzufügen (nicht bei Initialisierung)
+                    if (!isInit) {
+                        if (newTilePos && newTilePos.r === r && newTilePos.c === c) {
+                            classes.push('tile-new');
+                        }
+                        // Prüfe ob Kachel verschmolzen ist
+                        if (mergedTilesPos.some(pos => pos.r === r && pos.c === c)) {
+                            classes.push('tile-merged');
+                        }
+                    }
+                }
+                tile.className = classes.join(' ');
+                tile.innerText = tileValue || '';
+                gridElement.appendChild(tile);
+            }
+        }
+        // Reset Hilfsvariablen für Animationen
+        newTilePos = null;
+    }
+
+    function move(direction) {
+        let hasChanged = false;
+        let newGrid = JSON.parse(JSON.stringify(grid));
+        mergedTilesPos = []; // Reset verschmolzene Positionen für diesen Zug
+
+        const isVertical = direction === 'up' || direction === 'down';
+        const isForward = direction === 'right' || direction === 'down';
+
+        for (let i = 0; i < size; i++) {
+            let line = [];
+            for (let j = 0; j < size; j++) {
+                let val = isVertical ? newGrid[j][i] : newGrid[i][j];
+                if (val !== 0) line.push(val);
+            }
+
+            if (isForward) line.reverse();
+            
+            // Kombinieren
+            for (let j = 0; j < line.length - 1; j++) {
+                if (line[j] === line[j+1]) {
+                    line[j] *= 2;
+                    score += line[j];
+                    line.splice(j + 1, 1);
+                    
+                    // Merke Position der Verschmelzung (relativ zur Linie)
+                    let posInLine = isForward ? (size - 1 - j) : j;
+                    mergedTilesPos.push(isVertical ? {r: posInLine, c: i} : {r: i, c: posInLine});
+                }
+            }
+
+            while (line.length < size) line.push(0);
+            if (isForward) line.reverse();
+
+            for (let j = 0; j < size; j++) {
+                let currentVal = isVertical ? newGrid[j][i] : newGrid[i][j];
+                if (currentVal !== line[j]) hasChanged = true;
+                if (isVertical) newGrid[j][i] = line[j];
+                else newGrid[i][j] = line[j];
+            }
+        }
+
+        if (hasChanged) {
+            grid = newGrid;
+            addRandomTile();
+            updateBoard();
+            document.getElementById('score').innerText = score;
+            checkGameOver();
+        }
+    }
+
+    function checkGameOver() {
+        let canMove = false;
+        for (let r = 0; r < size; r++) {
+            for (let c = 0; c < size; c++) {
+                if (grid[r][c] === 0) canMove = true;
+                if (c < size - 1 && grid[r][c] === grid[r][c+1]) canMove = true;
+                if (r < size - 1 && grid[r][c] === grid[r+1][c]) canMove = true;
+            }
+        }
+        if (!canMove) {
+            setTimeout(() => {
+                alert("Spiel vorbei! Score: " + score);
+            }, 300);
+        }
+    }
+
+    // Tastatur
+    document.addEventListener('keydown', e => {
+        if (e.key === 'ArrowUp') { e.preventDefault(); move('up'); }
+        if (e.key === 'ArrowDown') { e.preventDefault(); move('down'); }
+        if (e.key === 'ArrowLeft') { e.preventDefault(); move('left'); }
+        if (e.key === 'ArrowRight') { e.preventDefault(); move('right'); }
+    });
+
+    // Touch/Wischen
+    let touchStartX, touchStartY;
+    document.addEventListener('touchstart', e => {
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+    });
+
+    document.addEventListener('touchend', e => {
+        let diffX = e.changedTouches[0].clientX - touchStartX;
+        let diffY = e.changedTouches[0].clientY - touchStartY;
+        // Mindestdistanz für Wischgeste
+        if (Math.abs(diffX) > 30 || Math.abs(diffY) > 30) {
+            if (Math.abs(diffX) > Math.abs(diffY)) {
+                move(diffX > 0 ? 'right' : 'left');
+            } else {
+                move(diffY > 0 ? 'down' : 'up');
+            }
+        }
+    });
+
+    initGame();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+
+    <meta charset="UTF-8">
+<script>
+/* HA Style Hub 1.6.5: das Spiel laeuft abgeschottet im Desktop-Fenster - Meldungen
+   erscheinen im Spiel statt als Browser-Dialog, Neustarts brauchen keine Rueckfrage. */
+(function () {
+  function show(text) {
+    var box = document.createElement("div");
+    box.textContent = String(text == null ? "" : text);
+    box.style.cssText = "position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2147483647;max-width:84%;padding:18px 24px;border-radius:14px;background:rgba(15,17,23,.95);color:#fff;font:600 16px/1.45 system-ui,sans-serif;text-align:center;white-space:pre-line;box-shadow:0 12px 40px rgba(0,0,0,.6);cursor:pointer";
+    box.onclick = function () { box.remove(); };
+    (document.body || document.documentElement).appendChild(box);
+    setTimeout(function () { box.remove(); }, 4000);
+  }
+  window.alert = show;
+  window.confirm = function () { return true; };
+  window.prompt = function () { return null; };
+  var memory = {};
+  var store = {
+    getItem: function (k) { return Object.prototype.hasOwnProperty.call(memory, k) ? memory[k] : null; },
+    setItem: function (k, v) { memory[k] = String(v); },
+    removeItem: function (k) { delete memory[k]; },
+    clear: function () { memory = {}; },
+    key: function (i) { return Object.keys(memory)[i] || null; },
+    get length() { return Object.keys(memory).length; }
+  };
+  try { window.localStorage.getItem("x"); } catch (e) {
+    try { Object.defineProperty(window, "localStorage", { value: store, configurable: true }); } catch (e2) { /* egal */ }
+  }
+})();
+</script>
+    <title>HA Minesweeper Pro</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <style>
+        :root {
+            --primary-bg: #101216;
+            --card-bg: #1c2028;
+            --text-color: #e1e1e1;
+            --accent-color: #03a9f4;
+            --danger-color: #f44336;
+            --border-radius: 12px;
+            --tile-unopened: linear-gradient(145deg, #2c323a, #1a1e24);
+            --tile-opened: #14171c;
+        }
+
+        body {
+            background-color: var(--primary-bg);
+            color: var(--text-color);
+            font-family: 'Roboto', sans-serif;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        #header {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 15px;
+            background-color: var(--card-bg);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.5);
+            box-sizing: border-box;
+            z-index: 10;
+        }
+
+        .stats { display: flex; gap: 15px; font-weight: bold; font-size: 0.9em; }
+        .stats span { color: var(--accent-color); }
+
+        #game-container {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        #grid {
+            display: grid;
+            grid-template-columns: repeat(10, 30px);
+            grid-template-rows: repeat(10, 30px);
+            gap: 4px;
+            background: #000;
+            padding: 6px;
+            border-radius: 8px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        .tile {
+            width: 30px;
+            height: 30px;
+            background: var(--tile-unopened);
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.1em;
+            cursor: pointer;
+            user-select: none;
+            box-shadow: 1px 1px 3px rgba(0,0,0,0.3);
+            transition: transform 0.1s;
+        }
+
+        .tile.opened {
+            background: var(--tile-opened);
+            box-shadow: inset 1px 1px 4px rgba(0,0,0,0.8);
+            cursor: default;
+        }
+
+        .tile.mine { background: var(--danger-color); }
+        .tile.flag { color: #ffeb3b; }
+
+        /* Zahlenfarben */
+        .n1 { color: #2196f3; } .n2 { color: #4caf50; } .n3 { color: #f44336; }
+        .n4 { color: #9c27b0; } .n5 { color: #ff9800; }
+
+        #controls {
+            width: 100%;
+            max-width: 350px;
+            padding: 15px;
+            background: var(--card-bg);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            border-radius: 20px 20px 0 0;
+            box-shadow: 0 -5px 15px rgba(0,0,0,0.3);
+        }
+
+        .mode-switch {
+            display: flex;
+            background: #101216;
+            border-radius: 10px;
+            padding: 4px;
+            gap: 4px;
+        }
+
+        .mode-btn {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            background: transparent;
+            color: #666;
+            border-radius: 7px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.2s;
+        }
+
+        .mode-btn.active {
+            background: var(--accent-color);
+            color: white;
+        }
+
+        #reset-btn {
+            background: transparent;
+            border: 1px solid var(--danger-color);
+            color: var(--danger-color);
+            padding: 5px 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+<div id="header">
+    <div class="stats">
+        <div>Minen: <span id="mine-count">15</span></div>
+        <div>Zeit: <span id="timer">0</span></div>
+    </div>
+    <button id="reset-btn" onclick="initGame()">NEU</button>
+</div>
+
+<div id="game-container">
+    <div id="grid"></div>
+</div>
+
+<div id="controls">
+    <div class="mode-switch">
+        <button id="btn-dig" class="mode-btn active" onclick="setMode('dig')">⛏ AUFDECKEN</button>
+        <button id="btn-flag" class="mode-btn" onclick="setMode('flag')">🚩 FLAGGE</button>
+    </div>
+</div>
+
+<script>
+    const size = 10;
+    const mineCount = 15;
+    let grid = [];
+    let gameActive = true;
+    let mode = 'dig'; // 'dig' oder 'flag'
+    let timerInterval;
+    let seconds = 0;
+
+    function initGame() {
+        gameActive = true;
+        seconds = 0;
+        clearInterval(timerInterval);
+        document.getElementById('timer').innerText = '0';
+        document.getElementById('mine-count').innerText = mineCount;
+        setMode('dig');
+        createGrid();
+        startTimer();
+    }
+
+    function setMode(newMode) {
+        mode = newMode;
+        document.getElementById('btn-dig').classList.toggle('active', mode === 'dig');
+        document.getElementById('btn-flag').classList.toggle('active', mode === 'flag');
+    }
+
+    function startTimer() {
+        timerInterval = setInterval(() => {
+            seconds++;
+            document.getElementById('timer').innerText = seconds;
+        }, 1000);
+    }
+
+    function createGrid() {
+        const gridElement = document.getElementById('grid');
+        gridElement.innerHTML = '';
+        grid = [];
+
+        // 1. Array füllen
+        for (let y = 0; y < size; y++) {
+            grid[y] = [];
+            for (let x = 0; x < size; x++) {
+                grid[y][x] = { x, y, mine: false, opened: false, flagged: false, count: 0 };
+            }
+        }
+
+        // 2. Minen platzieren
+        let placed = 0;
+        while (placed < mineCount) {
+            let rx = Math.floor(Math.random() * size);
+            let ry = Math.floor(Math.random() * size);
+            if (!grid[ry][rx].mine) {
+                grid[ry][rx].mine = true;
+                placed++;
+            }
+        }
+
+        // 3. Nachbarn zählen
+        for (let y = 0; y < size; y++) {
+            for (let x = 0; x < size; x++) {
+                if (grid[y][x].mine) continue;
+                let count = 0;
+                for (let dy = -1; dy <= 1; dy++) {
+                    for (let dx = -1; dx <= 1; dx++) {
+                        if (grid[y + dy] && grid[y + dy][x + dx] && grid[y + dy][x + dx].mine) count++;
+                    }
+                }
+                grid[y][x].count = count;
+            }
+        }
+
+        // 4. DOM Elemente erstellen
+        for (let y = 0; y < size; y++) {
+            for (let x = 0; x < size; x++) {
+                const tile = document.createElement('div');
+                tile.className = 'tile';
+                tile.id = `tile-${x}-${y}`;
+                tile.onclick = () => handleAction(x, y);
+                tile.oncontextmenu = (e) => { e.preventDefault(); handleAction(x, y, true); };
+                gridElement.appendChild(tile);
+            }
+        }
+    }
+
+    function handleAction(x, y, forceFlag = false) {
+        if (!gameActive) return;
+        const cell = grid[y][x];
+        if (cell.opened) return;
+
+        if (mode === 'flag' || forceFlag) {
+            cell.flagged = !cell.flagged;
+            document.getElementById(`tile-${x}-${y}`).innerText = cell.flagged ? '🚩' : '';
+            updateMineCount();
+        } else {
+            if (cell.flagged) return;
+            reveal(x, y);
+        }
+    }
+
+    function updateMineCount() {
+        const flagged = grid.flat().filter(c => c.flagged).length;
+        document.getElementById('mine-count').innerText = mineCount - flagged;
+    }
+
+    function reveal(x, y) {
+        const cell = grid[y][x];
+        if (cell.opened || cell.flagged) return;
+
+        cell.opened = true;
+        const el = document.getElementById(`tile-${x}-${y}`);
+        el.classList.add('opened');
+
+        if (cell.mine) {
+            gameOver(false);
+            return;
+        }
+
+        if (cell.count > 0) {
+            el.innerText = cell.count;
+            el.classList.add('n' + cell.count);
+        } else {
+            // Leeres Feld -> Flut-Algorithmus
+            for (let dy = -1; dy <= 1; dy++) {
+                for (let dx = -1; dx <= 1; dx++) {
+                    if (grid[y + dy] && grid[y + dy][x + dx]) reveal(x + dx, y + dy);
+                }
+            }
+        }
+
+        checkWin();
+    }
+
+    function checkWin() {
+        const allSafeOpened = grid.flat().every(c => c.mine || c.opened);
+        if (allSafeOpened) gameOver(true);
+    }
+
+    function gameOver(win) {
+        gameActive = false;
+        clearInterval(timerInterval);
+        
+        // Alle Minen zeigen
+        grid.flat().forEach(c => {
+            if (c.mine) {
+                const el = document.getElementById(`tile-${c.x}-${c.y}`);
+                el.classList.add('mine');
+                el.innerText = '💣';
+            }
+        });
+
+        setTimeout(() => {
+            alert(win ? "🎉 Gratulation! Alles sicher." : "💥 BOOM! Spiel vorbei.");
+        }, 100);
+    }
+
+    initGame();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+
+    <meta charset="UTF-8">
+<script>
+/* HA Style Hub 1.6.5: das Spiel laeuft abgeschottet im Desktop-Fenster - Meldungen
+   erscheinen im Spiel statt als Browser-Dialog, Neustarts brauchen keine Rueckfrage. */
+(function () {
+  function show(text) {
+    var box = document.createElement("div");
+    box.textContent = String(text == null ? "" : text);
+    box.style.cssText = "position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2147483647;max-width:84%;padding:18px 24px;border-radius:14px;background:rgba(15,17,23,.95);color:#fff;font:600 16px/1.45 system-ui,sans-serif;text-align:center;white-space:pre-line;box-shadow:0 12px 40px rgba(0,0,0,.6);cursor:pointer";
+    box.onclick = function () { box.remove(); };
+    (document.body || document.documentElement).appendChild(box);
+    setTimeout(function () { box.remove(); }, 4000);
+  }
+  window.alert = show;
+  window.confirm = function () { return true; };
+  window.prompt = function () { return null; };
+  var memory = {};
+  var store = {
+    getItem: function (k) { return Object.prototype.hasOwnProperty.call(memory, k) ? memory[k] : null; },
+    setItem: function (k, v) { memory[k] = String(v); },
+    removeItem: function (k) { delete memory[k]; },
+    clear: function () { memory = {}; },
+    key: function (i) { return Object.keys(memory)[i] || null; },
+    get length() { return Object.keys(memory).length; }
+  };
+  try { window.localStorage.getItem("x"); } catch (e) {
+    try { Object.defineProperty(window, "localStorage", { value: store, configurable: true }); } catch (e2) { /* egal */ }
+  }
+})();
+</script>
+    <title>HA Space Invaders - Full Lockdown</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <style>
+        :root {
+            --primary-bg: #050507;
+            --card-bg: #1c2028;
+            --invader-color: #00ff00;
+            --player-color: #03a9f4;
+            --bunker-color: #4caf50;
+            --danger-color: #f44336;
+            --bullet-color: #ffffff;
+            --text-color: #ffffff;
+            --border-radius: 12px;
+        }
+
+        /* ABSOLUTER SCROLL-STOPP */
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden !important;
+            position: fixed; /* Verankert das Fenster */
+            touch-action: none; /* Blockiert Browser-Gesten wie Pinch-to-zoom */
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        body {
+            background-color: var(--primary-bg);
+            color: var(--text-color);
+            font-family: 'Courier New', Courier, monospace;
+            display: flex;
+            flex-direction: column;
+            background: radial-gradient(circle at center, #1a1a22 0%, #050507 100%);
+        }
+
+        #header {
+            flex: 0 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 20px;
+            background: rgba(17, 17, 17, 0.9);
+            border-bottom: 2px solid #333;
+        }
+
+        #score-box { font-size: 1.2em; font-weight: bold; text-shadow: 0 0 5px var(--player-color); }
+        #score { color: var(--player-color); }
+
+        #game-container {
+            flex: 1 1 auto;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            touch-action: none;
+        }
+
+        canvas {
+            background: transparent;
+            max-width: 100%;
+            max-height: 100%;
+            border: 2px solid #333;
+            border-radius: var(--border-radius);
+            image-rendering: pixelated;
+        }
+
+        #controls {
+            flex: 0 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 12px;
+            padding: 15px;
+            max-width: 450px;
+            margin: 0 auto;
+            touch-action: none;
+        }
+
+        .btn {
+            background: var(--card-bg);
+            color: white;
+            border: 1px solid #444;
+            padding: 20px;
+            text-align: center;
+            border-radius: var(--border-radius);
+            font-size: 1.8em;
+            cursor: pointer;
+            touch-action: none; /* Wichtig für HA App */
+        }
+
+        .btn:active { background: #333; }
+        .btn-fire { background: var(--invader-color); color: black; }
+
+        #game-over-msg {
+            position: absolute;
+            color: white;
+            font-size: 3em;
+            font-weight: bold;
+            display: none;
+            text-shadow: 0 0 10px var(--danger-color);
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body onclick="void(0)"> <div id="header">
+        <div id="score-box">SCORE: <span id="score">0000</span></div>
+        <button id="reset-btn" style="background:none; border:1px solid #444; color:white; padding:5px 10px;" onclick="resetGame()">RESET</button>
+    </div>
+    <div id="game-container">
+        <canvas id="invadersCanvas"></canvas>
+        <div id="game-over-msg">GAME OVER</div>
+    </div>
+    <div id="controls">
+        <div class="btn" ontouchstart="moveLeft(event)" onmousedown="moveLeft(event)" ontouchend="stopMove(event)" onmouseup="stopMove(event)">◀</div>
+        <div class="btn btn-fire" ontouchstart="fire(event)" onmousedown="fire(event)">FIRE</div>
+        <div class="btn" ontouchstart="moveRight(event)" onmousedown="moveRight(event)" ontouchend="stopMove(event)" onmouseup="stopMove(event)">▶</div>
+    </div>
+
+<script>
+    const canvas = document.getElementById('invadersCanvas');
+    const ctx = canvas.getContext('2d');
+    const scoreEl = document.getElementById('score');
+    const gameOverEl = document.getElementById('game-over-msg');
+
+    canvas.width = 400;
+    canvas.height = 500;
+
+    let score = 0, gameActive = true, frameCount = 0;
+    const player = { x: 180, y: 460, w: 32, h: 16, dx: 0 };
+    let bullets = [], invaderBullets = [], invaders = [], bunkers = [], particles = [];
+    let stars = Array.from({length: 30}, () => ({x: Math.random()*400, y: Math.random()*500, s: Math.random()*1.5 + 0.5, v: Math.random()*0.5 + 0.2}));
+    let invaderDirection = 1, invaderSpeed = 0.5;
+
+    const invaderSprites = {
+        squid: [[0,0,1,1,0,0], [0,1,1,1,1,0], [1,1,2,2,1,1], [1,1,1,1,1,1], [0,1,0,0,1,0], [1,0,1,1,0,1]],
+        crab: [[0,0,1,0,0,0,0,1,0,0], [1,0,0,1,0,0,1,0,0,1], [1,0,1,1,1,1,1,1,0,1], [1,1,1,2,1,1,2,1,1,1], [1,1,1,1,1,1,1,1,1,1], [0,0,1,0,0,0,0,1,0,0], [0,1,0,0,1,1,0,0,1,0], [1,0,1,0,0,0,0,1,0,1]],
+        octopus: [[0,0,0,1,1,1,1,0,0,0], [0,1,1,1,1,1,1,1,1,0], [1,1,1,1,1,1,1,1,1,1], [1,1,2,2,1,1,2,2,1,1], [1,1,1,1,1,1,1,1,1,1], [0,0,1,0,1,1,0,1,0,0], [0,1,0,1,0,0,1,0,1,0], [0,0,1,0,0,0,0,1,0,0]]
+    };
+
+    function getCol(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+    function checkCollision(r1, r2) { return r1.x < r2.x + r2.w && r1.x + r1.w > r2.x && r1.y < r2.y + r2.h && r1.y + r1.h > r2.y; }
+
+    function createExplosion(x, y, color) {
+        for (let i = 0; i < 8; i++) particles.push({ x, y, dx: (Math.random()-0.5)*4, dy: (Math.random()-0.5)*4, s: Math.random()*3+1, life: 30, color });
+    }
+
+    // --- STEUERUNG FIX ---
+    function preventAll(e) {
+        if (e) {
+            if (e.cancelable) e.preventDefault();
+            e.stopPropagation(); // Verhindert, dass HA das Event merkt
+        }
+    }
+
+    function moveLeft(e) { preventAll(e); if(gameActive) player.dx = -4.5; }
+    function moveRight(e) { preventAll(e); if(gameActive) player.dx = 4.5; }
+    function stopMove(e) { preventAll(e); player.dx = 0; }
+    function fire(e) {
+        preventAll(e);
+        if (bullets.length < 2 && gameActive) bullets.push({ x: player.x + 14.5, y: player.y, w: 3, h: 12 });
+    }
+
+    // TASTATUR FIX
+    window.addEventListener('keydown', (e) => {
+        if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", " ", "Space"].includes(e.key)) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+        if (e.key === 'ArrowLeft') player.dx = -4.5;
+        if (e.key === 'ArrowRight') player.dx = 4.5;
+        if (e.key === ' ' || e.code === 'Space') fire();
+    }, { passive: false });
+
+    window.addEventListener('keyup', (e) => {
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') player.dx = 0;
+    });
+
+    // VERHINDERT DAS SCROLLEN BEIM WISCHEN (WICHTIG FÜR MOBILE)
+    window.addEventListener('touchmove', (e) => {
+        if (e.cancelable) e.preventDefault();
+    }, { passive: false });
+
+    function initBunkers() {
+        bunkers = [];
+        for (let i = 0; i < 4; i++) {
+            for (let r = 0; r < 6; r++) {
+                for (let c = 0; c < 12; c++) {
+                    if ((r === 0 && (c < 3 || c > 8)) || (r === 1 && (c < 1 || c > 10))) continue;
+                    bunkers.push({ x: 40 + (i * 95) + (c * 3.5), y: 380 + (r * 3.5), w: 3.5, h: 3.5, alive: true });
+                }
+            }
+        }
+    }
+
+    function initInvaders() {
+        invaders = [];
+        const types = ['squid', 'crab', 'crab', 'octopus', 'octopus'];
+        for (let r = 0; r < 5; r++) {
+            const sprite = invaderSprites[types[r]];
+            for (let c = 0; c < 8; c++) invaders.push({ x: c * 42 + 45, y: r * 32 + 60, w: sprite[0].length * 2.5, h: sprite.length * 2.5, type: types[r], sprite, alive: true });
+        }
+    }
+
+    function resetGame() {
+        score = 0; scoreEl.innerText = '0000'; invaderSpeed = 0.5; invaderDirection = 1;
+        gameActive = true; bullets = []; invaderBullets = []; particles = [];
+        gameOverEl.style.display = 'none'; initInvaders(); initBunkers();
+    }
+
+    function update() {
+        if (!gameActive) return;
+        frameCount++;
+        player.x = Math.max(5, Math.min(canvas.width - player.w - 5, player.x + player.dx));
+        stars.forEach(s => { s.y += s.v; if (s.y > 500) s.y = 0; });
+        particles.forEach((p, i) => { p.x += p.dx; p.y += p.dy; p.life--; if (p.life <= 0) particles.splice(i, 1); });
+        bullets.forEach((b, i) => {
+            b.y -= 8; if (b.y < 0) bullets.splice(i, 1);
+            bunkers.forEach(p => { if (p.alive && checkCollision(b, p)) { p.alive = false; bullets.splice(i, 1); createExplosion(b.x, b.y, getCol('--bunker-color')); } });
+        });
+        invaderBullets.forEach((ib, i) => {
+            ib.y += 4.5; if (ib.y > canvas.height) invaderBullets.splice(i, 1);
+            bunkers.forEach(p => { if (p.alive && checkCollision(ib, p)) { p.alive = false; invaderBullets.splice(i, 1); createExplosion(ib.x, ib.y, getCol('--bunker-color')); } });
+            if (checkCollision(ib, player)) { gameActive = false; gameOverEl.style.display = 'block'; }
+        });
+        let edge = false;
+        invaders.forEach(inv => {
+            if (!inv.alive) return;
+            inv.x += invaderDirection * invaderSpeed;
+            if (inv.x > canvas.width - inv.w - 10 || inv.x < 10) edge = true;
+            bullets.forEach((b, bi) => {
+                if (checkCollision(b, inv)) {
+                    inv.alive = false; bullets.splice(bi, 1);
+                    score += 100; scoreEl.innerText = score.toString().padStart(4, '0');
+                    invaderSpeed += 0.03; createExplosion(inv.x + inv.w/2, inv.y + inv.h/2, getCol('--invader-color'));
+                }
+            });
+            if (Math.random() < 0.001) invaderBullets.push({ x: inv.x + inv.w/2, y: inv.y + inv.h, w: 3, h: 10 });
+            if (inv.y + inv.h > player.y) { gameActive = false; gameOverEl.style.display = 'block'; }
+        });
+        if (edge) { invaderDirection *= -1; invaders.forEach(i => i.y += 15); }
+        if (!invaders.some(i => i.alive)) initInvaders();
+    }
+
+    function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = 'white'; stars.forEach(s => ctx.fillRect(s.x, s.y, s.s, s.s));
+        ctx.fillStyle = getCol('--bunker-color'); bunkers.forEach(p => p.alive && ctx.fillRect(p.x, p.y, p.w, p.h));
+        ctx.fillStyle = getCol('--player-color'); ctx.fillRect(player.x, player.y + 4, player.w, 12); ctx.fillRect(player.x + 14, player.y, 4, 6);
+        ctx.fillStyle = 'white'; bullets.forEach(b => ctx.fillRect(b.x, b.y, b.w, b.h));
+        ctx.fillStyle = 'red'; invaderBullets.forEach(ib => ctx.fillRect(ib.x, ib.y, ib.w, ib.h));
+        particles.forEach(p => { ctx.fillStyle = p.color; ctx.globalAlpha = p.life/30; ctx.fillRect(p.x, p.y, p.s, p.s); }); ctx.globalAlpha = 1;
+        invaders.forEach(inv => {
+            if (!inv.alive) return;
+            ctx.fillStyle = getCol('--invader-color');
+            inv.sprite.forEach((row, r) => row.forEach((p, c) => p === 1 && ctx.fillRect(inv.x + c*2.5, inv.y + r*2.5, 2.5, 2.5)));
+        });
+    }
+
+    function loop() { update(); draw(); requestAnimationFrame(loop); }
+    resetGame();
+    loop();
+</script>
+</body>
+</html>

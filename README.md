@@ -6,7 +6,7 @@
 
 <p align="center">
   <a href="https://hacs.xyz"><img src="https://img.shields.io/badge/HACS-custom-orange.svg" alt="HACS"></a>
-  <a href="https://github.com/jayjojayson/HA-Style-Hub/releases"><img src="https://img.shields.io/badge/version-1.6.4-blue.svg" alt="Version"></a>
+  <a href="https://github.com/jayjojayson/HA-Style-Hub/releases"><img src="https://img.shields.io/badge/version-1.6.5-blue.svg" alt="Version"></a>
   <a href="https://github.com/jayjojayson/HA-Style-Hub/actions/workflows/validate.yml"><img src="https://github.com/jayjojayson/HA-Style-Hub/actions/workflows/validate.yml/badge.svg" alt="Validate"></a>
   <a href="https://github.com/jayjojayson/HA-Style-Hub/releases"><img src="https://img.shields.io/github/downloads/jayjojayson/HA-Style-Hub/total.svg" alt="Downloads"></a>
   <a href="https://github.com/jayjojayson/HA-Style-Hub/blob/main/LICENSE"><img src="https://img.shields.io/github/license/jayjojayson/HA-Style-Hub.svg" alt="License"></a>
@@ -58,7 +58,7 @@ through a real theme built in the same panel.
 | 🌓 **Theme editor** | builds a real Home Assistant theme with 309 variables, dark and light - including the dashboard background (color, gradient or image) and the state colors per device type - with an anchored live preview, YAML export and import of existing themes |
 | 🧭 **Dashboard header** | colours, gradient, opacity and blur, height, border, corners, a border around each button and tab, icon and title size, tab colours, the style of the selected tab (line, pill, outlined, text only), the four buttons on the right, an own drop-down menu on the far right, the bar at the top or at the bottom - and a switch that hides the bar completely |
 | 🏠 **HA-Settings** | settings for Home Assistant itself: the menu entries of the Settings page as rounded boxes with your own colors and sizes, Devices & services (and optionally Apps) as a slim list instead of a grid with its own row shadow and hover, own colors and fonts for the group headers of the tables, striped rows, and the Settings page itself: order, hidden entries, own names, subtitles and icon colors per entry, columns, tiles, a favourites bar, a system monitor with own entities, the last backup with *Create backup now* and an overview with counters - the profile page and the page of an integration follow along |
-| 🖥️ **Desktop view** | the Settings page as a desktop like on a PC: taskbar, start menu with every page of the settings, programs in windows (several at once - no more jumping between browser tabs), widgets, folders, tools (calculator, notes, screenshot, Draw, Explorer) and a tray next to the clock - switched on per browser, so the PC shows the desktop while phone and tablet keep the normal page (1.6.4) |
+| 🖥️ **Desktop view** | the Settings page as a desktop like on a PC: taskbar, start menu with every page of the settings, programs in windows (several at once - no more jumping between browser tabs), widgets (cameras included), folders, tools (calculator, notes, screenshot, Draw, Pixelshop, Explorer, Games, YouTube, Radio), animated particles and a tray next to the clock - switched on per browser, so the PC shows the desktop while phone and tablet keep the normal page (1.6.4) |
 | 🎨 **Choose a palette** | pick a main color and both theme modes are worked out from it - with text that stays readable |
 | 🕘 **History** | the last 10 saved states with what changed and who saved; one click loads an earlier state back into the page |
 | 🎚️ **Switch entities** | hiding the header and hiding the sidebar are real `switch` entities, so they can be put on a dashboard or used in an automation |
@@ -68,7 +68,7 @@ through a real theme built in the same panel.
 | 🖼️ **Floating frame** | on wide screens Home Assistant sits in a frame with round corners, a little inside the window (1.6.2) |
 | 📱 **This device** | enlarge the dashboards on one tablet, no bouncing, no text selection - only for that browser (1.6.2) |
 | 🩺 **Diagnosis** | versions, what HA Style Hub finds on the page and other tools that change the sidebar - to copy into an issue (1.6.2) |
-| 🌊 **Animated backgrounds** | drifting colour patches, a wandering gradient or a slow colour change behind the dashboard (1.6.0) |
+| 🌊 **Animated backgrounds** | drifting colour patches, a wandering gradient or a slow colour change behind the dashboard (1.6.0) - and animated particles, from a network of lines to falling snow (1.6.5) |
 | 🫧 **Bubble Card and Mushroom** | bound to the theme with one tick each - accent, corners and font sizes follow your theme (1.6.0) |
 | 🧩 **Sidebar templates** | rows or tiles, each calm or bold - grid and look of the sidebar with one click, in the colours of your theme |
 | ⏻ **Restart button** | optional entry in the grid that restarts Home Assistant, for administrators only; a window in the look of your theme asks first and checks the configuration |
@@ -619,6 +619,35 @@ as a real Home Assistant theme, exactly like a theme from `configuration.yaml`.
   part of the YAML export. When the system asks for reduced motion nothing
   moves.
 
+  **Particles** (1.6.5): animated particles between the background and the
+  cards of your dashboards - above a color, a gradient, an image or the motion.
+
+  ![A dashboard with animated particles at 10 % opacity](docs/img/en/theme-particles.gif)
+
+  Tick *Show particles on the dashboards* and choose a template (*Network*,
+  *Stars*, *Snow*, *Bubbles*, *Polygons*) or set everything on your own: number,
+  shape or own image, colours, size, opacity, connecting lines, speed,
+  direction and what happens when you point or click on a free spot. The
+  settings are the same as for the [desktop view](#desktop-view-164), only quieter by
+  default (20 % opacity, the clip shows 10 %), separately for dark and light.
+  While you edit this group the preview keeps only the top cards, so you see
+  every change right away; *Show all elements* brings the rest back. Cards with
+  some transparency
+  (*Cards › Card design*) let the particles shine through. While you scroll the
+  particles stay in place, on other pages they do not run. On weak wall tablets
+  use fewer particles or switch the lines off.
+
+  > **The particles are not part of the theme itself.** You set them on the
+  > *Theme* page, but a Home Assistant theme can only carry colors and other
+  > values, no animation. HA Style Hub draws the particles on the dashboards
+  > while its theme is active. That is why they are missing in the YAML export of
+  > the theme and why the exported theme shows no particles without HA Style
+  > Hub. The complete configuration (*Export / import*) contains them.
+
+  Based on
+  [particles.js](https://github.com/VincentGarreau/particles.js) by Vincent
+  Garreau, see [Credits](#credits).
+
   **Where the image goes.** PNG, JPEG, GIF or WebP up to 8 MB (the content is
   checked, not the file name; SVG is refused because it can carry scripts). The
   file is stored as `ha_style_hub_media/background-<hash>.<ext>` in the Home
@@ -974,6 +1003,8 @@ the default, unknown ones are ignored, and nothing is saved until you press
 > Home Assistant at the same time - without jumping between browser tabs.
 > Settings, dashboards, automations and tools sit side by side on one desktop.
 
+![Switching the desktop view on and using it: start menu, docked windows, Explorer and Tetris](docs/img/en/desktop-demo.gif)
+
 Instead of the Settings page a desktop like on a PC: a click on *Settings*
 in the sidebar opens a desktop with a taskbar, a start menu, windows and
 widgets. The pages themselves stay the pages of Home Assistant - they open as
@@ -998,7 +1029,10 @@ Assistant and applies to every browser that uses it.
   *Leave desktop* (goes to the start page; the next click on *Settings*
   brings the desktop back). Dark or light follows Home Assistant. Pinning,
   colours and the other entries of the right-click menu keep the start menu
-  open.
+  open. **Your own order** (1.6.5): drag a program to another place in its
+  category - with a finger press long first, then drag. The right-click menu
+  has *Order* for the same (to the start, one place forward, back to the
+  default order). *Recently used* always follows the use.
 * **Open windows are remembered**: who leaves the desktop (or reloads the
   page) finds the same programs in the same place again on return - with
   size, position, maximised or docked state and the page they showed. This
@@ -1007,7 +1041,10 @@ Assistant and applies to every browser that uses it.
 * **Right-click** (or a long press on touch) on a program: *Open*, *Open in
   new window*, *Pin to taskbar*, *Add to desktop* and *Symbol color* - 12
   colours to make important programs easy to find. A right-click on the
-  desktop adds a widget, shows the desktop or closes all windows.
+  desktop leads to *Add widget*, *New folder*, *Tools*, *Windows* (show the
+  desktop, close all) and *Customize desktop*. Since 1.6.5 longer lists open
+  as submenus next to the entry like in an operating system - by hovering, by
+  a click or tap or with the arrow keys.
 * **Windows**: move them by the title bar, resize them at every edge,
   minimise, maximise (also by a double click on the title bar); dragged to
   the top edge a window is maximised, to the left or right edge it is docked
@@ -1016,7 +1053,11 @@ Assistant and applies to every browser that uses it.
   top, programs on the left, centred or on the right, height 36 to 72 px
   (the symbols and the clock on the right grow with it), own colour or
   *Transparent*. Pinned programs are sorted by drag and drop
-  right in the taskbar.
+  right in the taskbar. Pointing at a program shows its name at once and, for
+  an open window, a small **preview** (1.6.5): click it to bring the window to
+  the front or close the window with the cross. The preview is a still of the
+  window; for games, YouTube and Pixelshop it shows their symbol or the picture
+  of the video. *Preview of the windows* switches it off - the name stays.
 * **Symbols on the desktop** lie in a grid; drag them to another place - on a
   taken place the two swap.
 * **Tools** (start menu › *Tools*):
@@ -1033,11 +1074,18 @@ Assistant and applies to every browser that uses it.
     (a screenshot, a drawing or a picture from your computer) and save it as
     PNG in *Media › ha-style-hub* or download it. Works with mouse, pen and
     finger.
+  * *Pixelshop* (1.6.5) - an image editor for more than Draw can do: layers
+    with opacity and blend mode, selections, crop, text, shapes, fill,
+    filters, undo/redo and export as PNG or JPG. Open a picture from
+    your computer with the menu or by drag & drop. It runs walled off in its
+    own sandbox, works without the internet and remembers language, light or
+    dark mode and the ruler unit per browser. Closing the window asks first
+    when something is not exported yet.
   * *Explorer* - a file manager in the style of the Windows 11 Explorer for
     the configuration folder of Home Assistant. Further storage locations
-    (`media`, `addons`, `addon_configs`) and hidden files and folders such as
-    `.storage` are switched on with the gear in the Explorer or under
-    *HA-Settings › Desktop › Explorer*. Copy, cut and paste (also Ctrl+C /
+    (`media`, `share`, `ssl` and your own folders, see below) and hidden files
+    and folders such as `.storage` are switched on with the gear in the
+    Explorer or under *HA-Settings › Desktop › Explorer*. Copy, cut and paste (also Ctrl+C /
     Ctrl+X / Ctrl+V), move by drag & drop (Ctrl = copy), new folder or file,
     rename (F2), delete (asks once more - there is no recycle bin), upload
     (button or drag & drop from your computer) and download. The full path of
@@ -1054,9 +1102,81 @@ Assistant and applies to every browser that uses it.
     the Explorer); without it - or for locations the app may not open
     (option `enforce_basepath`) - the file is shown read-only. Only
     administrators can use the Explorer; the server checks the storage
-    locations and hidden entries on every request. The Explorer sees what
-    Home Assistant itself sees: whether `/addons` and `/addon_configs` exist
-    depends on the installation - if not, they are marked as not available.
+    locations and hidden entries on every request.
+
+    | Location | What it is | Changes |
+    | --- | --- | --- |
+    | `config` | configuration of Home Assistant - always there | yes |
+    | `media` | media folder, network storage of the kind *Media* included | yes |
+    | `share` (1.6.5) | shared folder for apps, network storage of the kind *Share* included | yes |
+    | `ssl` (1.6.5) | certificates and their keys | view and download only |
+    | your own folders (1.6.5) | every folder you release in `configuration.yaml` with `allowlist_external_dirs` or as a further entry of `media_dirs` | yes |
+
+    The Explorer sees what Home Assistant itself sees. On Home Assistant OS
+    these are the first four. `/addons` and `/addon_configs` are not passed on
+    to Home Assistant there - they are only offered in installations where
+    they exist. Your own folders have to be visible to Home Assistant too (in
+    a container as a volume):
+
+    ```yaml
+    homeassistant:
+      allowlist_external_dirs:
+        - /mnt/nas
+    ```
+  * *Games* (1.6.5) - twelve games: Tetris,
+    Defender, Asteroids, Centipede, Pac-Man, Space Invaders, Snake,
+    Mastermind, Minesweeper, Frogger, 2048 and *SEKTOR NULL 3D*, a 3D shooter
+    in a polar station (needs WebGL 2, keyboard and mouse and a graphics card
+    that can do a bit). Pick a game in the window, *All games* goes back, the
+    buttons on the right show it in full screen or start it again. The
+    games run walled off in their own sandbox - they cannot reach Home
+    Assistant and load nothing from the internet. Most of them can be played
+    with the keyboard, mouse or finger (Snake only with the keyboard, SEKTOR
+    NULL 3D with keyboard and mouse).
+  * *YouTube* (1.6.5) - search for videos and watch them in a desktop window:
+    type a search at the top, click a result and it plays right there; the
+    arrow leads back to the results. The link of a video, a Short, a playlist
+    or a channel works as well - paste it or drag it
+    into the window. Favourites and the videos watched last are kept per user
+    in Home Assistant. Every entry has a cross to remove it, *Clear history*
+    removes all watched videos. Minimised, the sound goes on.
+
+    **Channels without an API key.** Paste the link of a channel
+    (`youtube.com/@name`, `/channel/…`, `/c/…`, `/user/…` or just `@name`): it
+    shows the newest videos and is remembered. The overview then lists your
+    channels and *New from your channels* - the newest videos of all of them,
+    fresh ones marked *NEW*. Up to 30 channels per user; the videos come from
+    the public feed YouTube offers for every channel (the newest 15, refreshed
+    at most every 15 minutes).
+
+    **Set up the search once.** YouTube requires an API key of your own for
+    searching. It is free and normally allows 100 searches a day (*Load more*
+    counts as one). The first search - or the gear in the window - shows the
+    way: enable the
+    [YouTube Data API v3](https://console.cloud.google.com/apis/library/youtube.googleapis.com)
+    in a Google project, create an API key under
+    [Credentials](https://console.cloud.google.com/apis/credentials) and paste
+    it. Restrict the key to the *YouTube Data API v3* but not to websites,
+    because Home Assistant itself sends the request. The key is checked when
+    saving, works for all users of the installation and can be deleted there
+    again. Without a key links and channels still work and a search can be opened
+    in a new tab.
+
+    Security: only the official player (`youtube-nocookie.com/embed`) is
+    loaded, in a sandboxed frame of a foreign origin - it cannot reach the
+    page, the login or the data of Home Assistant and cannot redirect it. The
+    address is built from the checked ID only; other websites cannot be
+    opened. The search runs on the server: the key is kept in
+    `.storage/ha_style_hub.youtube`, is never sent to a browser and is not
+    part of an export; results are only shown as text. Channels are looked up on
+    the server too: it only asks fixed addresses of `www.youtube.com` - once the
+    public page of the channel to find its ID, then its feed. YouTube learns the
+    search terms and the address of your Home Assistant (host only, without
+    path) because the player demands it. Videos whose owner forbids embedding
+    do not appear in the search; for links to them there is *Open on YouTube*.
+  * *Radio* (1.6.5) - opens the *Radio Browser* in the media browser of Home
+    Assistant. The entry appears when the integration *Radio Browser* is set
+    up.
 * **Folders**: right-click on the desktop › *New folder*. A folder gets a
   name, an icon and a colour and holds programs and files. Drag a program
   onto the folder (or right-click › *Put into folder*), drag it out again
@@ -1068,14 +1188,25 @@ Assistant and applies to every browser that uses it.
 * **Next to the clock**: notifications, updates, repairs, processor, memory,
   the user and a strip that shows the desktop, plus up to four entities. A
   click on the clock opens a calendar.
-* **Widgets**: system monitor, updates, repairs, entities and a clock - added
+* **Widgets**: system monitor, updates, repairs, entities, a clock and
+  cameras - added
   in the panel or with a right-click on the desktop, moved by their title bar.
   Like the symbols they sit on a grid and never overlap: widgets stack in
   columns, a dragged widget shows its future place and the others make room;
   if a widget grows (more updates) or is collapsed with the arrow in its
   title bar, the widgets below move along. Every widget uses the same sizes
   (*Small*, *Medium*, *Large*, *Extra large*). The system monitor can hide
-  its history (right-click › *Show the history*).
+  its history and the bar of the storage (right-click › *Show history and
+  bar*).
+* **Cameras as widgets** (1.6.5): right-click on the desktop › *Add widget* ›
+  *Camera* and pick one of your cameras - Reolink, ONVIF, generic … every
+  `camera` entity works. The picture runs live in the player of Home Assistant
+  itself: WebRTC if the camera and Home Assistant offer it, otherwise HLS or
+  MJPEG. A click on the picture opens the camera large in its own window with
+  sound control and full screen. In the right-click menu of the widget you
+  choose another camera or switch from live video to a still every 10 seconds
+  (saves data and power). A collapsed widget and a minimised window load no
+  video.
 * **Cards from Home Assistant as widgets**: right-click on the desktop ›
   *Add widget* › *Card from Home Assistant …* opens the card menu of Home
   Assistant - the same as in a dashboard, including your own cards from HACS.
@@ -1091,8 +1222,25 @@ Assistant and applies to every browser that uses it.
   `/local/wallpaper.jpg` or an `http(s)` address), the Home Assistant logo in
   the middle and on request the sidebar of Home Assistant next to the
   desktop.
+* **Particles** (1.6.5, *HA-Settings › Desktop › Particles*): animated
+  particles above the background colour, the gradient or the background image,
+  below symbols, widgets and windows. Five templates - *Network*, *Stars*,
+  *Snow*, *Bubbles* and *Polygons* - and every setting on its own: number,
+  shape (circle, square, triangle, polygon, star or your own image), colour or
+  random colours, size, opacity, outline, connecting lines, speed, direction,
+  behaviour at the edge and what happens when you point (connect, enlarge, push
+  away) or click on the free desktop (add, remove, enlarge, push away). The
+  preview in the panel shows it live. They pause while a maximised window
+  covers the desktop or the tab is in the background and stand still when the
+  system asks for reduced motion. The particles are based on
+  [particles.js](https://github.com/VincentGarreau/particles.js) by Vincent
+  Garreau, see [Credits](#credits).
 
 ![Start menu](docs/img/en/desktop-start.webp)
+
+| Particles above the background | Preview of a window in the taskbar |
+|---|---|
+| ![Desktop with animated particles](docs/img/en/desktop-particles.webp) | ![Preview of a window above the taskbar](docs/img/en/desktop-preview.webp) |
 
 ![Tools: calculator, notes and screenshot](docs/img/en/desktop-tools.webp)
 
@@ -1106,6 +1254,10 @@ Assistant and applies to every browser that uses it.
 
 ![The picture view of the Explorer](docs/img/en/desktop-viewer.webp)
 
+| Pixelshop | Games |
+|---|---|
+| ![Pixelshop - the image editor of the desktop](docs/img/en/desktop-pixelshop.webp) | ![Games on the desktop](docs/img/en/desktop-games.webp) |
+
 | Cards from Home Assistant as widgets | Card menu and card editor of Home Assistant |
 |---|---|
 | ![Thermostat, weather and tile card on the desktop](docs/img/en/desktop-widgets.webp) | ![Card editor with preview, title and width](docs/img/en/desktop-cards.webp) |
@@ -1113,6 +1265,10 @@ Assistant and applies to every browser that uses it.
 | Two windows side by side | Right-click: pin, put on the desktop, colour |
 |---|---|
 | ![Two windows docked to the halves of the screen](docs/img/en/desktop-windows.webp) | ![Context menu of a program with symbol colours](docs/img/en/desktop-pin.webp) |
+
+| Cameras live on the desktop | Submenus of the right-click menu |
+| --- | --- |
+| ![Two camera widgets and a camera in its own window](docs/img/en/desktop-camera.webp) | ![Right-click menu with the submenus for widgets and cameras](docs/img/en/desktop-menu.webp) |
 | **Light mode, taskbar at the top, gradient and calendar** | **HA-Settings › Desktop in the panel** |
 | ![Light desktop with the taskbar at the top](docs/img/en/desktop-light.webp) | ![Settings of the desktop view in the panel](docs/img/en/panel-desktop.webp) |
 
@@ -1150,6 +1306,17 @@ after a reload.
 ## Changelog
 
 All changes of every version are in [docs/changelog.md](docs/changelog.md) (German: [docs/changelog_de.md](docs/changelog_de.md)).
+
+## Credits
+
+* **[particles.js](https://github.com/VincentGarreau/particles.js)** by
+  **[Vincent Garreau](https://vincentgarreau.com)** (MIT license) - the
+  animated particles of the dashboards and the desktop. HA Style Hub ships an adapted
+  version (`www/ha-style-hub-particles.js`, license text and list of changes in
+  the file). Many thanks for this great project!
+* **[three.js](https://github.com/mrdoob/three.js)** (MIT license) and
+  **[N8AO](https://github.com/N8python/n8ao)** (CC0) draw *SEKTOR NULL 3D*; its
+  font is **Saira Condensed** (SIL Open Font License 1.1).
 
 ## License
 

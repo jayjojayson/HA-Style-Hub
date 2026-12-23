@@ -5,8 +5,12 @@ Explorer. It works on fixed storage locations ("roots"):
 
 * ``config``        - the configuration folder of Home Assistant (always)
 * ``media``         - the local media folder
+* ``share``         - the shared folder of Home Assistant OS (``/share``, 1.6.5)
+* ``ssl``           - certificates (``/ssl``, 1.6.5) - view and download only
 * ``addons``        - local apps (``/addons``)
 * ``addon_configs`` - the configuration folders of apps (``/addon_configs``)
+* ``dir_<hash>``    - further folders released in ``configuration.yaml``
+  (``allowlist_external_dirs`` and additional ``media_dirs``, 1.6.5)
 
 Only the configuration folder is reachable by default. The other roots and
 hidden entries (names starting with a dot such as ``.storage``) are switched
@@ -21,8 +25,10 @@ lists, creates, renames, copies, moves, deletes, uploads and downloads.
 
 from __future__ import annotations
 
+import hashlib
 import logging
 import os
+import re
 import shutil
 import stat as stat_mod
 from http import HTTPStatus
@@ -35,12 +41,14 @@ from homeassistant.components import websocket_api
 from homeassistant.components.http import HomeAssistantView
 from homeassistant.core import HomeAssistant, callback
 
-from .const import DOMAIN, EXPLORER_EXTRA_ROOTS
+from .const import DOMAIN, EXPLORER_DIR_PATTERN, EXPLORER_DIRS_MAX, EXPLORER_EXTRA_ROOTS, EXPLORER_READONLY_ROOTS
 from .runtime import get_store
 
 _LOGGER = logging.getLogger(__name__)
 
-EXPLORER_ROOTS = ("config", "media", "addons", "addon_configs")
+EXPLORER_ROOTS = ("config", "media", "share", "ssl", "addons", "addon_configs")
+_DIR_ID = re.compile(EXPLORER_DIR_PATTERN)
+_FIXED_DIRS = {"share": "/share", "ssl": "/ssl", "addons": "/addons", "addon_configs": "/addon_configs"}
 EXPLORER_FILE_URL = f"/api/{DOMAIN}/explorer_file"
 EXPLORER_UPLOAD_URL = f"/api/{DOMAIN}/explorer_upload"
 EXPLORER_UPLOAD_MAX = 1024 * 1024 * 1024  # 1 GB je Datei
@@ -61,6 +69,30 @@ class ExplorerError(Exception):
 # ---------------------------------------------------------------- settings / roots
 
 
+def extra_dirs(hass: HomeAssistant) -> dict[str, str]:
+    """Folders the administrator released in configuration.yaml: {id: folder}.
+
+    Taken from ``allowlist_external_dirs`` and the additional ``media_dirs`` -
+    never from the browser. The id is a hash of the folder, so the browser can
+    only pick one of these. Folders inside a fixed location are left out.
+    """
+    fixed = [hass.config.config_dir, root_dir(hass, "media"), *_FIXED_DIRS.values()]
+    fixed = [os.path.normpath(one) for one in fixed]
+    media = getattr(hass.config, "media_dirs", None) or {}
+    listed = [*(media.values() if isinstance(media, dict) else ()), *sorted(getattr(hass.config, "allowlist_external_dirs", None) or ())]
+    out: dict[str, str] = {}
+    for raw in listed:
+        folder = os.path.normpath(str(raw))
+        if not os.path.isabs(folder) or folder == os.sep:
+            continue
+        if any(folder == base or folder.startswith(base + os.sep) for base in fixed):
+            continue
+        out[f"dir_{hashlib.sha256(folder.encode()).hexdigest()[:8]}"] = folder
+        if len(out) >= EXPLORER_DIRS_MAX:
+            break
+    return out
+
+
 def explorer_settings(hass: HomeAssistant) -> tuple[set[str], bool]:
     """Return (enabled roots, hidden entries visible) from the stored settings."""
     roots: set[str] = {"config"}
@@ -68,7 +100,7 @@ def explorer_settings(hass: HomeAssistant) -> tuple[set[str], bool]:
     settings = (store.config.get("settings") if store is not None else None) or {}
     raw = settings.get("desktop_explorer_roots")
     if isinstance(raw, list):
-        roots.update(r for r in raw if r in EXPLORER_EXTRA_ROOTS)
+        roots.update(r for r in raw if isinstance(r, str) and (r in EXPLORER_EXTRA_ROOTS or _DIR_ID.fullmatch(r)))
     return roots, settings.get("desktop_explorer_hidden") is True
 
 
@@ -82,10 +114,12 @@ def root_dir(hass: HomeAssistant, root: str) -> str:
             key = "local" if "local" in dirs else next(iter(dirs))
             return dirs[key]
         return hass.config.path("media")
-    if root == "addons":
-        return "/addons"
-    if root == "addon_configs":
-        return "/addon_configs"
+    if root in _FIXED_DIRS:
+        return _FIXED_DIRS[root]
+    if _DIR_ID.fullmatch(root):
+        folder = extra_dirs(hass).get(root)
+        if folder:
+            return folder
     raise ExplorerError("unknown_root", f"Unknown storage location: {root}")
 
 
@@ -125,7 +159,7 @@ class Explorer:
         self.roots, self.hidden = explorer_settings(hass)
 
     def base(self, root: str) -> str:
-        if root not in EXPLORER_ROOTS:
+        if root not in EXPLORER_ROOTS and not _DIR_ID.fullmatch(root):
             raise ExplorerError("unknown_root", "Unknown storage location")
         if root not in self.roots:
             raise ExplorerError("root_off", "This storage location is switched off in the Explorer settings")
@@ -133,6 +167,11 @@ class Explorer:
         if not os.path.isdir(folder):
             raise ExplorerError("root_missing", f"{folder} is not available in this installation")
         return os.path.realpath(folder)
+
+    def writable(self, root: str) -> None:
+        """Refuse changes in locations that are only for viewing."""
+        if root in EXPLORER_READONLY_ROOTS:
+            raise ExplorerError("read_only", "This storage location is read-only")
 
     def resolve(self, root: str, rel: str, must_exist: bool = True) -> tuple[str, str]:
         """Return (absolute path, clean relative path) inside the root."""
@@ -202,6 +241,7 @@ def _unique(folder: str, name: str, copy_word: str) -> str:
 
 def make_entry(ex: Explorer, root: str, rel: str, name: str, folder: bool) -> str:
     """Create a new folder or an empty file and return its relative path (blocking)."""
+    ex.writable(root)
     parent, rel = ex.resolve(root, rel)
     name = clean_name(name)
     if not ex.hidden and name.startswith("."):
@@ -219,6 +259,7 @@ def make_entry(ex: Explorer, root: str, rel: str, name: str, folder: bool) -> st
 
 def rename_entry(ex: Explorer, root: str, rel: str, name: str) -> str:
     """Rename a file or folder inside its folder (blocking)."""
+    ex.writable(root)
     full, rel = ex.resolve(root, rel)
     if not rel:
         raise ExplorerError("root", "The storage location itself cannot be renamed")
@@ -236,6 +277,7 @@ def rename_entry(ex: Explorer, root: str, rel: str, name: str) -> str:
 
 def delete_entries(ex: Explorer, root: str, rels: list[str]) -> int:
     """Delete files and folders for good (blocking)."""
+    ex.writable(root)
     done = 0
     base = ex.base(root)
     for raw in rels:
@@ -253,6 +295,9 @@ def delete_entries(ex: Explorer, root: str, rels: list[str]) -> int:
 
 def paste_entries(ex: Explorer, mode: str, src_root: str, rels: list[str], dst_root: str, dst_rel: str, copy_word: str) -> list[str]:
     """Copy or move entries into a folder (blocking). Returns the new names."""
+    ex.writable(dst_root)
+    if mode == "move":
+        ex.writable(src_root)
     dst_full, dst_rel = ex.resolve(dst_root, dst_rel)
     if not os.path.isdir(dst_full):
         raise ExplorerError("not_a_folder", "The target is not a folder")
@@ -306,7 +351,7 @@ def folder_size(ex: Explorer, root: str, rel: str) -> dict[str, int]:
 # ---------------------------------------------------------------- websocket
 
 
-_ROOT = vol.In(EXPLORER_ROOTS)
+_ROOT = vol.All(str, vol.Any(vol.In(EXPLORER_ROOTS), vol.Match(rf"^{EXPLORER_DIR_PATTERN}$")))
 _REL = vol.All(str, vol.Length(max=4096))
 
 
@@ -344,9 +389,19 @@ async def ws_roots(hass: HomeAssistant, connection: websocket_api.ActiveConnecti
 
     def build() -> list[dict[str, Any]]:
         out = []
-        for root in EXPLORER_ROOTS:
-            folder = root_dir(hass, root)
-            out.append({"id": root, "abs": folder, "enabled": root in roots, "available": os.path.isdir(folder)})
+        places = [(root, root, root_dir(hass, root)) for root in EXPLORER_ROOTS]
+        places += [(root, os.path.basename(folder) or folder, folder) for root, folder in extra_dirs(hass).items()]
+        for root, name, folder in places:
+            out.append(
+                {
+                    "id": root,
+                    "name": name,
+                    "abs": folder,
+                    "enabled": root in roots,
+                    "available": os.path.isdir(folder),
+                    "read_only": root in EXPLORER_READONLY_ROOTS,
+                }
+            )
         return out
 
     items = await hass.async_add_executor_job(build)
@@ -489,6 +544,7 @@ class ExplorerUploadView(HomeAssistantView):
             return self.json_message("Admin access required", HTTPStatus.UNAUTHORIZED)
         ex = Explorer(hass)
         try:
+            ex.writable(request.query.get("root", ""))
             folder, rel = await hass.async_add_executor_job(ex.resolve, request.query.get("root", ""), request.query.get("path", ""))
             name = clean_name(request.query.get("name", ""))
             if not ex.hidden and name.startswith("."):

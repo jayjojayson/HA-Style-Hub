@@ -7,7 +7,91 @@ called *Sidebar Hub*), newest first. A German version is in
 Version numbers count up to `.9` and then move on to the next minor (1.2.9 →
 1.3.0 → 1.3.1 → 1.3.2 → 1.3.3 → 1.3.4 → 1.3.5 → 1.3.6 → 1.3.7 →
 1.3.8 → 1.3.9 → 1.4.0 → 1.4.1 → 1.4.2 → 1.4.3 → 1.4.4 → 1.4.5 →
-1.4.6 → 1.4.7 → 1.4.8 → 1.4.9 → 1.5.0 → 1.5.1 → 1.5.2 → 1.5.3 → 1.5.4 → 1.5.5 → 1.5.6 → 1.5.7 → 1.5.8 → 1.5.9 → 1.6.0 → 1.6.1 → 1.6.2 → 1.6.3 → 1.6.4).
+1.4.6 → 1.4.7 → 1.4.8 → 1.4.9 → 1.5.0 → 1.5.1 → 1.5.2 → 1.5.3 → 1.5.4 → 1.5.5 → 1.5.6 → 1.5.7 → 1.5.8 → 1.5.9 → 1.6.0 → 1.6.1 → 1.6.2 → 1.6.3 → 1.6.4 → 1.6.5).
+
+## 1.6.5
+
+* **New: particles on your dashboards.** Animated particles between the
+  background and the cards - above a colour, gradient, image or motion. Switched
+  on under *Theme › Dashboard background*, separately for dark and
+  light, with the same templates and settings as on the desktop. The particles
+  are not part of the theme itself: HA Style Hub draws them while its theme is
+  active, so they are missing in the YAML export.
+* **Theme page: dashboard background at hand.** The group *Dashboard background*
+  is now in the first overview. While it is open the preview keeps only the top
+  cards, so color, image, motion and particles are visible right away.
+* **New: particles on the desktop.** Animated particles above the background
+  colour, the gradient or the background image - with five templates (*Network*,
+  *Stars*, *Snow*, *Bubbles*, *Polygons*) and all settings: number, shape or own
+  image, colours, size, opacity, outline, connecting lines, movement and the
+  reaction to mouse and finger (*HA-Settings › Desktop › Particles*). They are
+  based on [particles.js](https://github.com/VincentGarreau/particles.js) by
+  Vincent Garreau (MIT license) - many thanks!
+* **New: Pixelshop in the tools.** An image editor with layers, selections,
+  text, shapes, filters and export as PNG or JPG in a window of its own. Runs
+  walled off in a sandbox and without the internet.
+* **New: your own order in the start menu.** Drag programs to another place in
+  their category - by mouse or with a long press by finger. The right-click menu
+  offers *Order* with the way back to the default order.
+* **Taskbar: names at once and a preview.** Pointing at a program shows its name
+  immediately and a small picture of its window above it. A click brings the
+  window to the front, the cross closes it. *Preview of the windows* switches
+  the picture off.
+* **New: cameras as widgets.** Right-click on the desktop › *Add widget* ›
+  *Camera* lists every camera of Home Assistant (Reolink, ONVIF, generic …).
+  The picture runs live in the player of Home Assistant - WebRTC, HLS or
+  MJPEG, whatever the camera offers. A click opens the camera large in its own
+  window; the right-click menu switches to a still every 10 seconds or to
+  another camera. Collapsed widgets and minimised windows load no video.
+* **New: YouTube in the tools.** Search for videos and watch them in a desktop
+  window, with favourites and history per user; the link of a video, Short,
+  playlist or channel works too. **Channels need no API key:** paste
+  `youtube.com/@name` and the channel is remembered - the overview shows the
+  newest videos of all your channels. Videos in the history can be removed one by
+  one or all at once. The search uses the official interface of
+  YouTube and needs a free API key once (the window shows the way, normally 100
+  searches a day). The key stays on the server and is never sent to a browser.
+  Only the official player is loaded, in a sandboxed frame of a foreign origin
+  without access to Home Assistant; other websites cannot be opened.
+* **New: Radio in the tools.** Opens the *Radio Browser* in the media browser
+  of Home Assistant (when the integration is set up).
+* **Right-click menus with submenus.** The menu of the desktop is short now:
+  *Add widget*, *Tools* and *Windows* open next to the entry like in an
+  operating system - so do the size of a widget, the folders and the symbol
+  colour of a program. By mouse, touch or arrow keys. Tools can be started
+  from there as well.
+* **Explorer: more storage locations.** New are `share`, `ssl` (view and
+  download only) and every folder you release in `configuration.yaml` with
+  `allowlist_external_dirs` or further `media_dirs`. Locations that do not
+  exist in an installation are no longer listed - on Home Assistant OS these
+  are `/addons` and `/addon_configs`, which are not passed on to Home
+  Assistant.
+* **System monitor:** hiding the history now hides the bar of the storage as
+  well.
+* **New: Games in the tools of the desktop.** Twelve games - Tetris, Defender, Asteroids, Centipede, Pac-Man, Space
+  Invaders, Snake, Mastermind, Minesweeper, Frogger, 2048 and the 3D shooter
+  *SEKTOR NULL 3D* - in a window of
+  their own: pick a game, *All games* goes back, the buttons on the right show
+  it in full screen or start it again. Each game is a plain HTML file under `www/games` and runs
+  walled off in a sandbox (no access to Home Assistant, no internet - the web
+  font of Defender was removed). Messages of the games appear inside the game
+  instead of as browser dialogs and *Restart* no longer asks. A click into
+  the game brings its window to the front; keyboard keys go to the game.
+* **Fix: windows asked to log in again.** Whoever logged in without *Keep me
+  logged in* (for example on a work PC or over HTTPS from outside) only had
+  the login in the memory of that one page. Every further window of the
+  desktop starts Home Assistant anew in a frame - it found no login and showed
+  the login page. The main window was not affected, which is why it only
+  happened sometimes. Now the desktop lends the window the login: it stays in
+  the browser storage only until the window has read it (usually a few
+  hundred milliseconds), then it is removed again and the window does not
+  write it back there. With *Keep me logged in* nothing changes.
+* **Fix: grey symbol for *Updates* on a fresh desktop.** Opened for the first
+  time in a browser, the desktop showed a neutral symbol for *Updates* until
+  the page was loaded again. Symbols and taskbar now follow as soon as the
+  system pages are known.
+* **Documentation:** a short clip in the readme shows the way to the desktop
+  view and what it can do.
 
 ## 1.6.4
 

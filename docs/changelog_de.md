@@ -7,7 +7,99 @@ englische Fassung steht in [changelog.md](changelog.md).
 Die Versionsnummern zählen bis `.9` und springen dann auf die nächste
 Nebenversion (1.2.9 → 1.3.0 → 1.3.1 → 1.3.2 → 1.3.3 → 1.3.4 → 1.3.5 → 1.3.6 →
 1.3.7 → 1.3.8 → 1.3.9 → 1.4.0 → 1.4.1 → 1.4.2 → 1.4.3 → 1.4.4 → 1.4.5 →
-1.4.6 → 1.4.7 → 1.4.8 → 1.4.9 → 1.5.0 → 1.5.1 → 1.5.2 → 1.5.3 → 1.5.4 → 1.5.5 → 1.5.6 → 1.5.7 → 1.5.8 → 1.5.9 → 1.6.0 → 1.6.1 → 1.6.2 → 1.6.3 → 1.6.4).
+1.4.6 → 1.4.7 → 1.4.8 → 1.4.9 → 1.5.0 → 1.5.1 → 1.5.2 → 1.5.3 → 1.5.4 → 1.5.5 → 1.5.6 → 1.5.7 → 1.5.8 → 1.5.9 → 1.6.0 → 1.6.1 → 1.6.2 → 1.6.3 → 1.6.4 → 1.6.5).
+
+## 1.6.5
+
+* **Neu: Partikel auf deinen Dashboards.** Animierte Partikel zwischen dem
+  Hintergrund und den Karten - über Farbe, Verlauf, Bild oder Bewegung.
+  Eingeschaltet unter *Theme › Dashboard-Hintergrund*, getrennt für Hell und
+  Dunkel, mit denselben Vorlagen und Einstellungen wie auf dem Desktop. Die
+  Partikel sind nicht Bestandteil des Themes selbst: HA Style Hub zeichnet sie,
+  solange sein Theme aktiv ist, deshalb fehlen sie im YAML-Export.
+* **Theme-Seite: Dashboard-Hintergrund griffbereit.** Die Gruppe
+  *Dashboard-Hintergrund* steht jetzt gleich in der ersten Übersicht. Solange sie
+  offen ist, zeigt die Vorschau nur die oberen Karten - so sind Farbe, Bild,
+  Bewegung und Partikel sofort zu sehen.
+* **Neu: Partikel auf dem Desktop.** Animierte Partikel über der
+  Hintergrundfarbe, dem Verlauf oder dem Hintergrundbild - mit fünf Vorlagen
+  (*Netz*, *Sterne*, *Schnee*, *Blasen*, *Vielecke*) und allen Einstellungen:
+  Anzahl, Form oder eigenes Bild, Farben, Größe, Deckkraft, Rand,
+  Verbindungslinien, Bewegung und die Reaktion auf Maus und Finger
+  (*HA-Settings › Desktop › Partikel*). Sie basieren auf
+  [particles.js](https://github.com/VincentGarreau/particles.js) von Vincent
+  Garreau (MIT-Lizenz) - vielen Dank!
+* **Neu: Pixelshop in den Tools.** Ein Bildeditor mit Ebenen, Auswahlen, Text,
+  Formen, Filtern und Export als PNG oder JPG in einem eigenen Fenster. Läuft
+  abgeschottet in einer Sandbox und ohne Internet.
+* **Neu: eigene Reihenfolge im Startmenü.** Programme in ihrer Kategorie an
+  einen anderen Platz ziehen - mit der Maus oder nach langem Druck mit dem
+  Finger. Das Rechtsklick-Menü bietet *Reihenfolge* mit dem Weg zurück zur
+  Standard-Reihenfolge.
+* **Taskleiste: Namen sofort und eine Vorschau.** Beim Zeigen auf ein Programm
+  stehen sein Name und darüber ein kleines Bild seines Fensters gleich da. Ein
+  Klick holt das Fenster nach vorn, das Kreuz schließt es. *Vorschau der
+  Fenster* schaltet das Bild aus.
+* **Neu: Kameras als Widget.** Rechtsklick auf den Desktop › *Widget
+  hinzufügen* › *Kamera* zeigt alle Kameras aus Home Assistant (Reolink,
+  ONVIF, generisch …). Das Bild läuft live im Player von Home Assistant -
+  WebRTC, HLS oder MJPEG, je nachdem was die Kamera kann. Ein Klick öffnet die
+  Kamera groß in einem eigenen Fenster; das Rechtsklick-Menü wechselt zu einem
+  Standbild alle 10 Sekunden oder zu einer anderen Kamera. Eingeklappte
+  Widgets und minimierte Fenster laden kein Video.
+* **Neu: YouTube in den Tools.** Videos suchen und im Desktop-Fenster ansehen,
+  mit Favoriten und Verlauf je Benutzer; der Link zu einem Video, Short, einer
+  Playlist oder einem Kanal geht auch. **Kanäle brauchen keinen
+  API-Schlüssel:** `youtube.com/@name` einfügen und der Kanal ist gemerkt - die
+  Übersicht zeigt die neuesten Videos aller deiner Kanäle. Videos im Verlauf
+  lassen sich einzeln oder alle auf einmal entfernen. Die Suche nutzt die offizielle
+  Schnittstelle von YouTube und braucht einmalig einen kostenlosen
+  API-Schlüssel (das Fenster zeigt den Weg, im Normalfall 100 Suchen am Tag).
+  Der Schlüssel bleibt auf dem Server und geht nie an einen Browser. Geladen
+  wird nur der offizielle Player in einem abgeschotteten Rahmen mit fremdem
+  Ursprung ohne Zugriff auf Home Assistant; andere Webseiten lassen sich nicht
+  öffnen.
+* **Neu: Radio in den Tools.** Öffnet den *Radio Browser* im Medienbrowser von
+  Home Assistant (wenn die Integration eingerichtet ist).
+* **Rechtsklick-Menüs mit Untermenüs.** Das Menü des Desktops ist jetzt kurz:
+  *Widget hinzufügen*, *Tools* und *Fenster* klappen wie in einem
+  Betriebssystem neben dem Eintrag auf - ebenso die Größe eines Widgets, die
+  Ordner und die Farbe eines Programms. Mit Maus, Touch oder Pfeiltasten. Auch
+  die Tools lassen sich von dort starten.
+* **Explorer: mehr Speicherorte.** Neu sind `share`, `ssl` (nur ansehen und
+  herunterladen) und jeder Ordner, den du in `configuration.yaml` mit
+  `allowlist_external_dirs` oder weiteren `media_dirs` freigibst. Orte, die es
+  in einer Installation nicht gibt, stehen nicht mehr in der Liste - unter
+  Home Assistant OS sind das `/addons` und `/addon_configs`, die nicht an Home
+  Assistant durchgereicht werden.
+* **Systemmonitor:** Wer den Verlauf ausblendet, blendet jetzt auch den Balken
+  des Speichers aus.
+* **Neu: Games in den Tools des Desktops.** Zwölf Spiele - Tetris, Defender, Asteroids, Centipede, Pac-Man, Space
+  Invaders, Snake, Mastermind, Minesweeper, Frogger, 2048 und der 3D-Shooter
+  *SEKTOR NULL 3D* - in einem
+  eigenen Fenster: Spiel wählen, *Alle Spiele* führt zurück, die Knöpfe rechts
+  zeigen es im Vollbild oder starten es neu. Jedes Spiel ist eine einfache HTML-Datei unter
+  `www/games` und läuft abgeschottet in einer Sandbox (kein Zugriff auf Home
+  Assistant, kein Internet - die Webschrift von Defender ist entfernt).
+  Meldungen der Spiele erscheinen im Spiel statt als Browser-Dialog und
+  *Restart* fragt nicht mehr nach. Ein Klick ins Spiel holt sein Fenster nach
+  vorn; die Tasten gehen ans Spiel.
+* **Behoben: Fenster wollten eine neue Anmeldung.** Wer sich ohne *Angemeldet
+  bleiben* anmeldet (zum Beispiel am Arbeits-PC oder per HTTPS von
+  unterwegs), hatte die Anmeldung nur im Speicher dieser einen Seite. Jedes
+  weitere Fenster des Desktops startet Home Assistant in einem Rahmen neu -
+  es fand keine Anmeldung und zeigte die Anmeldeseite. Das Hauptfenster war
+  nicht betroffen, deshalb passierte es nur manchmal. Jetzt leiht der Desktop
+  dem Fenster die Anmeldung: Sie steht nur so lange im Browser-Speicher, bis
+  das Fenster sie gelesen hat (meist wenige Hundert Millisekunden), danach
+  wird sie wieder entfernt und das Fenster schreibt sie nicht mehr dorthin
+  zurück. Mit *Angemeldet bleiben* ändert sich nichts.
+* **Behoben: graues Symbol für *Updates* auf einem frischen Desktop.** Beim
+  ersten Öffnen in einem Browser zeigte der Desktop für *Updates* ein
+  neutrales Symbol, bis die Seite neu geladen wurde. Symbole und Taskleiste
+  ziehen jetzt nach, sobald die Systemseiten bekannt sind.
+* **Dokumentation:** Ein kurzer Clip in der Readme zeigt den Weg zur
+  Desktop-Ansicht und was sie kann.
 
 ## 1.6.4
 

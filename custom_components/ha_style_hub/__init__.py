@@ -51,6 +51,8 @@ from .websocket_api import async_register as async_register_websocket_api
 from .desktop_tools import async_register as async_register_desktop_tools
 from .desktop_tools import get_notes_store
 from .explorer import async_register as async_register_explorer
+from .youtube import async_register as async_register_youtube
+from .youtube import get_youtube
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -168,6 +170,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         async_register_desktop_tools(hass)
         # 1.6.4: Explorer der Desktop-Ansicht
         async_register_explorer(hass)
+        # 1.6.5: Suche im Tool YouTube
+        async_register_youtube(hass)
         data[DATA_WS] = True
 
     # 6. Theme ---------------------------------------------------------------
@@ -217,6 +221,11 @@ async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
         await get_notes_store(hass).async_remove()
     except Exception:  # noqa: BLE001 - never block removing the integration
         _LOGGER.exception("Could not remove the notes")
+    # 1.6.5: der API-Schluessel der YouTube-Suche
+    try:
+        await get_youtube(hass).async_remove()
+    except Exception:  # noqa: BLE001 - never block removing the integration
+        _LOGGER.exception("Could not remove the YouTube key")
     try:
         await hass.async_add_executor_job(remove_all, media_dir(hass))
         # 1.6.2: falls noch etwas im alten, oeffentlichen Ordner liegt

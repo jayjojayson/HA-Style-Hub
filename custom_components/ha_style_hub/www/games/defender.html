@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+
+    <meta charset="UTF-8">
+<script>
+/* HA Style Hub 1.6.5: das Spiel laeuft abgeschottet im Desktop-Fenster - Meldungen
+   erscheinen im Spiel statt als Browser-Dialog, Neustarts brauchen keine Rueckfrage. */
+(function () {
+  function show(text) {
+    var box = document.createElement("div");
+    box.textContent = String(text == null ? "" : text);
+    box.style.cssText = "position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2147483647;max-width:84%;padding:18px 24px;border-radius:14px;background:rgba(15,17,23,.95);color:#fff;font:600 16px/1.45 system-ui,sans-serif;text-align:center;white-space:pre-line;box-shadow:0 12px 40px rgba(0,0,0,.6);cursor:pointer";
+    box.onclick = function () { box.remove(); };
+    (document.body || document.documentElement).appendChild(box);
+    setTimeout(function () { box.remove(); }, 4000);
+  }
+  window.alert = show;
+  window.confirm = function () { return true; };
+  window.prompt = function () { return null; };
+  var memory = {};
+  var store = {
+    getItem: function (k) { return Object.prototype.hasOwnProperty.call(memory, k) ? memory[k] : null; },
+    setItem: function (k, v) { memory[k] = String(v); },
+    removeItem: function (k) { delete memory[k]; },
+    clear: function () { memory = {}; },
+    key: function (i) { return Object.keys(memory)[i] || null; },
+    get length() { return Object.keys(memory).length; }
+  };
+  try { window.localStorage.getItem("x"); } catch (e) {
+    try { Object.defineProperty(window, "localStorage", { value: store, configurable: true }); } catch (e2) { /* egal */ }
+  }
+})();
+</script>
+    <title>Defender Neon Overdrive v30</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <style>
+
+        :root {
+            --bg-dark: #020205;
+            --neon-cyan: #00f2ff;
+            --neon-pink: #ff007f;
+            --neon-purple: #bc13fe;
+            --text-color: #ffffff;
+        }
+
+        html, body {
+            margin: 0; padding: 0; width: 100%; height: 100%;
+            overflow: hidden !important;
+            background: var(--bg-dark);
+            touch-action: none;
+            font-family: 'Orbitron', sans-serif;
+            color: var(--text-color);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        #game-wrapper {
+            display: flex; flex-direction: column;
+            width: 100vw; height: 100vh;
+        }
+
+        #ui {
+            height: 60px; background: rgba(0,0,0,0.9);
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 0 25px; border-bottom: 2px solid #1a1a35;
+            box-shadow: 0 0 20px rgba(0, 242, 255, 0.2);
+            z-index: 5;
+        }
+
+        canvas {
+            flex: 1; width: 100%; display: block;
+            background: radial-gradient(circle at center, #0a0a1a 0%, #020205 100%);
+            image-rendering: auto; /* WICHTIG FÜR WEICHE GRAFIK */
+        }
+
+        #controls {
+            height: 130px; display: grid; grid-template-columns: 1fr 1fr 1fr;
+            gap: 15px; padding: 15px; background: #05050a;
+            border-top: 1px solid #1a1a35;
+        }
+
+        .btn {
+            background: linear-gradient(145deg, #1a1a2e, #121225);
+            color: var(--neon-cyan); border: 2px solid var(--neon-cyan);
+            border-radius: 12px; display: flex; align-items: center; justify-content: center;
+            font-size: 32px; user-select: none; -webkit-tap-highlight-color: transparent;
+            box-shadow: 0 4px 0 #008899; transition: all 0.05s;
+        }
+
+        .btn:active {
+            transform: translateY(4px); box-shadow: none;
+            background: var(--neon-cyan); color: #000;
+        }
+
+        .btn-fire {
+            border-color: var(--neon-pink); color: var(--neon-pink);
+            box-shadow: 0 4px 0 #99004c;
+        }
+
+        .btn-fire:active {
+            background: var(--neon-pink); color: #fff;
+        }
+
+        #score { text-shadow: 0 0 10px var(--neon-cyan); }
+    </style>
+</head>
+<body>
+
+<div id="game-wrapper">
+    <div id="ui">
+        <div style="color: var(--neon-cyan); font-size: 14px; font-weight: 900;">NEON // OVERDRIVE</div>
+        <div style="font-size: 20px;">SCORE: <span id="score">0000</span></div>
+    </div>
+    <canvas id="canvas"></canvas>
+    <div id="controls">
+        <div class="btn" id="upBtn">▲</div>
+        <div class="btn btn-fire" id="fireBtn">⚡</div>
+        <div class="btn" id="downBtn">▼</div>
+    </div>
+</div>
+
+<script>
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+    const scoreEl = document.getElementById('score');
+
+    let score = 0, flash = 0;
+    let stars = [], terrain = [], enemies = [], lasers = [], particles = [];
+
+    // SPIELER OBJEKT (Rigide Hitbox für Kollision)
+    const p = {
+        x: 60, y: 100,
+        w: 50, h: 26,
+        dy: 0, speed: 8
+    };
+
+    function init() {
+        // DPI FIX FÜR SCHARFE GRAFIK
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = canvas.clientWidth * dpr;
+        canvas.height = canvas.clientHeight * dpr;
+        ctx.scale(dpr, dpr);
+
+        stars = Array.from({length: 60}, () => ({
+            x: Math.random() * canvas.clientWidth,
+            y: Math.random() * canvas.clientHeight,
+            s: Math.random() * 2.5 + 0.5,
+            v: Math.random() * 0.4 + 0.1,
+            c: Math.random() < 0.2 ? "#ff007f" : (Math.random() < 0.4 ? "#00f2ff" : "#ffffff")
+        }));
+
+        terrain = [];
+        for(let x = 0; x <= canvas.clientWidth + 100; x += 50) {
+            terrain.push({ x: x, y: canvas.clientHeight - (Math.random() * 60 + 30) });
+        }
+        p.y = canvas.clientHeight / 2;
+    }
+
+    // --- KEYBOARD FIX FÜR SPACE & CURSOR ---
+    const keys = {};
+    window.addEventListener('keydown', e => {
+        keys[e.key] = true;
+        if(["ArrowUp", "ArrowDown", " ", "Spacebar"].includes(e.key) || e.code === "Space") {
+            e.preventDefault();
+        }
+        if(e.key === ' ' || e.code === 'Space') fire();
+    }, { passive: false });
+    window.addEventListener('keyup', e => keys[e.key] = false, { passive: false });
+
+    // --- BUTTON FIX ---
+    const setupBtn = (id, action) => {
+        const btn = document.getElementById(id);
+        const start = e => { e.preventDefault(); action(true); };
+        const stop = e => { e.preventDefault(); action(false); };
+        btn.onpointerdown = start;
+        btn.onpointerup = stop;
+        btn.onpointerleave = stop;
+    };
+    setupBtn('upBtn', (on) => keys['ArrowUp'] = on);
+    setupBtn('downBtn', (on) => keys['ArrowDown'] = on);
+    setupBtn('fireBtn', (on) => { if(on) fire(); });
+
+    function fire() {
+        if(lasers.length < 5) {
+            lasers.push({ x: p.x + p.w, y: p.y + p.h/2, w: 25, h: 4 });
+        }
+    }
+
+    function createExplosion(x, y, color) {
+        for(let i=0; i<20; i++) {
+            particles.push({
+                x, y,
+                dx: (Math.random() - 0.5) * 12,
+                dy: (Math.random() - 0.5) * 12,
+                life: 1.0, color, s: Math.random() * 4 + 1
+            });
+        }
+    }
+
+    function die() {
+        createExplosion(p.x + 25, p.y + 13, "#00f2ff");
+        flash = 1.0;
+        score = 0; scoreEl.innerText = "0000";
+        enemies = []; lasers = [];
+        p.y = canvas.clientHeight / 2;
+    }
+
+    function update() {
+        // Bewegung via Keys oder Buttons
+        if(keys['ArrowUp']) p.dy = -p.speed;
+        else if(keys['ArrowDown']) p.dy = p.speed;
+        else p.dy = 0;
+
+        p.y = Math.max(10, Math.min(canvas.clientHeight - p.h - 10, p.y + p.dy));
+
+        stars.forEach(s => { s.x -= s.v * 10; if(s.x < 0) s.x = canvas.clientWidth; });
+        terrain.forEach(t => { t.x -= 3; if(t.x < -60) t.x = canvas.clientWidth + 60; });
+
+        lasers.forEach((l, i) => {
+            l.x += 20;
+            if(l.x > canvas.clientWidth) lasers.splice(i, 1);
+        });
+
+        // Partikel update
+        particles.forEach((pt, i) => {
+            pt.x += pt.dx; pt.y += pt.dy; pt.life -= 0.025;
+            if(pt.life <= 0) particles.splice(i, 1);
+        });
+
+        if(Math.random() < 0.04) {
+            enemies.push({ x: canvas.clientWidth + 60, y: Math.random()*(canvas.clientHeight-100)+50, w: 35, h: 25, v: 4+Math.random()*3 });
+        }
+
+        enemies.forEach((en, i) => {
+            en.x -= en.v;
+            en.y += Math.sin(Date.now() / 250 + en.x / 100) * 2; // Wellenbewegung
+
+            // --- HARTE KOLLISION PRÜFEN ---
+            if (p.x < en.x + en.w && p.x + p.w > en.x && p.y < en.y + en.h && p.y + p.h > en.y) {
+                die();
+            }
+
+            lasers.forEach((l, li) => {
+                if(l.x < en.x + en.w && l.x + l.w > en.x && l.y < en.y + en.h && l.y + l.h > en.y) {
+                    createExplosion(en.x + en.w/2, en.y + en.h/2, "#ff007f");
+                    enemies.splice(i, 1); lasers.splice(li, 1);
+                    score += 150; scoreEl.innerText = score.toString().padStart(4, "0");
+                }
+            });
+            if(en.x < -60) enemies.splice(i, 1);
+        });
+        if(flash > 0) flash -= 0.05;
+    }
+
+    function draw() {
+        ctx.clearRect(0, 0, canvas.clientWidth, canvas.clientHeight);
+
+        // Sterne
+        stars.forEach(s => { ctx.fillStyle = s.c; ctx.globalAlpha = Math.random()*0.5+0.5; ctx.fillRect(s.x, s.y, s.s, s.s); }); ctx.globalAlpha = 1;
+
+        // Terrain
+        ctx.strokeStyle = "#1a1a35"; ctx.lineWidth = 3; ctx.beginPath();
+        terrain.forEach((t, i) => { if(i===0) ctx.moveTo(t.x, t.y); else ctx.lineTo(t.x, t.y); }); ctx.stroke();
+
+        // Laser (High Glow)
+        ctx.shadowBlur = 15; ctx.shadowColor = "#ff007f"; ctx.fillStyle = "#ff007f";
+        lasers.forEach(l => ctx.fillRect(l.x, l.y, l.w, l.h)); ctx.shadowBlur = 0;
+
+        // Partikel
+        particles.forEach(pt => { ctx.fillStyle = pt.color; ctx.globalAlpha = pt.life; ctx.fillRect(pt.x, pt.y, pt.s, pt.s); }); ctx.globalAlpha = 1;
+
+        // Spieler (Detailliertes Polygon Design)
+        ctx.shadowBlur = 20; ctx.shadowColor = "#00f2ff"; ctx.fillStyle = "#fff";
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y + 13); ctx.lineTo(p.x + 35, p.y);
+        ctx.lineTo(p.x + 50, p.y + 13); ctx.lineTo(p.x + 35, p.y + 26);
+        ctx.closePath(); ctx.fill();
+        ctx.fillStyle = "#00f2ff"; ctx.fillRect(p.x + 15, p.y + 10, 15, 6); // Cockpit
+        if(Math.random() < 0.8) { ctx.fillStyle = "#fff"; ctx.fillRect(p.x - 10, p.y + 10, 8, 6); } // Antriebsflamme
+
+        // Gegner (UFO Design)
+        ctx.shadowBlur = 15; ctx.shadowColor = "#ff0044"; ctx.fillStyle = "#ff0044";
+        enemies.forEach(en => {
+            ctx.beginPath(); ctx.moveTo(en.x + en.w, en.y + en.h/2); ctx.lineTo(en.x, en.y);
+            ctx.lineTo(en.x + 10, en.y + en.h/2); ctx.lineTo(en.x, en.y + en.h); ctx.closePath(); ctx.fill();
+            ctx.shadowBlur = 0; ctx.fillStyle = "#fff"; ctx.fillRect(en.x + 12, en.y + 12, 6, 4); ctx.shadowBlur = 15;
+        });
+
+        ctx.shadowBlur = 0;
+        if(flash > 0) { ctx.fillStyle = `rgba(255, 0, 0, ${flash})`; ctx.fillRect(0, 0, canvas.clientWidth, canvas.clientHeight); }
+    }
+
+    function loop() { update(); draw(); requestAnimationFrame(loop); }
+    window.onresize = init; init(); loop();
+</script>
+</body>
+</html>

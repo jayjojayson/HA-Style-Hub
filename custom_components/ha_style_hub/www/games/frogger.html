@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+
+    <meta charset="UTF-8">
+<script>
+/* HA Style Hub 1.6.5: das Spiel laeuft abgeschottet im Desktop-Fenster - Meldungen
+   erscheinen im Spiel statt als Browser-Dialog, Neustarts brauchen keine Rueckfrage. */
+(function () {
+  function show(text) {
+    var box = document.createElement("div");
+    box.textContent = String(text == null ? "" : text);
+    box.style.cssText = "position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2147483647;max-width:84%;padding:18px 24px;border-radius:14px;background:rgba(15,17,23,.95);color:#fff;font:600 16px/1.45 system-ui,sans-serif;text-align:center;white-space:pre-line;box-shadow:0 12px 40px rgba(0,0,0,.6);cursor:pointer";
+    box.onclick = function () { box.remove(); };
+    (document.body || document.documentElement).appendChild(box);
+    setTimeout(function () { box.remove(); }, 4000);
+  }
+  window.alert = show;
+  window.confirm = function () { return true; };
+  window.prompt = function () { return null; };
+  var memory = {};
+  var store = {
+    getItem: function (k) { return Object.prototype.hasOwnProperty.call(memory, k) ? memory[k] : null; },
+    setItem: function (k, v) { memory[k] = String(v); },
+    removeItem: function (k) { delete memory[k]; },
+    clear: function () { memory = {}; },
+    key: function (i) { return Object.keys(memory)[i] || null; },
+    get length() { return Object.keys(memory).length; }
+  };
+  try { window.localStorage.getItem("x"); } catch (e) {
+    try { Object.defineProperty(window, "localStorage", { value: store, configurable: true }); } catch (e2) { /* egal */ }
+  }
+})();
+</script>
+    <title>HA Frogger Kids - Sound Edition</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <style>
+        :root {
+            --primary-bg: #0d1117;
+            --accent-color: #7cfc00;
+        }
+
+        body {
+            background-color: var(--primary-bg);
+            color: white;
+            font-family: 'Segoe UI', Roboto, sans-serif;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+            touch-action: none;
+            box-sizing: border-box;
+        }
+
+        #header {
+            width: 100%;
+            display: flex;
+            justify-content: space-around;
+            padding: 15px;
+            background: #161b22;
+            font-weight: bold;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+        }
+
+        .stat-item span { color: var(--accent-color); font-variant-numeric: tabular-nums; }
+
+        #game-wrapper {
+            position: relative;
+            flex: 1 1 auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            min-height: 0;
+            padding: 10px;
+            box-sizing: border-box;
+        }
+
+        canvas {
+            border-radius: 15px;
+            box-shadow: 0 0 40px rgba(0,0,0,0.8);
+            background: #000;
+            max-width: 100%;
+            max-height: 100%;
+            width: auto;
+            height: auto;
+            aspect-ratio: 400 / 520;
+        }
+
+        #overlay {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            border-radius: 15px;
+        }
+
+        #overlay h1 { font-size: 3em; color: var(--accent-color); margin: 0; text-shadow: 0 0 20px rgba(124, 252, 0, 0.5); }
+
+        button {
+            margin-top: 20px;
+            padding: 15px 40px;
+            font-size: 1.2em;
+            font-weight: bold;
+            color: white;
+            background: linear-gradient(180deg, #7cfc00, #45a049);
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        #touch-grid {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            grid-template-rows: 1fr 1fr 1fr;
+            z-index: 20;
+        }
+        .t-btn { cursor: pointer; opacity: 0; }
+    </style>
+</head>
+<body>
+
+<div id="header">
+    <div class="stat-item">⭐ <span id="ui-score">0</span></div>
+    <div class="stat-item">Lvl <span id="ui-level">1</span></div>
+    <div class="stat-item">❤️ <span id="ui-lives">5</span></div>
+</div>
+
+<div id="game-wrapper">
+    <canvas id="game" width="400" height="520"></canvas>
+    
+    <div id="touch-grid">
+        <div class="t-btn" style="grid-column: 2; grid-row: 1;" onclick="move(0,-1)"></div>
+        <div class="t-btn" style="grid-column: 2; grid-row: 3;" onclick="move(0,1)"></div>
+        <div class="t-btn" style="grid-column: 1; grid-row: 2;" onclick="move(-1,0)"></div>
+        <div class="t-btn" style="grid-column: 3; grid-row: 2;" onclick="move(1,0)"></div>
+    </div>
+
+    <div id="overlay">
+        <h1 id="msg">BEREIT?</h1>
+        <button onclick="startGame()">START!</button>
+    </div>
+</div>
+
+<script>
+    const canvas = document.getElementById('game');
+    const ctx = canvas.getContext('2d');
+    const grid = 40;
+
+    let score = 0, level = 1, lives = 5, gameActive = false;
+    let frog = { x: 180, y: 480 };
+    let objects = [];
+    let lastTime = 0;
+    let waves = 0;
+
+    // --- SOUND ENGINE ---
+    let audioCtx = null;
+
+    function initAudio() {
+        if (!audioCtx) {
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+    }
+
+    function playSound(type) {
+        if (!audioCtx) return;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        const now = audioCtx.currentTime;
+
+        if (type === 'jump') {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(150, now);
+            osc.frequency.exponentialRampToValueAtTime(400, now + 0.1);
+            gain.gain.setValueAtTime(0.1, now);
+            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.1);
+            osc.start();
+            osc.stop(now + 0.1);
+        } else if (type === 'hit') {
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(100, now);
+            osc.frequency.linearRampToValueAtTime(20, now + 0.3);
+            gain.gain.setValueAtTime(0.1, now);
+            gain.gain.linearRampToValueAtTime(0.01, now + 0.3);
+            osc.start();
+            osc.stop(now + 0.3);
+        } else if (type === 'win') {
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(400, now);
+            osc.frequency.exponentialRampToValueAtTime(800, now + 0.2);
+            gain.gain.setValueAtTime(0.1, now);
+            gain.gain.linearRampToValueAtTime(0.01, now + 0.2);
+            osc.start();
+            osc.stop(now + 0.2);
+        }
+    }
+
+    // --- SPIEL LOGIK ---
+    window.addEventListener("keydown", e => {
+        if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(e.code)) {
+            e.preventDefault();
+            if(e.code === 'ArrowUp') move(0,-1);
+            if(e.code === 'ArrowDown') move(0,1);
+            if(e.code === 'ArrowLeft') move(-1,0);
+            if(e.code === 'ArrowRight') move(1,0);
+        }
+    });
+
+    function startGame() {
+        initAudio(); // WICHTIG: Aktiviert Sounds durch Klick
+        resetGame();
+    }
+
+    function resetGame() {
+        score = 0; level = 1; lives = 5;
+        document.getElementById('overlay').style.display = 'none';
+        gameActive = true;
+        startLevel();
+        requestAnimationFrame(gameLoop);
+    }
+
+    function startLevel() {
+        frog.x = 180; frog.y = 480;
+        updateUI();
+        objects = [];
+        const baseSpeed = 15 + (level * 8); 
+        const gap = 400 - (level * 20);
+
+        const rows = [
+            { y: 1, type: 'water', speed: baseSpeed * 0.8, item: 'log' },
+            { y: 2, type: 'water', speed: -baseSpeed * 1.1, item: 'log' },
+            { y: 3, type: 'water', speed: baseSpeed * 0.6, item: 'log' },
+            { y: 5, type: 'road', speed: -baseSpeed * 1.2, item: 'car1' },
+            { y: 6, type: 'road', speed: baseSpeed * 1.0, item: 'car2' },
+            { y: 7, type: 'road', speed: -baseSpeed * 0.7, item: 'truck' },
+            { y: 9, type: 'road', speed: baseSpeed * 1.4, item: 'bus' },
+            { y: 11, type: 'road', speed: -baseSpeed * 0.9, item: 'car1' }
+        ];
+
+        rows.forEach(r => {
+            for(let i=0; i<2; i++) {
+                objects.push({
+                    x: i * gap,
+                    y: r.y * grid + 5,
+                    w: (r.item === 'truck' || r.item === 'bus' ? 100 : (r.item === 'log' ? 120 : 50)),
+                    h: 30,
+                    speed: r.speed,
+                    type: r.type,
+                    design: r.item
+                });
+            }
+        });
+    }
+
+    function move(dx, dy) {
+        if(!gameActive) return;
+        frog.x += dx * grid;
+        frog.y += dy * grid;
+        if(frog.x < 0) frog.x = 0;
+        if(frog.x > 360) frog.x = 360;
+        if(frog.y > 480) frog.y = 480;
+        
+        playSound('jump'); // Sound beim Hüpfen
+
+        if(frog.y < 0) {
+            playSound('win'); // Sound beim Level-Up
+            level++;
+            score += 100;
+            startLevel();
+        }
+        updateUI();
+    }
+
+    function die() {
+        playSound('hit'); // Sound beim Crash
+        lives--;
+        updateUI();
+        if(lives <= 0) {
+            gameActive = false;
+            document.getElementById('msg').innerText = "OH NEIN!";
+            document.getElementById('overlay').style.display = 'flex';
+        } else {
+            frog.x = 180; frog.y = 480;
+        }
+    }
+
+    function updateUI() {
+        document.getElementById('ui-score').innerText = score;
+        document.getElementById('ui-level').innerText = level;
+        document.getElementById('ui-lives').innerText = lives;
+    }
+
+    function gameLoop(timestamp) {
+        if(!gameActive) return;
+        const deltaTime = (timestamp - lastTime) / 1000;
+        lastTime = timestamp;
+        if (deltaTime < 0.1) {
+            update(deltaTime);
+            draw();
+        }
+        requestAnimationFrame(gameLoop);
+    }
+
+    function update(dt) {
+        let onLog = false;
+        objects.forEach(o => {
+            o.x += o.speed * dt;
+            if(o.x > 400) o.x = -o.w;
+            if(o.x < -o.w) o.x = 400;
+
+            if(frog.x < o.x + o.w && frog.x + 30 > o.x && frog.y < o.y + 35 && frog.y + 30 > o.y) {
+                if(o.type === 'road') die();
+                else { onLog = true; frog.x += o.speed * dt; }
+            }
+        });
+        if(frog.y >= 40 && frog.y <= 120 && !onLog) die();
+        if(frog.x < 0 || frog.x > 370) die();
+    }
+
+    function draw() {
+        ctx.clearRect(0,0,400,520);
+        waves += 0.05;
+        for(let i=0; i<13; i++) {
+            if(i === 0) ctx.fillStyle = '#0a3d0c';
+            else if(i >= 1 && i <= 3) ctx.fillStyle = '#004d7a';
+            else if([4, 8, 10, 12].includes(i)) ctx.fillStyle = '#1b4d1d';
+            else ctx.fillStyle = '#1c1c1c';
+            ctx.fillRect(0, i*grid, 400, grid);
+            if(i >= 1 && i <= 3) {
+                ctx.strokeStyle = 'rgba(255,255,255,0.1)';
+                ctx.beginPath();
+                for(let x=0; x<400; x+=20) ctx.lineTo(x, i*grid + 20 + Math.sin(waves + x)*5);
+                ctx.stroke();
+            }
+        }
+        objects.forEach(o => {
+            ctx.save();
+            ctx.translate(o.x, o.y);
+            if(o.type === 'road') {
+                ctx.fillStyle = o.design === 'car1' ? '#f44336' : (o.design === 'car2' ? '#ffeb3b' : '#9e9e9e');
+                ctx.beginPath(); ctx.roundRect(0, 0, o.w, 30, 8); ctx.fill();
+                ctx.fillStyle = 'rgba(255,255,255,0.4)';
+                ctx.fillRect(o.speed > 0 ? o.w-12 : 2, 6, 10, 18);
+            } else {
+                ctx.fillStyle = '#5d4037';
+                ctx.beginPath(); ctx.roundRect(0, 0, o.w, 30, 15); ctx.fill();
+            }
+            ctx.restore();
+        });
+        ctx.fillStyle = '#7cfc00';
+        ctx.beginPath(); ctx.ellipse(frog.x + 15, frog.y + 15, 15, 12, 0, 0, Math.PI*2); ctx.fill();
+        ctx.fillStyle = '#fff';
+        ctx.beginPath(); ctx.arc(frog.x + 8, frog.y + 8, 5, 0, Math.PI*2); ctx.fill();
+        ctx.beginPath(); ctx.arc(frog.x + 22, frog.y + 8, 5, 0, Math.PI*2); ctx.fill();
+    }
+</script>
+
+</body>
+</html>
