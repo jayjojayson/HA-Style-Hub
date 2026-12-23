@@ -15,7 +15,7 @@
 </p>
 
 <p align="center">
-If you like the app, I would be happy about a star rating ⭐. 🤗
+If you like the app, I would be happy about a star rating ⭐. 🤗 
 </p>
 
 <div align="center">
