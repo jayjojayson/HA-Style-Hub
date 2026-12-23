@@ -352,8 +352,8 @@ Zustand. **0** heißt: wie ausgeklappt.
 
 **Kein Aufblitzen des Original-Designs:** Auf den Einstellungsseiten und in der
 Kopfzeile des Dashboards wird das Stylesheet schon geschrieben, während Home
-Assistant das Element zeichnet — derselbe Weg, den UIX (der Nachfolger von
-card-mod) geht. UIX muss dafür nicht installiert sein. Zusätzlich merkt sich
+Assistant das Element zeichnet — derselbe Weg, den
+[UIX](https://github.com/Lint-Free-Technology/uix) (der Nachfolger von card-mod) geht. UIX muss dafür nicht installiert sein. Zusätzlich merkt sich
 der Browser die zuletzt geladene Konfiguration, damit nach einem Neuladen der
 Seite nicht erst auf den Server gewartet werden muss.
 
@@ -1444,6 +1444,12 @@ Alle Änderungen jeder Version stehen ausführlich in [changelog_de.md](changelo
 
 ## Credits
 
+* **[UIX](https://github.com/Lint-Free-Technology/uix)** (UI eXtension, der
+  Nachfolger von card-mod, MIT-Lizenz) - der Weg, wie HA Style Hub seine
+  Stylesheets in die Elemente von Home Assistant bringt, folgt diesem Ansatz.
+  Das wird an vielen Stellen genutzt: Kopfzeile der Dashboards,
+  Einstellungsseiten, Geräte & Dienste, Apps, Profil und Tabellen. Vielen Dank für die Vorarbeit! UIX muss dafür
+  nicht installiert sein.
 * **[particles.js](https://github.com/VincentGarreau/particles.js)** von
   **[Vincent Garreau](https://vincentgarreau.com)** (MIT-Lizenz) - die
   animierten Partikel der Dashboards und des Desktops. HA Style Hub liefert eine

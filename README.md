@@ -1295,6 +1295,11 @@ The order is **not** produced by moving DOM nodes — the entries are laid out i
 CSS grid and sorted with the `order` property. That keeps Home Assistant's own
 rendering intact and survives every re-render without further work.
 
+> **Thanks to UIX:** the way the stylesheets get into the shadow roots at the
+> right moment - wait for `customElements.whenDefined`, then hook the element's
+> `updated` method - follows the approach of [UIX](https://github.com/Lint-Free-Technology/uix),
+> the successor of card-mod. UIX does not have to be installed.
+
 ## Uninstall
 
 Remove the integration under *Settings → Devices & services*. The stored
@@ -1309,6 +1314,11 @@ All changes of every version are in [docs/changelog.md](docs/changelog.md) (Germ
 
 ## Credits
 
+* **[UIX](https://github.com/Lint-Free-Technology/uix)** (UI eXtension, the
+  successor of card-mod, MIT license) - the way HA Style Hub brings its
+  stylesheets into the elements of Home Assistant follows its approach. This is
+  used in many places: the header of the dashboards, the settings pages,
+  Devices & services, apps, profile and tables. Many thanks for the groundwork! UIX does not have to be installed.
 * **[particles.js](https://github.com/VincentGarreau/particles.js)** by
   **[Vincent Garreau](https://vincentgarreau.com)** (MIT license) - the
   animated particles of the dashboards and the desktop. HA Style Hub ships an adapted
