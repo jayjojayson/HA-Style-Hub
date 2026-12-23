@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <script>
-/* HA Style Hub 1.6.5: Pixelshop laeuft abgeschottet im Desktop-Fenster - Meldungen
+/* HA Style Hub 1.6.5: PixelFlop laeuft abgeschottet im Desktop-Fenster - Meldungen
    erscheinen im Fenster statt als Browser-Dialog. */
 (function () {
   function show(text) {
@@ -20,7 +20,6 @@
   var memory = {};
   /* Einstellungen: der Desktop gibt sie im Namen des iframes mit und merkt sich Aenderungen */
   try { if (String(window.name).indexOf("hsh:") === 0) memory = JSON.parse(window.name.slice(4)) || {}; } catch (e) { memory = {}; }
-  window.hshDirty = function (on) { try { window.parent.postMessage({ hsh: "dirty", on: on === true }, "*"); } catch (e) { /* egal */ } };
   function tell(k, v) { try { window.parent.postMessage({ hsh: "store", k: String(k), v: v }, "*"); } catch (e) { /* egal */ } }
   var store = {
     getItem: function (k) { return Object.prototype.hasOwnProperty.call(memory, k) ? memory[k] : null; },
@@ -33,11 +32,16 @@
   try { window.localStorage.getItem("x"); } catch (e) {
     try { Object.defineProperty(window, "localStorage", { value: store, configurable: true }); } catch (e2) { /* egal */ }
   }
+  /* Die Datei-Dialoge mit Schreibzugriff sind in einem fremden iframe gesperrt:
+     ohne sie speichert PixelFlop Projekte als Download und oeffnet ueber die Dateiauswahl. */
+  ["showSaveFilePicker", "showOpenFilePicker"].forEach(function (name) {
+    try { Object.defineProperty(window, name, { value: undefined, configurable: true, writable: true }); } catch (e) { /* egal */ }
+  });
 })();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Pixelshop</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%20role%3D%22img%22%20aria-label%3D%22Pixelshop%22%3E%0A%20%20%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2215%22%20fill%3D%22%2314151d%22/%3E%0A%20%20%3Crect%20x%3D%221%22%20y%3D%221%22%20width%3D%2262%22%20height%3D%2262%22%20rx%3D%2214%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%22.14%22%20stroke-width%3D%222%22/%3E%0A%20%20%3Cg%20transform%3D%22translate%282.500%20-1%29%22%3E%0A%20%20%20%20%3Crect%20x%3D%2212%22%20y%3D%229%22%20width%3D%2211%22%20height%3D%2211%22%20rx%3D%222%22%20fill%3D%22%2322d3ee%22/%3E%0A%20%20%20%20%3Crect%20x%3D%2224%22%20y%3D%229%22%20width%3D%2211%22%20height%3D%2211%22%20rx%3D%222%22%20fill%3D%22%234f8cff%22/%3E%0A%20%20%20%20%3Crect%20x%3D%2236%22%20y%3D%229%22%20width%3D%2211%22%20height%3D%2211%22%20rx%3D%222%22%20fill%3D%22%23a855f7%22/%3E%0A%20%20%20%20%3Crect%20x%3D%2212%22%20y%3D%2221%22%20width%3D%2211%22%20height%3D%2211%22%20rx%3D%222%22%20fill%3D%22%234f8cff%22/%3E%0A%20%20%20%20%3Crect%20x%3D%2236%22%20y%3D%2221%22%20width%3D%2211%22%20height%3D%2211%22%20rx%3D%222%22%20fill%3D%22%23f0509a%22/%3E%0A%20%20%20%20%3Crect%20x%3D%2224%22%20y%3D%2233%22%20width%3D%2211%22%20height%3D%2211%22%20rx%3D%222%22%20fill%3D%22%23f0509a%22/%3E%0A%20%20%20%20%3Crect%20x%3D%2236%22%20y%3D%2233%22%20width%3D%2211%22%20height%3D%2211%22%20rx%3D%222%22%20fill%3D%22%23ff9f43%22/%3E%0A%20%20%20%20%3Cpath%20d%3D%22M12%2035a2%202%200%200%201%202-2h7a2%202%200%200%201%202%202v16.500a5.500%205.500%200%200%201-11%200z%22%20fill%3D%22%23a855f7%22/%3E%0A%20%20%3C/g%3E%0A%3C/svg%3E">
+<title>PixelFlop</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%20role%3D%22img%22%20aria-label%3D%22PixelFlop%22%3E%0A%20%20%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2215%22%20fill%3D%22%2314151d%22/%3E%0A%20%20%3Crect%20x%3D%221%22%20y%3D%221%22%20width%3D%2262%22%20height%3D%2262%22%20rx%3D%2214%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%22.14%22%20stroke-width%3D%222%22/%3E%0A%20%20%3Cg%20transform%3D%22translate%282.500%20-1%29%22%3E%0A%20%20%20%20%3Crect%20x%3D%2212%22%20y%3D%229%22%20width%3D%2211%22%20height%3D%2211%22%20rx%3D%222%22%20fill%3D%22%2322d3ee%22/%3E%0A%20%20%20%20%3Crect%20x%3D%2224%22%20y%3D%229%22%20width%3D%2211%22%20height%3D%2211%22%20rx%3D%222%22%20fill%3D%22%234f8cff%22/%3E%0A%20%20%20%20%3Crect%20x%3D%2236%22%20y%3D%229%22%20width%3D%2211%22%20height%3D%2211%22%20rx%3D%222%22%20fill%3D%22%23a855f7%22/%3E%0A%20%20%20%20%3Crect%20x%3D%2212%22%20y%3D%2221%22%20width%3D%2211%22%20height%3D%2211%22%20rx%3D%222%22%20fill%3D%22%234f8cff%22/%3E%0A%20%20%20%20%3Crect%20x%3D%2236%22%20y%3D%2221%22%20width%3D%2211%22%20height%3D%2211%22%20rx%3D%222%22%20fill%3D%22%23f0509a%22/%3E%0A%20%20%20%20%3Crect%20x%3D%2224%22%20y%3D%2233%22%20width%3D%2211%22%20height%3D%2211%22%20rx%3D%222%22%20fill%3D%22%23f0509a%22/%3E%0A%20%20%20%20%3Crect%20x%3D%2236%22%20y%3D%2233%22%20width%3D%2211%22%20height%3D%2211%22%20rx%3D%222%22%20fill%3D%22%23ff9f43%22/%3E%0A%20%20%20%20%3Cpath%20d%3D%22M12%2035a2%202%200%200%201%202-2h7a2%202%200%200%201%202%202v16.500a5.500%205.500%200%200%201-11%200z%22%20fill%3D%22%23a855f7%22/%3E%0A%20%20%3C/g%3E%0A%3C/svg%3E">
 
 <style>
   :root{
@@ -357,7 +361,7 @@
   <div id="topbar">
     <div id="brand">
       <div class="logo">
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Pixelshop">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="PixelFlop">
   <rect width="64" height="64" rx="15" fill="#14151d"/>
   <rect x="1" y="1" width="62" height="62" rx="14" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="2"/>
   <g transform="translate(2.500 -1)">
@@ -372,7 +376,7 @@
   </g>
 </svg>
       </div>
-      <div class="name">Pixel<b>shop</b></div>
+      <div class="name">Pixel<b>Flop</b></div>
     </div>
     <nav id="menubar"></nav>
     <div class="spacer"></div>
@@ -585,16 +589,16 @@
     </div>
   </div>
 
-  <input type="file" id="fileInput" accept="image/*" multiple style="display:none;">
+  <input type="file" id="fileInput" accept="image/*,.pixelflop" multiple style="display:none;">
   <div class="dropdown" id="contextMenu"></div>
-  <div id="dropZone"><div>Drop image here</div></div>
+  <div id="dropZone"><div>Drop image or project here</div></div>
   <div id="tooltip"></div>
   <div id="toasts"></div>
 
 <script>
 "use strict";
 /* ============================================================
-   Pixelshop — a standalone, single-file image editor.
+   PixelFlop — a standalone, single-file image editor.
    No backend, no build step, no external assets.
    ============================================================ */
 
@@ -620,7 +624,7 @@ const BLEND_MODES = [
 const DE = {
   // menus
   "File":"Datei","Edit":"Bearbeiten","Image":"Bild","Layer":"Ebene","Select":"Auswahl","Filter":"Filter","View":"Ansicht","Help":"Hilfe",
-  "New Project":"Neues Projekt","Open Image…":"Bild öffnen…","Export PNG":"Als PNG exportieren","Export JPEG":"Als JPEG exportieren","Clear Project":"Projekt leeren",
+  "New Project":"Neues Projekt","Open…":"Öffnen…","Save Project":"Projekt speichern","Save Project As…":"Projekt speichern unter…","Export PNG":"Als PNG exportieren","Export JPEG":"Als JPEG exportieren","Clear Project":"Projekt leeren",
   "Undo":"Rückgängig","Redo":"Wiederholen","Delete Selection":"Auswahl löschen","Deselect":"Auswahl aufheben",
   "Image Size…":"Bildgröße…","Flip Horizontal":"Horizontal spiegeln","Flip Vertical":"Vertikal spiegeln","Rotate 90° CW":"90° im Uhrzeigersinn drehen","Rotate 90° CCW":"90° gegen den Uhrzeigersinn drehen",
   "New Layer":"Neue Ebene","Duplicate Layer":"Ebene duplizieren","Delete Layer":"Ebene löschen","Merge Down":"Mit darunter liegender verbinden","Merge Visible":"Sichtbare verbinden","Flatten Image":"Auf eine Ebene reduzieren","Move Layer Up":"Ebene nach oben","Move Layer Down":"Ebene nach unten",
@@ -629,7 +633,7 @@ const DE = {
   "Ruler units":"Lineal-Einheit","Pixels":"Pixel","Millimeters":"Millimeter","Centimeters":"Zentimeter","Inches":"Zoll",
   "Appearance":"Darstellung","Dark Mode":"Dunkel","Light Mode":"Hell","Language":"Sprache",
   "Switch to light mode":"Zum hellen Modus wechseln","Switch to dark mode":"Zum dunklen Modus wechseln",
-  "Keyboard Shortcuts":"Tastenkürzel","About Pixelshop":"Über Pixelshop",
+  "Keyboard Shortcuts":"Tastenkürzel","About PixelFlop":"Über PixelFlop",
   // tools
   "Hand / Pan":"Hand / Ansicht bewegen","Move":"Verschieben","Brush":"Pinsel","Eraser":"Radierer","Rectangle Select":"Rechteck-Auswahl","Lasso Select":"Lasso-Auswahl","Crop":"Freistellen","Text":"Text",
   "Rectangle Shape":"Rechteck","Circle Shape":"Kreis","Line":"Linie","Eyedropper":"Pipette","Paint Bucket":"Füllwerkzeug","Zoom":"Zoom",
@@ -665,22 +669,26 @@ const DE = {
   "Image Size":"Bildgröße","Image size:":"Bildgröße:","Dimensions:":"Abmessungen:","Width:":"Breite:","Height:":"Höhe:","Resolution:":"Auflösung:","Percent":"Prozent","Pixels/Inch":"Pixel/Zoll","Pixels/Centimeter":"Pixel/Zentimeter",
   "Resample":"Neu berechnen","Automatic":"Automatisch","Bicubic (smooth gradients)":"Bikubisch (glatte Verläufe)","Bilinear":"Bilinear","Nearest neighbor (hard edges)":"Pixelwiederholung (harte Kanten)",
   "Link width and height":"Breite und Höhe verknüpfen","Allowed: 1 to 8000 px per side.":"Erlaubt: 1 bis 8000 px pro Seite.",
-  "Drop image here":"Bild hier ablegen",
+  "Drop image or project here":"Bild oder Projekt hier ablegen",
   // messages
   "Cannot delete the last layer":"Die letzte Ebene kann nicht gelöscht werden","No layer below to merge into":"Darunter liegt keine Ebene zum Verbinden","Both layers must be visible to merge":"Zum Verbinden müssen beide Ebenen sichtbar sein","Need at least 2 visible layers":"Mindestens 2 sichtbare Ebenen nötig","Merged visible layers":"Sichtbare Ebenen verbunden","Flattened image":"Bild auf eine Ebene reduziert","Make a selection first":"Bitte zuerst etwas auswählen","Project cleared":"Projekt geleert",
-  "Image imported":"Bild eingefügt","Could not load that image":"Das Bild konnte nicht geladen werden","Only image files can be dropped here":"Hier können nur Bilddateien abgelegt werden","Export failed: image is too large":"Export fehlgeschlagen: Bild ist zu groß","Exported {s}":"{s} exportiert","Drag a crop region first":"Bitte zuerst einen Bereich aufziehen","Cropped to {s}":"Freigestellt auf {s}","Resized to {s}":"Neue Größe: {s}","Layer is empty":"Die Ebene ist leer","No layer":"Keine Ebene","The active layer is hidden":"Die aktive Ebene ist ausgeblendet","Transparent pixel":"Transparentes Pixel","Color picked {s}":"Farbe aufgenommen: {s}",
+  "Image imported":"Bild eingefügt","Could not load that image":"Das Bild konnte nicht geladen werden","Only images and PixelFlop projects can be opened":"Es können nur Bilder und PixelFlop-Projekte geöffnet werden","Export failed: image is too large":"Export fehlgeschlagen: Bild ist zu groß","Exported {s}":"{s} exportiert","Drag a crop region first":"Bitte zuerst einen Bereich aufziehen","Cropped to {s}":"Freigestellt auf {s}","Resized to {s}":"Neue Größe: {s}","Layer is empty":"Die Ebene ist leer","No layer":"Keine Ebene","The active layer is hidden":"Die aktive Ebene ist ausgeblendet","Transparent pixel":"Transparentes Pixel","Color picked {s}":"Farbe aufgenommen: {s}",
   "Original":"Original","Layer color":"Ebenenfarbe","Remove layer color":"Ebenenfarbe entfernen","Color of the whole layer, can be changed at any time":"Farbe der ganzen Ebene, jederzeit änderbar","This layer has a fixed layer color":"Diese Ebene hat eine feste Ebenenfarbe","Color for all tools":"Farbe für alle Werkzeuge",
+  // project files
+  "Project saved":"Projekt gespeichert","Project saved to your downloads":"Projekt in deinen Downloads gespeichert","Project opened":"Projekt geöffnet","Could not save the project":"Das Projekt konnte nicht gespeichert werden","Could not open that project":"Das Projekt konnte nicht geöffnet werden",
+  "This project was made with a newer version of PixelFlop":"Dieses Projekt stammt aus einer neueren Version von PixelFlop","Untitled":"Unbenannt","PixelFlop project":"PixelFlop-Projekt","Images and PixelFlop projects":"Bilder und PixelFlop-Projekte",
+  "Open Project":"Projekt öffnen","The current project has unsaved changes. They will be lost.":"Das aktuelle Projekt hat ungespeicherte Änderungen. Sie gehen verloren.",
   // clipboard
   "Cut":"Ausschneiden","Copy":"Kopieren","Paste":"Einfügen","New Layer via Copy":"Neue Ebene durch Kopieren","New Layer via Cut":"Neue Ebene durch Ausschneiden",
   "The selected area is empty on this layer":"Der gewählte Bereich ist auf dieser Ebene leer","Cut to clipboard":"In die Zwischenablage ausgeschnitten","Copied to clipboard":"In die Zwischenablage kopiert","New layer created":"Neue Ebene erstellt","Pasted as new layer":"Als neue Ebene eingefügt","Pasted image":"Eingefügtes Bild","There is no image in the clipboard":"In der Zwischenablage ist kein Bild","Please press {key} to paste":"Zum Einfügen bitte {key} drücken",
   // shortcut list
   "Cut / Copy / Paste":"Ausschneiden / Kopieren / Einfügen","New layer via copy / cut":"Neue Ebene: Kopie / Ausschnitt",
-  "Hand / Move":"Hand / Verschieben","Brush / Eraser":"Pinsel / Radierer","Rect / Lasso Select":"Rechteck- / Lasso-Auswahl","Crop / Text":"Freistellen / Text","Shapes / Line":"Formen / Linie","Eyedropper / Fill":"Pipette / Füllen","Pan the view":"Ansicht bewegen","Undo / Redo":"Rückgängig / Wiederholen","Select All / Deselect":"Alles auswählen / aufheben","New / Open":"Neu / Öffnen","Fit / 100%":"Einpassen / 100 %","Delete selection":"Auswahl löschen","Cancel crop/text":"Freistellen/Text abbrechen"
+  "Hand / Move":"Hand / Verschieben","Brush / Eraser":"Pinsel / Radierer","Rect / Lasso Select":"Rechteck- / Lasso-Auswahl","Crop / Text":"Freistellen / Text","Shapes / Line":"Formen / Linie","Eyedropper / Fill":"Pipette / Füllen","Pan the view":"Ansicht bewegen","Undo / Redo":"Rückgängig / Wiederholen","Select All / Deselect":"Alles auswählen / aufheben","New / Open / Save":"Neu / Öffnen / Speichern","Fit / 100%":"Einpassen / 100 %","Delete selection":"Auswahl löschen","Cancel crop/text":"Freistellen/Text abbrechen"
 };
 /* Settings survive a reload; storage can be blocked, then they just last for the session. */
 const settings = {
-  get(k,allowed,def){ try{const v=localStorage.getItem("pixelshop."+k);return allowed.includes(v)?v:def;}catch(e){return def;} },
-  set(k,v){ try{localStorage.setItem("pixelshop."+k,v);}catch(e){} }
+  get(k,allowed,def){ try{const v=localStorage.getItem("pixelflop."+k)??localStorage.getItem("pixelshop."+k);return allowed.includes(v)?v:def;}catch(e){return def;} },
+  set(k,v){ try{localStorage.setItem("pixelflop."+k,v);}catch(e){} }
 };
 let lang = settings.get("lang",["en","de"],"en");
 let theme = settings.get("theme",["dark","light"],"dark");
@@ -1268,7 +1276,6 @@ function pushHistory(){
   while(history.length>HISTORY_LIMIT||(history.length>2&&historyBytes()>HISTORY_MAX_BYTES))history.shift();
   historyIndex=history.length-1;
   updateHistoryButtons();
-  if(window.hshDirty)window.hshDirty(history.length>1); // HA Style Hub: ask before closing
 }
 function historyBytes(){
   const seen=new Set();let n=0;
@@ -1305,14 +1312,17 @@ function newProject(w,h,bg,dpi){
   activeIndex=0;
   clearSelection();history=[];historyIndex=-1;
   renderLayersPanel();fitToScreen();refresh();pushHistory();
+  setProjectFile("",null);markSaved(history[historyIndex]);
 }
 function clearProject(){
   newProject(doc.width,doc.height,"transparent",doc.dpi);untouched=true;
   toast("Project cleared");
 }
 async function importFiles(files){
+  const project=[...files].find(isProjectFile);
+  if(project){openProject(project);return;} // a project replaces everything, so other files are ignored
   const images=[...files].filter(f=>f.type.startsWith("image/"));
-  if(!images.length){toast("Only image files can be dropped here");return;}
+  if(!images.length){toast("Only images and PixelFlop projects can be opened");return;}
   for(const f of images)await importImage(f);
 }
 async function importImage(file,name){
@@ -1344,12 +1354,11 @@ function exportImage(type){
   out.toBlob(async blob=>{
   if(!blob){toast("Export failed: image is too large");return;}
   const a=document.createElement("a");
-  a.download="pixelshop-export."+ (type==="jpeg"?"jpg":"png");
+  a.download="pixelflop-export."+ (type==="jpeg"?"jpg":"png");
   a.href=URL.createObjectURL(await writeDpi(blob,type,doc.dpi));
   document.body.appendChild(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(a.href),10000);
   toast(tr("Exported {s}",{s:type.toUpperCase()}));
-  if(window.hshDirty)window.hshDirty(false);
   },mime,0.92);
 }
 
@@ -1557,6 +1566,123 @@ async function writeDpi(blob,type,dpi){
   }
   const app0=new Uint8Array([0xFF,0xE0,0,16,0x4A,0x46,0x49,0x46,0,1,1,1,d>>8,d&255,d>>8,d&255,0,0]);
   return new Blob([b.subarray(0,2),app0,b.subarray(2)],{type:"image/jpeg"});
+}
+
+/* ============================================================
+   PROJECT FILES (.pixelflop)
+   Layout: "PIXELFLOP" | version (1 byte) | header length (4 bytes, little endian)
+           | header as JSON | the layers as PNG files, bottom layer first
+   ============================================================ */
+const PROJECT_EXT=".pixelflop",PROJECT_MIME="application/x-pixelflop",PROJECT_MAGIC="PIXELFLOP",PROJECT_VERSION=1;
+let projectName="",projectHandle=null; // the handle lets browsers with file access overwrite the same file
+let savedState=null;                   // history entry that matches the saved file
+let saving=false;
+const isProjectFile=f=>f.name.toLowerCase().endsWith(PROJECT_EXT);
+const hasUnsavedChanges=()=>history[historyIndex]!==savedState;
+function markSaved(state){ savedState=state; }
+function setProjectFile(name,handle){
+  projectName=name;projectHandle=handle;
+  document.title=name?name+" – PixelFlop":"PixelFlop";
+}
+async function encodeProject(){
+  // toBlob copies the pixels right away, so edits made while it is encoding do not get into the file
+  const pngs=layers.map(l=>new Promise((ok,fail)=>l.canvas.toBlob(b=>b?ok(b):fail(new Error("layer too large")),"image/png")));
+  const header={width:doc.width,height:doc.height,dpi:doc.dpi,activeIndex,nameSeq,
+    layers:layers.map(l=>({name:l.name,visible:l.visible,opacity:l.opacity,blendMode:l.blendMode,tint:l.tint,x:l.x,y:l.y,locked:l.locked}))};
+  const blobs=await Promise.all(pngs);
+  blobs.forEach((b,i)=>{header.layers[i].bytes=b.size;});
+  const json=new TextEncoder().encode(JSON.stringify(header));
+  const head=new Uint8Array(PROJECT_MAGIC.length+5);
+  head.set(new TextEncoder().encode(PROJECT_MAGIC));
+  head[PROJECT_MAGIC.length]=PROJECT_VERSION;
+  new DataView(head.buffer).setUint32(PROJECT_MAGIC.length+1,json.length,true);
+  return new Blob([head,json,...blobs],{type:PROJECT_MIME});
+}
+/* Reads and checks the whole file first, so a damaged one never touches the open project. */
+async function decodeProject(file){
+  const start=PROJECT_MAGIC.length+5,head=await file.slice(0,start).arrayBuffer();
+  if(head.byteLength<start||new TextDecoder().decode(head.slice(0,PROJECT_MAGIC.length))!==PROJECT_MAGIC)throw new Error("not a project");
+  const view=new DataView(head);
+  if(view.getUint8(PROJECT_MAGIC.length)>PROJECT_VERSION)throw Object.assign(new Error("newer version"),{newer:true});
+  let pos=start+view.getUint32(PROJECT_MAGIC.length+1,true);
+  const h=JSON.parse(await file.slice(start,pos).text());
+  const sideOk=n=>Number.isInteger(n)&&n>=1&&n<=8000;
+  if(!sideOk(h.width)||!sideOk(h.height)||!Array.isArray(h.layers)||!h.layers.length)throw new Error("bad header");
+  const num=(v,def)=>Number.isFinite(v)?v:def;
+  const loaded=[];
+  for(const l of h.layers){
+    if(!Number.isInteger(l.bytes)||l.bytes<1||pos+l.bytes>file.size)throw new Error("file is incomplete");
+    const bmp=await createImageBitmap(file.slice(pos,pos+l.bytes,"image/png"));pos+=l.bytes;
+    const c=document.createElement("canvas");c.width=bmp.width;c.height=bmp.height;
+    const layer=makeLayer(String(l.name||tr("Layer")),c,{
+      visible:l.visible!==false,opacity:clamp(num(l.opacity,1),0,1),
+      blendMode:BLEND_MODES.some(m=>m[1]===l.blendMode)?l.blendMode:"source-over",
+      tint:/^#[0-9a-f]{6}$/i.test(l.tint)?l.tint:null,
+      x:Math.round(num(l.x,0)),y:Math.round(num(l.y,0)),locked:l.locked===true});
+    layer.ctx.drawImage(bmp,0,0);bmp.close();
+    loaded.push(layer);
+  }
+  return {width:h.width,height:h.height,dpi:clamp(num(h.dpi,72),1,9600),nameSeq:Math.max(0,Math.round(num(h.nameSeq,0))),
+    activeIndex:clamp(Math.round(num(h.activeIndex,0)),0,loaded.length-1),layers:loaded};
+}
+function openProject(file,handle){
+  if(hasUnsavedChanges())confirmAction("Open Project","The current project has unsaved changes. They will be lost.",()=>loadProject(file,handle));
+  else loadProject(file,handle);
+}
+async function loadProject(file,handle){
+  let p;
+  try{p=await decodeProject(file);}
+  catch(e){toast(e.newer?"This project was made with a newer version of PixelFlop":"Could not open that project");return;}
+  untouched=false;
+  doc.width=p.width;doc.height=p.height;doc.dpi=p.dpi;
+  layers=p.layers;activeIndex=p.activeIndex;nameSeq=p.nameSeq;
+  cropRect=null;tempShape=null;
+  resizeStage();clearSelection();history=[];historyIndex=-1;
+  renderLayersPanel();fitToScreen();refresh();pushHistory();
+  setProjectFile(file.name.slice(0,-PROJECT_EXT.length),handle||null);markSaved(history[historyIndex]);
+  toast("Project opened");
+}
+async function saveProject(saveAs){
+  if(saving)return;
+  saving=true;
+  try{
+    commitText(false);
+    let handle=saveAs?null:projectHandle;
+    if(!handle&&window.showSaveFilePicker)handle=await showSaveFilePicker({
+      suggestedName:(projectName||tr("Untitled"))+PROJECT_EXT,
+      types:[{description:tr("PixelFlop project"),accept:{[PROJECT_MIME]:[PROJECT_EXT]}}]});
+    const state=history[historyIndex],encoded=encodeProject();
+    encoded.catch(()=>{}); // reported by the await below, also when opening the file fails first
+    if(handle){
+      const out=await handle.createWritable(); // the old file is only replaced by close()
+      try{await out.write(await encoded);await out.close();}
+      catch(e){await out.abort().catch(()=>{});throw e;}
+      setProjectFile(handle.name.replace(/\.pixelflop$/i,""),handle);
+      toast("Project saved");
+    }else{
+      const blob=await encoded,a=document.createElement("a");
+      if(!projectName)setProjectFile(tr("Untitled"),null);
+      a.download=projectName+PROJECT_EXT;a.href=URL.createObjectURL(blob);
+      document.body.appendChild(a);a.click();a.remove();
+      setTimeout(()=>URL.revokeObjectURL(a.href),10000);
+      toast("Project saved to your downloads");
+    }
+    markSaved(state);
+  }catch(e){if(e.name!=="AbortError")toast("Could not save the project");} // AbortError: the dialog was cancelled
+  finally{saving=false;}
+}
+/* Browsers with file access hand out a handle, so an opened project can be saved to the same file. */
+async function pickFiles(){
+  if(!window.showOpenFilePicker){fileInput.click();return;}
+  let handles;
+  try{
+    handles=await showOpenFilePicker({multiple:true,types:[{description:tr("Images and PixelFlop projects"),
+      accept:{"image/*":[".png",".jpg",".jpeg",".gif",".webp",".bmp",".svg",".avif",".ico"],[PROJECT_MIME]:[PROJECT_EXT]}}]});
+  }catch(e){if(e.name!=="AbortError")fileInput.click();return;}
+  const files=await Promise.all(handles.map(h=>h.getFile()));
+  const i=files.findIndex(isProjectFile);
+  if(i>=0)openProject(files[i],handles[i]);
+  else importFiles(files);
 }
 
 /* ============================================================
@@ -2004,7 +2130,9 @@ function triggerFilter(id){
 const MENUS=[
   {label:"File",items:[
     {label:"New Project",key:"Alt+N",act:()=>openModal("modalNew")},
-    {label:"Open Image…",key:"Ctrl+O",act:()=>fileInput.click()},
+    {label:"Open…",key:"Ctrl+O",act:()=>pickFiles()},
+    {label:"Save Project",key:"Ctrl+S",act:()=>saveProject(false)},
+    {label:"Save Project As…",key:"Ctrl+Shift+S",act:()=>saveProject(true)},
     {sep:true},
     {label:"Export PNG",act:()=>exportImage("png")},
     {label:"Export JPEG",act:()=>exportImage("jpeg")},
@@ -2071,7 +2199,7 @@ const MENUS=[
     {label:"Deutsch",check:()=>lang==="de",act:()=>setLanguage("de")},
     {sep:true},
     {label:"Keyboard Shortcuts",act:()=>showHelp("shortcuts")},
-    {label:"About Pixelshop",act:()=>showHelp("about")}
+    {label:"About PixelFlop",act:()=>showHelp("about")}
   ]}
 ];
 function buildMenus(){
@@ -2282,18 +2410,18 @@ function showHelp(kind){
       ["Hand / Move","H","M"],["Brush / Eraser","B","E"],["Rect / Lasso Select","V","L"],["Crop / Text","C","T"],
       ["Shapes / Line","R","O","Shift+L"],["Eyedropper / Fill","I","G"],["Zoom","Z","+","-"],
       ["Pan the view",panKeys(),"Space"],["Undo / Redo","Ctrl+Z","Ctrl+Y"],["Cut / Copy / Paste","Ctrl+X","Ctrl+C","Ctrl+V"],["New layer via copy / cut","Ctrl+J","Ctrl+Shift+J"],["Select All / Deselect","Ctrl+A","Ctrl+D"],
-      ["New / Open","Alt+N","Ctrl+O"],["Fit / 100%","Ctrl+0","Ctrl+1"],["Delete selection","Del"],["Cancel crop/text","Esc"]];
+      ["New / Open / Save","Alt+N","Ctrl+O","Ctrl+S"],["Fit / 100%","Ctrl+0","Ctrl+1"],["Delete selection","Del"],["Cancel crop/text","Esc"]];
     $("helpTitle").textContent=tr("Keyboard Shortcuts");
     $("helpBody").innerHTML='<div class="kbd-list">'+rows.map(([label,...keys])=>
       `<div class="k"><span>${tr(label)}</span><span>${keys.map(k=>`<kbd>${keyLabel(k)}</kbd>`).join(" ")}</span></div>`).join("")+"</div>";
   }else{
-    $("helpTitle").textContent=tr("About Pixelshop");
+    $("helpTitle").textContent=tr("About PixelFlop");
     $("helpBody").innerHTML=`<div style="display:flex;align-items:center;gap:14px;margin:6px 0 14px;"><div style="width:64px;height:64px;">${document.querySelector("#brand .logo").innerHTML}</div><div id="aboutName" style="font-size:24px;">${document.querySelector("#brand .name").innerHTML}</div></div>`+(lang==="de"
-      ?`<p><b>Pixelshop</b> ist ein eigenständiger Bildeditor, der komplett in deinem Browser läuft – ohne Server, ohne Installation, ohne Internet.</p>
-      <p style="margin-top:10px;">Mit Ebenen samt Deckkraft und Füllmethoden, Pinsel und Radierer, Rechteck- und Lasso-Auswahl, Text, Formen, Füllwerkzeug, Freistellen, Bildgröße, zehn Filtern, Rückgängig/Wiederholen sowie PNG- und JPEG-Export.</p>
+      ?`<p><b>PixelFlop</b> ist ein eigenständiger Bildeditor, der komplett in deinem Browser läuft – ohne Server, ohne Installation, ohne Internet.</p>
+      <p style="margin-top:10px;">Mit Ebenen samt Deckkraft und Füllmethoden, Pinsel und Radierer, Rechteck- und Lasso-Auswahl, Text, Formen, Füllwerkzeug, Freistellen, Bildgröße, zehn Filtern, Rückgängig/Wiederholen, Projektdateien mit allen Ebenen sowie PNG- und JPEG-Export.</p>
       <p style="margin-top:10px;color:var(--muted);">Eine einzige HTML-Datei. Alle Bilder bleiben auf deinem Rechner.</p>`
-      :`<p><b>Pixelshop</b> is a fully standalone image editor that runs entirely in your browser — no server, no installation, no internet required.</p>
-      <p style="margin-top:10px;">It supports layers with opacity &amp; blend modes, brush/eraser with hardness, rectangle &amp; lasso selections, text, shapes, a flood fill, cropping, image resizing, ten filters, undo/redo, and PNG/JPEG export.</p>
+      :`<p><b>PixelFlop</b> is a fully standalone image editor that runs entirely in your browser — no server, no installation, no internet required.</p>
+      <p style="margin-top:10px;">It supports layers with opacity &amp; blend modes, brush/eraser with hardness, rectangle &amp; lasso selections, text, shapes, a flood fill, cropping, image resizing, ten filters, undo/redo, project files with all layers, and PNG/JPEG export.</p>
       <p style="margin-top:10px;color:var(--muted);">Single self-contained HTML file. All processing happens locally on your machine.</p>`);
   }
   openModal("modalHelp");
@@ -2588,6 +2716,14 @@ window.addEventListener("keyup",e=>setPanKey(isPanModifier(e)),true);
 document.addEventListener("pointerdown",e=>{if(!e.target.closest("#menubar,#contextMenu"))closeMenus();},true);
 
 /* --- Keyboard --- */
+/* Ctrl+S is caught before everything else, otherwise the browser would save the web page. */
+window.addEventListener("keydown",e=>{
+  if(!(e.ctrlKey||e.metaKey)||e.altKey||e.key.toLowerCase()!=="s")return;
+  e.preventDefault();e.stopPropagation();
+  if(e.repeat||dialogOpen()||drawing||panning)return;
+  if(document.activeElement&&isTyping(document.activeElement))document.activeElement.blur(); // take over text or a layer name first
+  saveProject(e.shiftKey);
+},true);
 const isTyping=t=>t&&(t.tagName==="TEXTAREA"||t.tagName==="SELECT"||(t.tagName==="INPUT"&&!["range","color","file"].includes(t.type)));
 window.addEventListener("keydown",e=>{
   // an open dialog gets all keys
@@ -2611,7 +2747,7 @@ window.addEventListener("keydown",e=>{
       case "z":e.preventDefault();e.shiftKey?redo():undo();return;
       case "y":e.preventDefault();redo();return;
       case "n":e.preventDefault();e.shiftKey?(addLayer(),renderLayersPanel(),commit()):openModal("modalNew");return;
-      case "o":e.preventDefault();fileInput.click();return;
+      case "o":e.preventDefault();pickFiles();return;
       case "a":e.preventDefault();selectAll();return;
       case "c":e.preventDefault();copySelection(false);return;
       case "x":e.preventDefault();copySelection(true);return;
@@ -2680,6 +2816,20 @@ function init(){
   updateStatus();
 }
 init();
+</script>
+<script>
+/* HA Style Hub 1.6.5: dem Fenster sagen, ob etwas ungespeichert ist - es fragt dann vor dem Schliessen. */
+(function () {
+  function tell(on) { try { window.parent.postMessage({ hsh: "dirty", on: on }, "*"); } catch (e) { /* egal */ } }
+  var buttons = updateHistoryButtons;
+  var saved = markSaved;
+  updateHistoryButtons = function () { buttons.apply(this, arguments); tell(hasUnsavedChanges()); };
+  markSaved = function () { saved.apply(this, arguments); tell(hasUnsavedChanges()); };
+  /* Export (PNG, JPG) zaehlt auch als gesichert */
+  document.addEventListener("click", function (event) {
+    if (event.target && event.target.matches && event.target.matches("a[download]")) tell(false);
+  }, true);
+})();
 </script>
 </body>
 </html>

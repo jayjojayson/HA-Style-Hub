@@ -27,9 +27,9 @@ Version numbers count up to `.9` and then move on to the next minor (1.2.9 →
   reaction to mouse and finger (*HA-Settings › Desktop › Particles*). They are
   based on [particles.js](https://github.com/VincentGarreau/particles.js) by
   Vincent Garreau (MIT license) - many thanks!
-* **New: Pixelshop in the tools.** An image editor with layers, selections,
-  text, shapes, filters and export as PNG or JPG in a window of its own. Runs
-  walled off in a sandbox and without the internet.
+* **New: PixelFlop in the tools.** An image editor with layers, selections,
+  text, shapes, filters, project files with all layers and export as PNG or JPG
+  in a window of its own. Runs walled off in a sandbox and without the internet.
 * **New: your own order in the start menu.** Drag programs to another place in
   their category - by mouse or with a long press by finger. The right-click menu
   offers *Order* with the way back to the default order.

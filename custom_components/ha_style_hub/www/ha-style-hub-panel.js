@@ -239,12 +239,12 @@
     return out;
   };
   // 1.6.4: Tools des Desktops
-  const DESKTOP_TOOLS = ["calculator", "notes", "screenshot", "draw", "explorer", "games", "youtube", "pixelshop"];
+  const DESKTOP_TOOLS = ["calculator", "notes", "screenshot", "draw", "explorer", "games", "youtube", "pixelflop"];
   // 1.6.5: Radio = der Radio Browser im Medienbrowser
   const DESKTOP_RADIO = "/media-browser/browser/app%2Cmedia-source%3A%2F%2Fradio_browser";
   // 1.6.4: Speicherorte des Explorers neben config
   const DESKTOP_EXPLORER_ROOTS = ["media", "share", "ssl"];
-  const DESKTOP_TOOL_ID = /^tool:(calculator|notes|screenshot|draw|explorer|games|youtube|pixelshop)$/;
+  const DESKTOP_TOOL_ID = /^tool:(calculator|notes|screenshot|draw|explorer|games|youtube|pixelflop)$/;
 
   // 1.6.5: Partikel des Desktops - Vorlagen (was fehlt, ist die Vorgabe)
   const PARTICLES_URL = "/ha_style_hub-static/ha-style-hub-particles.js";
@@ -3772,7 +3772,7 @@
       desktop_tool_games: "Games",
       desktop_tool_youtube: "YouTube",
       desktop_tool_radio: "Radio",
-      desktop_tool_pixelshop: "Pixelshop",
+      desktop_tool_pixelflop: "PixelFlop",
       desktop_w_camera: "Camera",
       desktop_camera_choose: "Choose camera",
       desktop_camera_none: "No camera found",
@@ -5140,7 +5140,7 @@
       desktop_tool_games: "Games",
       desktop_tool_youtube: "YouTube",
       desktop_tool_radio: "Radio",
-      desktop_tool_pixelshop: "Pixelshop",
+      desktop_tool_pixelflop: "PixelFlop",
       desktop_w_camera: "Kamera",
       desktop_camera_choose: "Kamera wählen",
       desktop_camera_none: "Keine Kamera gefunden",

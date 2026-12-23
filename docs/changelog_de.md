@@ -29,9 +29,10 @@ Nebenversion (1.2.9 → 1.3.0 → 1.3.1 → 1.3.2 → 1.3.3 → 1.3.4 → 1.3.5 
   (*HA-Settings › Desktop › Partikel*). Sie basieren auf
   [particles.js](https://github.com/VincentGarreau/particles.js) von Vincent
   Garreau (MIT-Lizenz) - vielen Dank!
-* **Neu: Pixelshop in den Tools.** Ein Bildeditor mit Ebenen, Auswahlen, Text,
-  Formen, Filtern und Export als PNG oder JPG in einem eigenen Fenster. Läuft
-  abgeschottet in einer Sandbox und ohne Internet.
+* **Neu: PixelFlop in den Tools.** Ein Bildeditor mit Ebenen, Auswahlen, Text,
+  Formen, Filtern, Projektdateien mit allen Ebenen und Export als PNG oder JPG
+  in einem eigenen Fenster. Läuft abgeschottet in einer Sandbox und ohne
+  Internet.
 * **Neu: eigene Reihenfolge im Startmenü.** Programme in ihrer Kategorie an
   einen anderen Platz ziehen - mit der Maus oder nach langem Druck mit dem
   Finger. Das Rechtsklick-Menü bietet *Reihenfolge* mit dem Weg zurück zur

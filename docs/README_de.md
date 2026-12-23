@@ -89,7 +89,7 @@ das komplette Aussehen — inklusive *Einstellungen*, *Benachrichtigungen* und
   Taskleiste, Startmenü mit allen Seiten der Einstellungen, Programme in
   Fenstern (mehrere gleichzeitig - kein Springen mehr zwischen Browser-Tabs),
   Widgets (auch Kameras), Ordner, Tools (Taschenrechner, Notizen, Screenshot, Draw,
-  Pixelshop, Explorer, Games, YouTube, Radio), animierte Partikel und ein
+  PixelFlop, Explorer, Games, YouTube, Radio), animierte Partikel und ein
   Infobereich neben der Uhr. Je Browser
   einschaltbar: der PC zeigt den Desktop, Handy und Tablet die normale Seite
 * **Farbpalette wählen**: Hauptfarbe wählen, und die Farben beider
@@ -1195,7 +1195,7 @@ steht in Home Assistant und gilt für jeden Browser, der ihn nutzt.
   Taskleiste sortiert. Beim Zeigen auf ein Programm steht sein Name sofort da
   und bei einem offenen Fenster dazu eine kleine **Vorschau** (1.6.5): Ein Klick
   darauf holt das Fenster nach vorn, das Kreuz schließt es. Die Vorschau ist
-  eine Momentaufnahme des Fensters; bei Spielen, YouTube und Pixelshop zeigt
+  eine Momentaufnahme des Fensters; bei Spielen, YouTube und PixelFlop zeigt
   sie deren Symbol oder das Bild des Videos. *Vorschau der Fenster* schaltet
   sie aus - der Name bleibt.
 * **Symbole auf dem Desktop** liegen in einem Raster; per Drag & Drop an einen
@@ -1214,13 +1214,15 @@ steht in Home Assistant und gilt für jeden Browser, der ihn nutzt.
     Seite oder auf einem geöffneten Bild (ein Screenshot, eine Zeichnung oder
     ein Bild vom Rechner); gespeichert als PNG in *Medien › ha-style-hub* oder
     heruntergeladen. Klappt mit Maus, Stift und Finger.
-  * *Pixelshop* (1.6.5) - ein Bildeditor für alles, was über Draw hinausgeht:
+  * *PixelFlop* (1.6.5) - ein Bildeditor für alles, was über Draw hinausgeht:
     Ebenen mit Deckkraft und Mischmodus, Auswahlen, Freistellen, Text, Formen,
     Füllen, Filter, Rückgängig/Wiederholen und Export als PNG oder
     JPG. Bilder vom Rechner kommen über das Menü oder per Drag & Drop hinein.
+    *Projekt speichern* legt alle Ebenen als `.pixelflop`-Datei in deine
+    Downloads, damit du später weitermachen kannst.
     Er läuft abgeschottet in einer eigenen Sandbox, braucht kein Internet und
     merkt sich Sprache, hellen oder dunklen Modus und die Einheit der Lineale
-    je Browser. Ist etwas noch nicht exportiert, fragt das Fenster vor dem
+    je Browser. Ist etwas noch nicht gespeichert oder exportiert, fragt das Fenster vor dem
     Schließen nach.
   * *Explorer* - ein Dateimanager im Stil des Explorers von Windows 11 für
     den Konfigurationsordner von Home Assistant. Weitere Speicherorte
@@ -1403,9 +1405,9 @@ steht in Home Assistant und gilt für jeden Browser, der ihn nutzt.
 
 ![Die Bildansicht des Explorers](img/de/desktop-viewer.webp)
 
-| Pixelshop | Games |
+| PixelFlop | Games |
 |---|---|
-| ![Pixelshop - der Bildeditor des Desktops](img/de/desktop-pixelshop.webp) | ![Games auf dem Desktop](img/de/desktop-games.webp) |
+| ![PixelFlop - der Bildeditor des Desktops](img/de/desktop-pixelflop.webp) | ![Games auf dem Desktop](img/de/desktop-games.webp) |
 
 | Karten aus Home Assistant als Widgets | Kartenmenü und Karteneditor von Home Assistant |
 |---|---|

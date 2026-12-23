@@ -58,7 +58,7 @@ through a real theme built in the same panel.
 | 🌓 **Theme editor** | builds a real Home Assistant theme with 309 variables, dark and light - including the dashboard background (color, gradient or image) and the state colors per device type - with an anchored live preview, YAML export and import of existing themes |
 | 🧭 **Dashboard header** | colours, gradient, opacity and blur, height, border, corners, a border around each button and tab, icon and title size, tab colours, the style of the selected tab (line, pill, outlined, text only), the four buttons on the right, an own drop-down menu on the far right, the bar at the top or at the bottom - and a switch that hides the bar completely |
 | 🏠 **HA-Settings** | settings for Home Assistant itself: the menu entries of the Settings page as rounded boxes with your own colors and sizes, Devices & services (and optionally Apps) as a slim list instead of a grid with its own row shadow and hover, own colors and fonts for the group headers of the tables, striped rows, and the Settings page itself: order, hidden entries, own names, subtitles and icon colors per entry, columns, tiles, a favourites bar, a system monitor with own entities, the last backup with *Create backup now* and an overview with counters - the profile page and the page of an integration follow along |
-| 🖥️ **Desktop view** | the Settings page as a desktop like on a PC: taskbar, start menu with every page of the settings, programs in windows (several at once - no more jumping between browser tabs), widgets (cameras included), folders, tools (calculator, notes, screenshot, Draw, Pixelshop, Explorer, Games, YouTube, Radio), animated particles and a tray next to the clock - switched on per browser, so the PC shows the desktop while phone and tablet keep the normal page (1.6.4) |
+| 🖥️ **Desktop view** | the Settings page as a desktop like on a PC: taskbar, start menu with every page of the settings, programs in windows (several at once - no more jumping between browser tabs), widgets (cameras included), folders, tools (calculator, notes, screenshot, Draw, PixelFlop, Explorer, Games, YouTube, Radio), animated particles and a tray next to the clock - switched on per browser, so the PC shows the desktop while phone and tablet keep the normal page (1.6.4) |
 | 🎨 **Choose a palette** | pick a main color and both theme modes are worked out from it - with text that stays readable |
 | 🕘 **History** | the last 10 saved states with what changed and who saved; one click loads an earlier state back into the page |
 | 🎚️ **Switch entities** | hiding the header and hiding the sidebar are real `switch` entities, so they can be put on a dashboard or used in an automation |
@@ -1056,7 +1056,7 @@ Assistant and applies to every browser that uses it.
   right in the taskbar. Pointing at a program shows its name at once and, for
   an open window, a small **preview** (1.6.5): click it to bring the window to
   the front or close the window with the cross. The preview is a still of the
-  window; for games, YouTube and Pixelshop it shows their symbol or the picture
+  window; for games, YouTube and PixelFlop it shows their symbol or the picture
   of the video. *Preview of the windows* switches it off - the name stays.
 * **Symbols on the desktop** lie in a grid; drag them to another place - on a
   taken place the two swap.
@@ -1074,13 +1074,14 @@ Assistant and applies to every browser that uses it.
     (a screenshot, a drawing or a picture from your computer) and save it as
     PNG in *Media › ha-style-hub* or download it. Works with mouse, pen and
     finger.
-  * *Pixelshop* (1.6.5) - an image editor for more than Draw can do: layers
+  * *PixelFlop* (1.6.5) - an image editor for more than Draw can do: layers
     with opacity and blend mode, selections, crop, text, shapes, fill,
     filters, undo/redo and export as PNG or JPG. Open a picture from
-    your computer with the menu or by drag & drop. It runs walled off in its
-    own sandbox, works without the internet and remembers language, light or
-    dark mode and the ruler unit per browser. Closing the window asks first
-    when something is not exported yet.
+    your computer with the menu or by drag & drop. *Save Project* keeps all
+    layers in a `.pixelflop` file in your downloads to continue later. It runs
+    walled off in its own sandbox, works without the internet and remembers
+    language, light or dark mode and the ruler unit per browser. Closing the
+    window asks first when something is not saved or exported yet.
   * *Explorer* - a file manager in the style of the Windows 11 Explorer for
     the configuration folder of Home Assistant. Further storage locations
     (`media`, `share`, `ssl` and your own folders, see below) and hidden files
@@ -1254,9 +1255,9 @@ Assistant and applies to every browser that uses it.
 
 ![The picture view of the Explorer](docs/img/en/desktop-viewer.webp)
 
-| Pixelshop | Games |
+| PixelFlop | Games |
 |---|---|
-| ![Pixelshop - the image editor of the desktop](docs/img/en/desktop-pixelshop.webp) | ![Games on the desktop](docs/img/en/desktop-games.webp) |
+| ![PixelFlop - the image editor of the desktop](docs/img/en/desktop-pixelflop.webp) | ![Games on the desktop](docs/img/en/desktop-games.webp) |
 
 | Cards from Home Assistant as widgets | Card menu and card editor of Home Assistant |
 |---|---|

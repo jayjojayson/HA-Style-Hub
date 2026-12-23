@@ -549,7 +549,7 @@ WS_TYPE_FOLDER_IMPORT: Final = f"{DOMAIN}/folder_import"
 WS_TYPE_FOLDER_RELEASE: Final = f"{DOMAIN}/folder_release"
 DESKTOP_COLORS_MAX: Final = 100
 #: 1.6.4: Tools des Desktops - stehen als "tool:<name>" in Taskleiste und Symbolen.
-DESKTOP_TOOLS: Final = ("calculator", "notes", "screenshot", "draw", "explorer", "games", "youtube", "pixelshop")
+DESKTOP_TOOLS: Final = ("calculator", "notes", "screenshot", "draw", "explorer", "games", "youtube", "pixelflop")
 #: 1.6.5: Startmenue - Kategorien mit eigener Reihenfolge.
 DESKTOP_START_CATS: Final = ("settings", "system", "panels", "tools", "more")
 DESKTOP_START_MAX: Final = 120

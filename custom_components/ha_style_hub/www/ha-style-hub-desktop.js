@@ -132,7 +132,7 @@
       tool_games: "Games",
       tool_youtube: "YouTube",
       tool_radio: "Radio",
-      tool_pixelshop: "Pixelshop",
+      tool_pixelflop: "PixelFlop",
       windows: "Fenster",
       folder_put_menu: "In Ordner legen",
       w_camera: "Kamera",
@@ -219,7 +219,7 @@
       gm_full: "Vollbild",
       gm_sektornull: "SEKTOR NULL 3D",
       gm_sektornull_d: "3D-Shooter in der Polarstation",
-      px_dirty: "Pixelshop: Das Bild ist noch nicht exportiert",
+      px_dirty: "PixelFlop: Das Bild ist noch nicht gespeichert",
       px_discard: "Verwerfen und schließen",
       order: "Reihenfolge",
       order_first: "An den Anfang",
@@ -519,7 +519,7 @@
       tool_games: "Games",
       tool_youtube: "YouTube",
       tool_radio: "Radio",
-      tool_pixelshop: "Pixelshop",
+      tool_pixelflop: "PixelFlop",
       windows: "Windows",
       folder_put_menu: "Put into folder",
       w_camera: "Camera",
@@ -606,7 +606,7 @@
       gm_full: "Full screen",
       gm_sektornull: "SEKTOR NULL 3D",
       gm_sektornull_d: "3D shooter in a polar station",
-      px_dirty: "Pixelshop: the picture is not exported yet",
+      px_dirty: "PixelFlop: the picture is not saved yet",
       px_discard: "Discard and close",
       order: "Order",
       order_first: "To the start",
@@ -863,8 +863,8 @@
   const ICON_NAME = /^[a-z0-9-]+:[a-z0-9-]+$/i;
   const SVG_PATH = /^[MmLlHhVvCcSsQqTtAaZz0-9eE.,\s-]{1,6000}$/;
   // Tools des Desktops (keine Seite von Home Assistant): eigene Fenster
-  const TOOLS = ["calculator", "notes", "screenshot", "draw", "explorer", "games", "youtube", "pixelshop"];
-  const TOOL_ID = /^tool:(calculator|notes|screenshot|draw|explorer|games|youtube|pixelshop)$/;
+  const TOOLS = ["calculator", "notes", "screenshot", "draw", "explorer", "games", "youtube", "pixelflop"];
+  const TOOL_ID = /^tool:(calculator|notes|screenshot|draw|explorer|games|youtube|pixelflop)$/;
   // 1.6.5: Radio unter Tools = der Radio Browser im Medienbrowser von Home Assistant
   const RADIO_PATH = "/media-browser/browser/app%2Cmedia-source%3A%2F%2Fradio_browser";
   const RADIO_LOOK = ["mdi:radio", "#e2574c"];
@@ -881,18 +881,18 @@
     explorer: ["mdi:folder-search-outline", "#e3a21a", 1000, 640],
     games: ["mdi:gamepad-variant-outline", "#7b52d6", 600, 780],
     youtube: ["mdi:youtube", "#e02f2f", 960, 640],
-    pixelshop: ["mdi:image-edit-outline", "#4a55d6", 1180, 760],
+    pixelflop: ["mdi:image-edit-outline", "#4a55d6", 1180, 760],
   };
   // 1.6.5: Spiele - eigene HTML-Dateien unter www/games, im Fenster abgeschottet
   // (sandbox ohne allow-same-origin: kein Zugriff auf Home Assistant)
   const STATIC_URL = "/ha_style_hub-static/";
   const GAMES_URL = `${STATIC_URL}games/`;
-  // 1.6.5: Pixelshop - Bildeditor, laeuft wie die Spiele abgeschottet; Logo in der Kachel
-  const PIXELSHOP_URL = `${STATIC_URL}tools/pixelshop.html`;
-  const TOOL_IMAGE = { pixelshop: `${STATIC_URL}tools/pixelshop.svg` };
-  // Was sich Pixelshop und Spiele merken duerfen (je Browser): erlaubte Namen
+  // 1.6.5: PixelFlop - Bildeditor, laeuft wie die Spiele abgeschottet; Logo in der Kachel
+  const PIXELFLOP_URL = `${STATIC_URL}tools/pixelflop.html`;
+  const TOOL_IMAGE = { pixelflop: `${STATIC_URL}tools/pixelflop.svg` };
+  // Was sich PixelFlop und Spiele merken duerfen (je Browser): erlaubte Namen
   const APP_STORE = {
-    pixelshop: /^pixelshop\.(lang|theme|unit)$/,
+    pixelflop: /^pixelflop\.(lang|theme|unit)$/,
     sektornull: /^sektorNull3D$/,
   };
   const APP_STORE_KEY = "ha-style-hub-app-";
@@ -4378,7 +4378,7 @@ ha-icon { --mdc-icon-size: 20px; display: inline-flex; }
         ]);
         return;
       }
-      // 1.6.5: Bild in Pixelshop noch nicht exportiert: erst fragen
+      // 1.6.5: Bild in PixelFlop noch nicht gespeichert: erst fragen
       if (win.appDirty && !win.edForce) {
         const r = this.rectOf(win);
         const t = this.t;
@@ -4866,7 +4866,7 @@ ha-icon { --mdc-icon-size: 20px; display: inline-flex; }
       else if (win.tool === "games") this.buildGames(win, body);
       else if (win.tool === "youtube") this.buildYouTube(win, body);
       else if (win.tool === "camera") this.buildCamera(win, body);
-      else if (win.tool === "pixelshop") this.buildPixelshop(win, body);
+      else if (win.tool === "pixelflop") this.buildPixelFlop(win, body);
     }
 
     /* --- Ordner (1.6.4) */
@@ -6984,22 +6984,22 @@ ha-icon { --mdc-icon-size: 20px; display: inline-flex; }
       body.querySelector(".gm-ico").textContent = "";
     }
 
-    /* --- Pixelshop (1.6.5): Bildeditor in einem abgeschotteten iframe */
+    /* --- PixelFlop (1.6.5): Bildeditor in einem abgeschotteten iframe */
 
     /**
      * Wie die Spiele: sandbox ohne allow-same-origin, das iframe kommt weder an
      * die Seite noch an die Anmeldung von Home Assistant. Dazu darf es nur
-     * Dateien zum Herunterladen anbieten (Export) und die Zwischenablage nutzen.
+     * Dateien zum Herunterladen anbieten (Projekt, Export) und die Zwischenablage nutzen.
      */
-    buildPixelshop(win, body) {
+    buildPixelFlop(win, body) {
       const frame = document.createElement("iframe");
       frame.className = "app-frame";
       frame.setAttribute("sandbox", "allow-scripts allow-downloads");
       frame.setAttribute("allow", "clipboard-read; clipboard-write; fullscreen");
-      frame.title = this.t.tool_pixelshop;
+      frame.title = this.t.tool_pixelflop;
       const german = String((this.hass && this.hass.language) || "").toLowerCase().indexOf("de") === 0;
-      this.appStore(win, frame, "pixelshop", { "pixelshop.lang": german ? "de" : "en", "pixelshop.theme": this.dark ? "dark" : "light" });
-      frame.src = `${PIXELSHOP_URL}?v=${VERSION}`;
+      this.appStore(win, frame, "pixelflop", { "pixelflop.lang": german ? "de" : "en", "pixelflop.theme": this.dark ? "dark" : "light" });
+      frame.src = `${PIXELFLOP_URL}?v=${VERSION}`;
       body.appendChild(frame);
       win.appFrame = frame;
       const blur = this.frontOnFrame(win, () => win.appFrame);
