@@ -31,6 +31,20 @@ das komplette Aussehen — inklusive *Einstellungen*, *Benachrichtigungen* und
 
 📖 **Dokumentation: <https://jayjojayson.github.io/HA-Style-Hub/de.html>** · 🇬🇧 **English guide: [README.md](../README.md)**
 
+<details>
+<summary>🎬 <b>HA Style: Be creative, just one more pixel!</b> · das Animationsvideo</summary>
+
+<br>
+
+Das Essen wird kalt, die Kopfzeile schwebt noch ein Stück höher und eigentlich
+wollten alle nur kurz eine Farbe ändern. Zwei Minuten Animation mit eigenem
+Song - für alle, die ihr Home Assistant nie ganz fertig gestylt haben. Ein Klick
+auf das Bild öffnet das Video.
+
+[![Animationsvideo: Just One More Pixel](img/one-more-pixel-play.webp)](https://jayjojayson.github.io/HA-Style-Hub/de.html#one-more-pixel)
+
+</details>
+
 ## Funktionen
 
 * **Grid-Layout** mit 1 bis 4 Spalten (ausgeklappt) und 1 bis 3 Spalten (eingeklappt)
@@ -85,10 +99,14 @@ das komplette Aussehen — inklusive *Einstellungen*, *Benachrichtigungen* und
   Kacheln, eine Favoriten-Leiste, ein Systemmonitor mit eigenen Entitäten, das
   letzte Backup mit *Backup jetzt erstellen* und eine Übersicht mit Zählern —
   Profilseite und die Seite einer Integration ziehen mit
+* **Radio-Karte** (1.6.5): die Karte *HA-Style-Hub-Radio* für deine
+  Dashboards - Sender aus dem *Radio Browser* mit Senderskala, Suche und
+  Favoriten, Interpret und Titel des laufenden Songs, als normale Karte oder
+  schwebend über der Seite, einklappbar zu einer schmalen Leiste
 * **Desktop-Ansicht** (1.6.4): die Einstellungsseite als Desktop wie am PC -
   Taskleiste, Startmenü mit allen Seiten der Einstellungen, Programme in
   Fenstern (mehrere gleichzeitig - kein Springen mehr zwischen Browser-Tabs),
-  Widgets (auch Kameras), Ordner, Tools (Taschenrechner, Notizen, Screenshot, Draw,
+  Widgets (auch Kameras und Radio), Ordner, Tools (Taschenrechner, Notizen, Screenshot, Draw,
   PixelFlop, Explorer, Games, YouTube, Radio), animierte Partikel und ein
   Infobereich neben der Uhr. Je Browser
   einschaltbar: der PC zeigt den Desktop, Handy und Tablet die normale Seite
@@ -1218,12 +1236,21 @@ steht in Home Assistant und gilt für jeden Browser, der ihn nutzt.
     Ebenen mit Deckkraft und Mischmodus, Auswahlen, Freistellen, Text, Formen,
     Füllen, Filter, Rückgängig/Wiederholen und Export als PNG oder
     JPG. Bilder vom Rechner kommen über das Menü oder per Drag & Drop hinein.
-    *Projekt speichern* legt alle Ebenen als `.pixelflop`-Datei in deine
+    Der Umschalter *Bild | 3D* öffnet einen Bereich für einfache 3D-Objekte:
+    Quader, Zylinder, Kugel, Halbkugel, Kegel, Pyramide, Keil, Rohr, Ring und
+    Text, mit Griffen oder genauen Zahlen verschoben, gedreht und skaliert,
+    dazu verbunden, ausgeschnitten oder als Schnittmenge. Das Ergebnis geht als
+    STL hinaus (zum Beispiel für den 3D-Drucker) oder wird zur Bildebene; der
+    Umriss einer Bildebene wird zum Körper.
+    *Projekt speichern* legt Ebenen und Körper als `.pixelflop`-Datei in deine
     Downloads, damit du später weitermachen kannst.
+    Fünf Themes: *Dark*, *Light*, *Lite*, *Lite Dark* und *Modern*.
     Er läuft abgeschottet in einer eigenen Sandbox, braucht kein Internet und
-    merkt sich Sprache, hellen oder dunklen Modus und die Einheit der Lineale
+    merkt sich Sprache, Theme und die Einheit der Lineale
     je Browser. Ist etwas noch nicht gespeichert oder exportiert, fragt das Fenster vor dem
     Schließen nach.
+    Es ist eine **reduzierte Lite-Version**. Das vollständige Programm für
+    macOS, Windows und Linux gibt es auf GitHub: [PixelFlop](https://github.com/jayjojayson/PixelFlop).
   * *Explorer* - ein Dateimanager im Stil des Explorers von Windows 11 für
     den Konfigurationsordner von Home Assistant. Weitere Speicherorte
     (`media`, `share`, `ssl` und eigene Ordner, siehe unten) und versteckte
@@ -1325,7 +1352,13 @@ steht in Home Assistant und gilt für jeden Browser, der ihn nutzt.
     öffnen*.
   * *Radio* (1.6.5) - öffnet den *Radio Browser* im Medienbrowser von Home
     Assistant. Der Eintrag erscheint, wenn die Integration *Radio Browser*
-    eingerichtet ist.
+    eingerichtet ist. **Das Radio spielt weiter**, wenn sein Fenster zugeht:
+    ein Symbol neben der Uhr öffnet den Player, ein Rechtsklick darauf bietet
+    Anhalten, nächster Sender, Favorit und Beenden. Auch beim Verlassen des
+    Desktops bleibt der Sender an - dort bedient ihn ein kleiner schwebender
+    Player. Er lässt sich mit Maus oder Finger an jede Stelle ziehen, ein Tipp
+    öffnet den ganzen Player. Neu laden beendet ihn. *HA-Settings › Desktop ›
+    Desktop › Radio spielt weiter* schaltet das ab.
 * **Ordner**: Rechtsklick auf den Desktop › *Neuer Ordner*. Ein Ordner
   bekommt Namen, Symbol und Farbe und nimmt Programme und Dateien auf.
   Programme zieht man auf den Ordner (oder Rechtsklick › *In Ordner legen*)
@@ -1338,6 +1371,24 @@ steht in Home Assistant und gilt für jeden Browser, der ihn nutzt.
 * **Neben der Uhr**: Benachrichtigungen, Updates, Reparaturen, Prozessor,
   Arbeitsspeicher, der Benutzer und ein Streifen, der den Desktop zeigt -
   dazu bis zu vier Entitäten. Ein Klick auf die Uhr öffnet einen Kalender.
+* **Radio als Widget** (1.6.5): Rechtsklick auf den Desktop › *Widget
+  hinzufügen* › *Radio*. Ein Player in den Farben des Senderlogos mit einer
+  **Senderskala**: ziehen, Mausrad oder Pfeiltasten und der nächste Sender
+  rastet unter der Nadel ein. Auf der Skala liegen deine Favoriten (das
+  Herz), ohne Favoriten zuletzt Gehörtes und beliebte Sender. Der Listenknopf
+  öffnet den *Radio Browser* direkt im Widget: Favoriten, Zuletzt, Beliebt,
+  In der Nähe, Länder, Sprachen und Musikrichtungen - die Leiste lässt sich
+  wischen, ziehen und mit dem Mausrad rollen. Interpret und Titel des laufenden
+  Songs erscheinen, wenn der Sender sie mitschickt. Die Suche geht durch dein
+  Land (wie in Home Assistant eingestellt) und die beliebten Sender, in einem
+  Ordner durch diesen Ordner. Abgespielt wird in diesem Browser oder auf einem
+  Medienplayer von Home Assistant, der Medien durchsuchen und abspielen kann.
+  Dazu gibt es Lautstärke, einen Einschlaftimer (15 bis 120 Minuten, wird am
+  Ende leiser) und die Medientasten der Tastatur funktionieren. Favoriten und
+  Verlauf gelten je Benutzer. Die Balken über der Skala sind Zierde und keine
+  Messung des Tons. Sender, die nur einen unverschlüsselten Stream anbieten,
+  können stumm bleiben, wenn Home Assistant über https geöffnet ist - das
+  blockieren die Browser.
 * **Widgets**: Systemmonitor, Updates, Reparaturen, Entitäten, Uhr und
   Kameras -
   im Panel oder per Rechtsklick auf den Desktop hinzugefügt, an ihrer
@@ -1409,6 +1460,10 @@ steht in Home Assistant und gilt für jeden Browser, der ihn nutzt.
 |---|---|
 | ![PixelFlop - der Bildeditor des Desktops](img/de/desktop-pixelflop.webp) | ![Games auf dem Desktop](img/de/desktop-games.webp) |
 
+![Radio als Widget mit Senderskala, Senderliste und dem Player neben der Uhr](img/de/desktop-radio.webp)
+
+![PixelFlop - einfache 3D-Objekte im Theme Modern](img/de/desktop-pixelflop-3d.webp)
+
 | Karten aus Home Assistant als Widgets | Kartenmenü und Karteneditor von Home Assistant |
 |---|---|
 | ![Thermostat-, Wetter- und Kachel-Karte auf dem Desktop](img/de/desktop-widgets.webp) | ![Karteneditor mit Vorschau, Titel und Breite](img/de/desktop-cards.webp) |
@@ -1433,6 +1488,58 @@ steht in Home Assistant und gilt für jeden Browser, der ihn nutzt.
 
 Der Desktop steckt in einer eigenen Datei (`ha-style-hub-desktop.js`), die
 ein Browser nur lädt, wenn der Desktop dort eingeschaltet ist.
+
+### Radio-Karte für Dashboards (1.6.5)
+
+Das Radio des Desktops als Karte für jedes Dashboard. *Dashboard bearbeiten ›
+Karte hinzufügen* und nach **HA-Style-Hub-Radio** suchen - unter *Ressourcen*
+muss nichts eingetragen werden. Die Sender kommen aus der Integration *Radio
+Browser* von Home Assistant; fehlt sie, führt die Karte zur Einrichtung.
+
+| Karte mit Senderliste | Schwebend über dem Dashboard |
+|---|---|
+| ![Die Karte HA-Style-Hub-Radio mit Senderskala und Senderliste](img/de/radio-card.webp) | ![Die schwebende Radio-Karte unten rechts auf einem Dashboard](img/de/radio-card-floating.webp) |
+| **Eingeklappt als schmale Leiste** | **Der Karteneditor** |
+| ![Die schwebende Radio-Karte eingeklappt als Leiste mit Sender und Song](img/de/radio-card-folded.webp) | ![Der Editor der Radio-Karte in Home Assistant](img/de/radio-card-editor.webp) |
+
+* **Überall derselbe Player**: Karte, Widget auf dem Desktop, das Symbol neben
+  der Uhr und der kleine schwebende Player bedienen dasselbe Radio mit denselben
+  Favoriten. Abgespielt wird in diesem Browser oder auf einem Medienplayer von
+  Home Assistant.
+* **Schwebend**: Der Player liegt über der Seite. An der Titelleiste oder an der
+  eingeklappten Leiste lässt er sich an jede Stelle ziehen - mit Maus oder
+  Finger, jeder Browser merkt sich seine eigene. Im Bearbeitungsmodus und in den
+  Fenstern der Desktop-Ansicht steht die Karte an ihrem normalen Platz.
+* **Einklappbar**: Der Pfeil oben rechts macht aus der Karte eine schmale Leiste
+  mit Sender, Song, Wiedergabe und nächstem Sender.
+* **Interpret und Titel**: Viele Sender schicken sie im Stream mit. Ein Browser
+  kommt daran nicht heran, deshalb öffnet Home Assistant den Stream des laufenden
+  Senders etwa alle 15 Sekunden kurz, liest den Titel und legt wieder auf.
+  Erlaubt sind nur öffentliche Adressen, nichts aus deinem Heimnetz. Sender ohne
+  diese Angabe zeigen keinen Titel und Songtexte sind in den Streams nicht
+  enthalten.
+* **Keine Karte auf der Seite?** Solange das Radio läuft, erscheint auf allen
+  anderen Seiten der kleine schwebende Player. *HA-Settings › Desktop › Desktop ›
+  Radio spielt weiter* schaltet das ab; dann endet das Radio, wenn du die Karte
+  verlässt.
+
+Alles lässt sich im Karteneditor einstellen. In YAML:
+
+```yaml
+type: custom:ha-style-hub-radio
+title: Küche              # leer: Radio
+floating: true            # Vorgabe false
+position: bottom-right    # bottom-/top- mit left, center oder right
+width: 340                # 260 bis 560, nur schwebend
+collapsed: false          # als schmale Leiste starten
+background: station       # oder theme: Kartenhintergrund deines Themes
+tab: fav                  # erste Liste: fav, recent, popular, local, country, language, tag
+media_player: media_player.kueche   # Vorgabe für die Wiedergabe, leer: dieser Browser
+show_song: true
+show_equalizer: true
+show_dial: true
+show_volume: true
+```
 
 ## Deinstallation
 

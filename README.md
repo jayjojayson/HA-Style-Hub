@@ -33,6 +33,20 @@ through a real theme built in the same panel.
 📖 **Documentation: <https://jayjojayson.github.io/HA-Style-Hub/>** (English / Deutsch)  
 🇩🇪 **Deutsche Anleitung: [README_de.md](docs/README_de.md)**
 
+<details>
+<summary>🎬 <b>HA Style: Be creative, just one more pixel!</b> · the animation video</summary>
+
+<br>
+
+Dinner is getting cold, the header floats a little higher and everyone only
+wanted to change one colour. Two minutes of animation with its own song - for
+all who never quite finish styling their Home Assistant. A click on the picture
+opens the video.
+
+[![Animation video: Just One More Pixel](docs/img/one-more-pixel-play.webp)](https://jayjojayson.github.io/HA-Style-Hub/#one-more-pixel)
+
+</details>
+
 ---
 
 ## Features
@@ -57,8 +71,9 @@ through a real theme built in the same panel.
 | 🔔 **Notification drawer** | optionally styled to match the sidebar |
 | 🌓 **Theme editor** | builds a real Home Assistant theme with 309 variables, dark and light - including the dashboard background (color, gradient or image) and the state colors per device type - with an anchored live preview, YAML export and import of existing themes |
 | 🧭 **Dashboard header** | colours, gradient, opacity and blur, height, border, corners, a border around each button and tab, icon and title size, tab colours, the style of the selected tab (line, pill, outlined, text only), the four buttons on the right, an own drop-down menu on the far right, the bar at the top or at the bottom - and a switch that hides the bar completely |
+| 📻 **Radio card** | the card *HA-Style-Hub-Radio* for your dashboards: stations from the *Radio Browser* with a tuning dial, search and favourites, artist and title of the running song - as a normal card or floating above the page, collapsible to a slim bar (1.6.5) |
 | 🏠 **HA-Settings** | settings for Home Assistant itself: the menu entries of the Settings page as rounded boxes with your own colors and sizes, Devices & services (and optionally Apps) as a slim list instead of a grid with its own row shadow and hover, own colors and fonts for the group headers of the tables, striped rows, and the Settings page itself: order, hidden entries, own names, subtitles and icon colors per entry, columns, tiles, a favourites bar, a system monitor with own entities, the last backup with *Create backup now* and an overview with counters - the profile page and the page of an integration follow along |
-| 🖥️ **Desktop view** | the Settings page as a desktop like on a PC: taskbar, start menu with every page of the settings, programs in windows (several at once - no more jumping between browser tabs), widgets (cameras included), folders, tools (calculator, notes, screenshot, Draw, PixelFlop, Explorer, Games, YouTube, Radio), animated particles and a tray next to the clock - switched on per browser, so the PC shows the desktop while phone and tablet keep the normal page (1.6.4) |
+| 🖥️ **Desktop view** | the Settings page as a desktop like on a PC: taskbar, start menu with every page of the settings, programs in windows (several at once - no more jumping between browser tabs), widgets (cameras and a radio included), folders, tools (calculator, notes, screenshot, Draw, PixelFlop, Explorer, Games, YouTube, Radio), animated particles and a tray next to the clock - switched on per browser, so the PC shows the desktop while phone and tablet keep the normal page (1.6.4) |
 | 🎨 **Choose a palette** | pick a main color and both theme modes are worked out from it - with text that stays readable |
 | 🕘 **History** | the last 10 saved states with what changed and who saved; one click loads an earlier state back into the page |
 | 🎚️ **Switch entities** | hiding the header and hiding the sidebar are real `switch` entities, so they can be put on a dashboard or used in an automation |
@@ -1077,11 +1092,19 @@ Assistant and applies to every browser that uses it.
   * *PixelFlop* (1.6.5) - an image editor for more than Draw can do: layers
     with opacity and blend mode, selections, crop, text, shapes, fill,
     filters, undo/redo and export as PNG or JPG. Open a picture from
-    your computer with the menu or by drag & drop. *Save Project* keeps all
-    layers in a `.pixelflop` file in your downloads to continue later. It runs
+    your computer with the menu or by drag & drop. The switch *Image | 3D*
+    opens an area for simple 3D objects: box, cylinder, sphere, dome, cone,
+    pyramid, wedge, tube, ring and text, moved, rotated and scaled with
+    handles or exact numbers, joined, cut out or intersected. The result is
+    exported as STL (for a 3D printer for example) or becomes an image layer;
+    the outline of an image layer becomes a body. *Save Project* keeps layers
+    and bodies in a `.pixelflop` file in your downloads to continue later.
+    Five themes: *Dark*, *Light*, *Lite*, *Lite Dark* and *Modern*. It runs
     walled off in its own sandbox, works without the internet and remembers
-    language, light or dark mode and the ruler unit per browser. Closing the
-    window asks first when something is not saved or exported yet.
+    language, theme and the ruler unit per browser. Closing the window asks
+    first when something is not saved or exported yet.
+    This is a **reduced Lite version**. The full program for macOS, Windows
+    and Linux is available on GitHub: [PixelFlop](https://github.com/jayjojayson/PixelFlop).
   * *Explorer* - a file manager in the style of the Windows 11 Explorer for
     the configuration folder of Home Assistant. Further storage locations
     (`media`, `share`, `ssl` and your own folders, see below) and hidden files
@@ -1177,7 +1200,12 @@ Assistant and applies to every browser that uses it.
     do not appear in the search; for links to them there is *Open on YouTube*.
   * *Radio* (1.6.5) - opens the *Radio Browser* in the media browser of Home
     Assistant. The entry appears when the integration *Radio Browser* is set
-    up.
+    up. **The radio plays on** when its window is closed: a symbol next to
+    the clock opens the player, a right-click on it offers pause, next
+    station, favourite and off. Leaving the desktop keeps the station too -
+    a small floating player controls it there; drag it by mouse or touch to
+    any place, a tap opens the whole player. Loading the page again ends it. *HA-Settings › Desktop › Desktop › Radio plays on*
+    switches this off.
 * **Folders**: right-click on the desktop › *New folder*. A folder gets a
   name, an icon and a colour and holds programs and files. Drag a program
   onto the folder (or right-click › *Put into folder*), drag it out again
@@ -1189,6 +1217,23 @@ Assistant and applies to every browser that uses it.
 * **Next to the clock**: notifications, updates, repairs, processor, memory,
   the user and a strip that shows the desktop, plus up to four entities. A
   click on the clock opens a calendar.
+* **Radio as a widget** (1.6.5): right-click on the desktop › *Add widget* ›
+  *Radio*. A player in the colours of the station logo with a **tuning dial**:
+  drag it, use the mouse wheel or the arrow keys and the next station snaps
+  under the needle. The dial holds your favourites (the heart), without any it
+  shows what you heard last and popular stations. The list button opens the
+  *Radio Browser* inside the widget: favourites, recent, popular, nearby,
+  countries, languages and genres - swipe the bar, drag it or use the mouse
+  wheel. Artist and title of the running song appear when the station sends
+  them. The search looks through your own
+  country (as set in Home Assistant) and the popular stations, inside a
+  folder through that folder. Playback runs in this browser or on a media
+  player of Home Assistant that can browse and play media. There is a volume
+  slider, a sleep timer (15 to 120 minutes, fades out) and the media keys of
+  the keyboard work. Favourites and history are stored per user. The bars
+  above the dial are decoration, not a measurement of the sound. Stations
+  that only offer an unencrypted stream may stay silent when Home Assistant
+  is opened over https - browsers block that.
 * **Widgets**: system monitor, updates, repairs, entities, a clock and
   cameras - added
   in the panel or with a right-click on the desktop, moved by their title bar.
@@ -1259,6 +1304,10 @@ Assistant and applies to every browser that uses it.
 |---|---|
 | ![PixelFlop - the image editor of the desktop](docs/img/en/desktop-pixelflop.webp) | ![Games on the desktop](docs/img/en/desktop-games.webp) |
 
+![Radio as a widget with the tuning dial, the station list and the player next to the clock](docs/img/en/desktop-radio.webp)
+
+![PixelFlop - simple 3D objects in the theme Modern](docs/img/en/desktop-pixelflop-3d.webp)
+
 | Cards from Home Assistant as widgets | Card menu and card editor of Home Assistant |
 |---|---|
 | ![Thermostat, weather and tile card on the desktop](docs/img/en/desktop-widgets.webp) | ![Card editor with preview, title and width](docs/img/en/desktop-cards.webp) |
@@ -1283,12 +1332,62 @@ Assistant and applies to every browser that uses it.
 The desktop lives in its own file (`ha-style-hub-desktop.js`) that a browser
 only loads when the desktop is switched on there.
 
+### Radio card for dashboards (1.6.5)
+
+The radio of the desktop as a card for every dashboard. *Edit dashboard › Add
+card*, search for **HA-Style-Hub-Radio** - nothing has to be added under
+*Resources*. The stations come from the integration *Radio Browser* of Home
+Assistant; when it is missing the card links to its setup.
+
+| Card with station list | Floating above the dashboard |
+|---|---|
+| ![The card HA-Style-Hub-Radio with tuning dial and station list](docs/img/en/radio-card.webp) | ![The floating radio card at the bottom right of a dashboard](docs/img/en/radio-card-floating.webp) |
+| **Collapsed to a slim bar** | **The card editor** |
+| ![The floating radio card collapsed to a bar with station and song](docs/img/en/radio-card-folded.webp) | ![The editor of the radio card in Home Assistant](docs/img/en/radio-card-editor.webp) |
+
+* **One player everywhere**: card, widget on the desktop, the symbol next to
+  the clock and the small floating player control the same radio with the same
+  favourites. Playback runs in this browser or on a media player of Home
+  Assistant.
+* **Floating**: the player lies above the page. Drag it by its title bar or by
+  the collapsed bar to any place - by mouse or touch, every browser remembers
+  its own. In edit mode and inside the windows of the desktop view the card
+  sits at its normal place.
+* **Collapsible**: the arrow at the top right folds the card into a slim bar
+  with station, song, play and next station.
+* **Artist and title**: many stations send them along with the stream. A
+  browser cannot read them, so Home Assistant opens the stream of the running
+  station for a moment about every 15 seconds, reads the title and hangs up.
+  Only public addresses are allowed, nothing in your home network. Stations
+  that send no title show none and song lyrics are not part of the streams.
+* **No card on the page?** While the radio plays the small floating player
+  appears on every other page. *HA-Settings › Desktop › Desktop › Radio plays
+  on* switches this off; then the radio ends when you leave the card.
+
+Everything can be set in the card editor. In YAML:
+
+```yaml
+type: custom:ha-style-hub-radio
+title: Kitchen            # empty: Radio
+floating: true            # default false
+position: bottom-right    # bottom-/top- with left, center or right
+width: 340                # 260 to 560, floating only
+collapsed: false          # start as a slim bar
+background: station       # or theme: the card background of your theme
+tab: fav                  # first list: fav, recent, popular, local, country, language, tag
+media_player: media_player.kitchen   # default for playback, empty: this browser
+show_song: true
+show_equalizer: true
+show_dial: true
+show_volume: true
+```
+
 ## How it works
 
 HA Style Hub has two halves:
 
 * a **Python backend** that stores the configuration in `.storage`, serves it
-  over the websocket API and delivers the two JavaScript files
+  over the websocket API and delivers the JavaScript files
 * a **frontend module** that is loaded on every page, walks the shadow DOM down
   to `ha-sidebar` and adopts generated stylesheets into the relevant shadow roots
 

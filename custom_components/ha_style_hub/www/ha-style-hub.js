@@ -38,6 +38,7 @@
     }
   })();
   const DESKTOP_URL = "/ha_style_hub-static/ha-style-hub-desktop.js?v=1.6.5";
+  const RADIO_URL = "/ha_style_hub-static/ha-style-hub-radio.js?v=1.6.5";
 
   const EVENT_UPDATED = "ha_style_hub_updated";
   const WS_SUBSCRIBE = "ha_style_hub/subscribe";
@@ -168,6 +169,7 @@
     desktop_image: "",
     desktop_sidebar: false,
     desktop_multi_window: true,
+    desktop_radio_keep: true,
     desktop_tray: ["notifications", "updates", "repairs"],
     desktop_tray_entities: [],
     desktop_clock_date: true,
@@ -9031,7 +9033,7 @@
         this.desktopLoading = false;
         console.warn(TAG, "desktop view could not be loaded", script.src);
       };
-      document.head.appendChild(script);
+      radioReady().then(() => document.head.appendChild(script));
     }
 
     /**
@@ -9041,6 +9043,7 @@
      */
     async openCardDialog(opts) {
       if (typeof window.__haStyleHubCardDialog !== "function") {
+        await radioReady();
         await new Promise((resolve, reject) => {
           const script = document.createElement("script");
           script.src = this.desktopUrl || DESKTOP_URL;
@@ -9672,6 +9675,23 @@
         titleElement.textContent = this.titleOriginal;
       }
     }
+  }
+
+  /**
+   * 1.6.5: Player und Ansicht des Radios. Home Assistant laedt die Datei auf
+   * jeder Seite; fehlt sie (noch), holt der Desktop sie selbst.
+   */
+  function radioReady() {
+    if (window.__haStyleHubRadio) return Promise.resolve();
+    return new Promise((resolve) => {
+      const done = () => {
+        window.clearTimeout(timer);
+        window.removeEventListener("ha-style-hub-radio-ready", done);
+        resolve();
+      };
+      const timer = window.setTimeout(() => import(RADIO_URL).then(done, done), 2500);
+      window.addEventListener("ha-style-hub-radio-ready", done);
+    });
   }
 
   const hub = new SidebarHub();

@@ -7,7 +7,7 @@ look (colors, gradients, fonts, borders).
 The integration has two halves:
 
 * this Python backend, which stores the configuration in ``.storage``,
-  exposes it over the websocket API and serves the two JavaScript files
+  exposes it over the websocket API and serves the JavaScript files
 * the frontend module ``www/ha-style-hub.js``, which is loaded on every page
   and applies the configuration to the (shadow DOM) sidebar at runtime
 """
@@ -33,6 +33,7 @@ from .const import (
     PANEL_ICON,
     PANEL_TITLE,
     PANEL_URL_PATH,
+    RADIO_FILE,
     URL_BASE,
     VERSION,
 )
@@ -51,6 +52,7 @@ from .websocket_api import async_register as async_register_websocket_api
 from .desktop_tools import async_register as async_register_desktop_tools
 from .desktop_tools import get_notes_store
 from .explorer import async_register as async_register_explorer
+from .radio import async_register as async_register_radio
 from .youtube import async_register as async_register_youtube
 from .youtube import get_youtube
 
@@ -62,6 +64,7 @@ DATA_THEME = "theme"
 DATA_STATIC = "static_registered"
 DATA_WS = "websocket_registered"
 DATA_INJECTOR_URL = "injector_url"
+DATA_RADIO_URL = "radio_url"
 
 # Der Schalter, mit dem sich die Kopfzeile von einem Dashboard aus ausblenden
 # laesst - siehe switch.py.
@@ -149,6 +152,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     # 1.6.4: die Desktop-Ansicht laedt der Injector nur, wenn sie an ist.
     data["desktop_url"] = await hass.async_add_executor_job(_asset_url, DESKTOP_FILE)
     frontend.add_extra_js_url(hass, injector_url)
+    # 1.6.5: Karte "HA-Style-Hub-Radio" und der Player dahinter
+    radio_url = await hass.async_add_executor_job(_asset_url, RADIO_FILE)
+    data[DATA_RADIO_URL] = radio_url
+    frontend.add_extra_js_url(hass, radio_url)
 
     # 4. Register the configuration panel ------------------------------------
     if not _panel_exists(hass, PANEL_URL_PATH):
@@ -172,6 +179,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         async_register_explorer(hass)
         # 1.6.5: Suche im Tool YouTube
         async_register_youtube(hass)
+        # 1.6.5: Interpret und Titel des laufenden Senders
+        async_register_radio(hass)
         data[DATA_WS] = True
 
     # 6. Theme ---------------------------------------------------------------
@@ -200,12 +209,13 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     if isinstance(theme, SidebarHubTheme):
         theme.async_stop()
 
-    injector_url = data.pop(DATA_INJECTOR_URL, None)
-    if injector_url:
-        try:
-            frontend.remove_extra_js_url(hass, injector_url)
-        except (KeyError, ValueError):
-            pass
+    for key in (DATA_INJECTOR_URL, DATA_RADIO_URL):
+        url = data.pop(key, None)
+        if url:
+            try:
+                frontend.remove_extra_js_url(hass, url)
+            except (KeyError, ValueError):
+                pass
 
     return True
 

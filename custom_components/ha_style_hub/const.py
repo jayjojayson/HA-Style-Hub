@@ -26,6 +26,9 @@ INJECTOR_FILE: Final = "ha-style-hub.js"
 PANEL_FILE: Final = "ha-style-hub-panel.js"
 # 1.6.4: Desktop-Ansicht, laedt der Injector nur bei Bedarf.
 DESKTOP_FILE: Final = "ha-style-hub-desktop.js"
+# 1.6.5: Radio fuer Dashboard-Karte, Widget und schwebenden Player. Laedt auf
+# jeder Seite, damit die Karte im Dashboard sofort bekannt ist.
+RADIO_FILE: Final = "ha-style-hub-radio.js"
 PANEL_URL_PATH: Final = "ha-style-hub"
 PANEL_TITLE: Final = "HA Style Hub"
 PANEL_ICON: Final = "mdi:dock-left"
@@ -469,6 +472,8 @@ DEFAULT_SETTINGS: Final[dict[str, Any]] = {
     "desktop_sidebar": False,
     # Mehrere Fenster gleichzeitig (jedes weitere laedt Home Assistant neu).
     "desktop_multi_window": True,
+    # 1.6.5: Radio spielt weiter, wenn sein Fenster oder der Desktop zugeht.
+    "desktop_radio_keep": True,
     # Infobereich neben der Uhr (DESKTOP_TRAY) und bis zu 4 Entitaeten.
     "desktop_tray": ["notifications", "updates", "repairs"],
     "desktop_tray_entities": [],
@@ -506,7 +511,7 @@ DEFAULT_SETTINGS: Final[dict[str, Any]] = {
 DESKTOP_POSITIONS: Final = ("bottom", "top")
 DESKTOP_ALIGNS: Final = ("left", "center", "right")
 DESKTOP_TRAY: Final = ("notifications", "updates", "repairs", "cpu", "ram", "user", "peek")
-DESKTOP_WIDGET_TYPES: Final = ("system", "updates", "repairs", "entities", "clock", "card", "camera")
+DESKTOP_WIDGET_TYPES: Final = ("system", "updates", "repairs", "entities", "clock", "card", "camera", "radio")
 # 1.6.4: a card of Home Assistant as a widget - each card at most POPUP_CARD_MAX
 # bytes and all cards together at most DESKTOP_CARDS_MAX. Every widget may be
 # up to DESKTOP_CARD_WIDTH_MAX wide (one size scale for all widgets).

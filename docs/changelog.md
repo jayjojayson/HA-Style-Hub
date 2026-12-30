@@ -30,6 +30,16 @@ Version numbers count up to `.9` and then move on to the next minor (1.2.9 →
 * **New: PixelFlop in the tools.** An image editor with layers, selections,
   text, shapes, filters, project files with all layers and export as PNG or JPG
   in a window of its own. Runs walled off in a sandbox and without the internet.
+* **PixelFlop: simple 3D objects.** The switch *Image | 3D* opens an area with
+  box, cylinder, sphere, dome, cone, pyramid, wedge, tube, ring and text. Move,
+  rotate and scale with handles or exact numbers, join, cut out or intersect
+  bodies, export as STL or turn the view into an image layer. The outline of an
+  image layer becomes a body and STL files can be opened.
+* **PixelFlop: five themes.** *Dark*, *Light*, *Lite*, *Lite Dark* and *Modern*
+  as in the PixelFlop program - with the palette button or in the menu *View*.
+* **PixelFlop: note on the Lite version.** The tool in HA Style Hub is a reduced
+  version. The start and the menu *Help* point to the full program for macOS,
+  Windows and Linux on [GitHub](https://github.com/jayjojayson/PixelFlop).
 * **New: your own order in the start menu.** Drag programs to another place in
   their category - by mouse or with a long press by finger. The right-click menu
   offers *Order* with the way back to the default order.
@@ -54,7 +64,28 @@ Version numbers count up to `.9` and then move on to the next minor (1.2.9 →
   Only the official player is loaded, in a sandboxed frame of a foreign origin
   without access to Home Assistant; other websites cannot be opened.
 * **New: Radio in the tools.** Opens the *Radio Browser* in the media browser
-  of Home Assistant (when the integration is set up).
+  of Home Assistant (when the integration is set up). **It plays on when the
+  window is closed** or the desktop is left: a symbol next to the clock
+  controls it, outside the desktop a small floating player. Can be
+  switched off with *Radio plays on* under *HA-Settings › Desktop*.
+* **New: Radio as a widget.** A player with a tuning dial for your favourites,
+  the *Radio Browser* with search right inside the widget, volume, sleep timer
+  and media keys. Plays in this browser or on a media player of Home
+  Assistant. Colours follow the logo of the station.
+* **New: the card HA-Style-Hub-Radio for dashboards.** The radio with tuning
+  dial, search and favourites as a card with its own editor - inline or
+  **floating above the page**, draggable by mouse or touch and collapsible to a
+  slim bar. The editor sets start position, width, background, first list, media
+  player and which parts are shown. Card, widget and floating player control the
+  same radio.
+* **Radio: the small player floats.** On pages without the card the player can
+  be dragged anywhere and opens to the full player with a tap. The names in it
+  are no longer selected as text.
+* **Radio: artist and title.** Shown in card, widget, small player and in the
+  media controls of the system when the station sends them. Home Assistant reads
+  them from the stream, only from public addresses and only while you listen.
+* **Radio: the bar with the lists scrolls.** Swipe it, drag it with the mouse or
+  use the mouse wheel.
 * **Right-click menus with submenus.** The menu of the desktop is short now:
   *Add widget*, *Tools* and *Windows* open next to the entry like in an
   operating system - so do the size of a widget, the folders and the symbol
@@ -86,12 +117,20 @@ Version numbers count up to `.9` and then move on to the next minor (1.2.9 →
   the browser storage only until the window has read it (usually a few
   hundred milliseconds), then it is removed again and the window does not
   write it back there. With *Keep me logged in* nothing changes.
+* **Fix: long pages in a desktop window were cut off.** A dashboard that is
+  higher than its window can now be scrolled to the end - with the mouse wheel,
+  by touch or with the bar at the edge, header and background stay in place.
+  Pages of Home Assistant that calculate with the height of the screen
+  (history, activity, calendar, media, to-do lists, tools and large tables) now
+  use the height of the window. A new tab of a dashboard starts at the top.
 * **Fix: grey symbol for *Updates* on a fresh desktop.** Opened for the first
   time in a browser, the desktop showed a neutral symbol for *Updates* until
   the page was loaded again. Symbols and taskbar now follow as soon as the
   system pages are known.
 * **Documentation:** a short clip in the readme shows the way to the desktop
-  view and what it can do.
+  view and what it can do. And there is an animation video with its own song:
+  *HA Style: Be creative, just one more pixel!* - to unfold at the top of the
+  website and the readme.
 
 ## 1.6.4
 

@@ -160,6 +160,7 @@
     desktop_image: "",
     desktop_sidebar: false,
     desktop_multi_window: true,
+    desktop_radio_keep: true,
     desktop_tray: ["notifications", "updates", "repairs"],
     desktop_tray_entities: [],
     desktop_clock_date: true,
@@ -211,7 +212,7 @@
   };
   const DESKTOP_LIST_KEYS = ["desktop_tray", "desktop_tray_entities", "desktop_pinned", "desktop_icons", "desktop_widgets", "desktop_folders", "desktop_explorer_roots"];
   const DESKTOP_TRAY_KEYS = ["notifications", "updates", "repairs", "cpu", "ram", "user", "peek"];
-  const DESKTOP_WIDGET_TYPES = ["system", "updates", "repairs", "entities", "clock", "camera"];
+  const DESKTOP_WIDGET_TYPES = ["system", "updates", "repairs", "entities", "clock", "camera", "radio"];
   const DESKTOP_SYSTEM_ITEMS = ["cpu", "ram", "disk"];
   const DESKTOP_WIDGETS_MAX = 12;
   // 1.6.4: Widgets bis 640 px breit (eine Groessenskala fuer alle, auch Karten)
@@ -3774,6 +3775,9 @@
       desktop_tool_radio: "Radio",
       desktop_tool_pixelflop: "PixelFlop",
       desktop_w_camera: "Camera",
+      desktop_w_radio: "Radio",
+      desktop_radio_keep: "Radio plays on",
+      desktop_radio_keep_hint: "Closing the window of the Radio Browser or leaving the desktop does not stop the station. A symbol next to the clock controls it, outside the desktop a small player that can be dragged anywhere. The same goes for the card HA-Style-Hub-Radio when its dashboard is left.",
       desktop_camera_choose: "Choose camera",
       desktop_camera_none: "No camera found",
       desktop_camera_live: "Live video (otherwise a still every 10 seconds)",
@@ -5142,6 +5146,9 @@
       desktop_tool_radio: "Radio",
       desktop_tool_pixelflop: "PixelFlop",
       desktop_w_camera: "Kamera",
+      desktop_w_radio: "Radio",
+      desktop_radio_keep: "Radio spielt weiter",
+      desktop_radio_keep_hint: "Das Schließen des Fensters mit dem Radio Browser oder das Verlassen des Desktops beendet den Sender nicht. Ein Symbol neben der Uhr bedient ihn, außerhalb des Desktops ein kleiner Player, der sich an jede Stelle ziehen lässt. Das gilt auch für die Karte HA-Style-Hub-Radio, wenn ihr Dashboard verlassen wird.",
       desktop_camera_choose: "Kamera wählen",
       desktop_camera_none: "Keine Kamera gefunden",
       desktop_camera_live: "Live-Video (sonst Standbild alle 10 Sekunden)",
@@ -9029,6 +9036,10 @@
     .dpv-wg p { height: 7px; margin: 5px 0 0; border-radius: 3px; background: rgba(255,255,255,.1); }
     .dpv-wg .dpv-big { font-size: 20px; font-weight: 300; line-height: 1.1; }
     .dpv-wg .dpv-small { font-size: 7px; opacity: .7; }
+    .dpv-wg .dpv-radio { position: relative; height: 74px; border-radius: 6px; background: linear-gradient(120deg, #3a6ff2, #a03bd0); display: grid; grid-template-columns: 22px 1fr 18px; align-items: center; gap: 5px; padding: 0 7px; color: #fff; }
+    .dpv-wg .dpv-radio b { width: 22px; height: 22px; border-radius: 6px; background: rgba(255, 255, 255, .22); display: grid; place-items: center; }
+    .dpv-wg .dpv-radio span { height: 20px; background: repeating-linear-gradient(90deg, rgba(255, 255, 255, .7) 0 1px, transparent 1px 6px); border-bottom: 2px solid rgba(255, 255, 255, .55); }
+    .dpv-wg .dpv-radio i { width: 18px; height: 18px; border-radius: 50%; background: rgba(255, 255, 255, .3); display: grid; place-items: center; }
     .dpv-wg .dpv-cam { aspect-ratio: 16 / 9; margin: 0 -6px -6px; background: linear-gradient(180deg, #5f7f99, #2f4a3c); display: grid; place-items: center; color: rgba(255,255,255,.8); }
     .dpv-wg .dpv-cam ha-icon { --mdc-icon-size: 20px; }
     .dpv-wg .dpv-card { height: 34px; border-radius: 7px; background: var(--card-background-color, #1c1f24); display: flex; align-items: center; gap: 5px; padding: 0 7px; font-size: 8px; color: var(--primary-text-color, #e6e6e6); }
@@ -11990,6 +12001,7 @@
               <small class="field-hint">${escapeHtml(t.desktop_image_hint)}</small>
               ${this._check("settings.desktop_sidebar", t.desktop_sidebar, t.desktop_sidebar_hint)}
               ${this._check("settings.desktop_multi_window", t.desktop_multi, t.desktop_multi_hint)}
+              ${this._check("settings.desktop_radio_keep", t.desktop_radio_keep, t.desktop_radio_keep_hint)}
             </div>`, { open: true })}
           ${this._grp("settings:desk-particles", t.desktop_particles, this._particleFields(), { open: false })}
           ${this._grp("settings:desk-tray", t.desktop_tray, `
@@ -12340,6 +12352,7 @@
         clock: ["mdi:clock-outline", t.desktop_w_clock],
         card: ["mdi:cards-outline", t.desktop_w_card],
         camera: ["mdi:cctv", t.desktop_w_camera],
+        radio: ["mdi:radio", t.desktop_w_radio],
       };
       const sig = JSON.stringify([widgets, this._de]);
       if (layer.__sig !== sig) {
@@ -12374,6 +12387,8 @@
               body = `<div class="dpv-card">${glyph("mdi:cards-outline", "")}<span>${escapeHtml(kind || t.desktop_w_card)}</span></div>`;
             } else if (w.type === "camera") {
               body = `<div class="dpv-cam">${glyph("mdi:cctv", "")}</div>`;
+            } else if (w.type === "radio") {
+              body = `<div class="dpv-radio"><b>${glyph("mdi:radio-tower", "")}</b><span></span><i>${glyph("mdi:play", "")}</i></div>`;
             } else if (w.type === "repairs") {
               body = "<p></p>";
             } else {

@@ -132,6 +132,15 @@
       tool_games: "Games",
       tool_youtube: "YouTube",
       tool_radio: "Radio",
+      w_radio: "Radio",
+      rd_play: "Abspielen",
+      rd_pause: "Anhalten",
+      rd_stop: "Radio beenden",
+      rd_next: "Nächster Sender",
+      rd_fav: "Zu den Favoriten",
+      rd_unfav: "Aus den Favoriten entfernen",
+      rd_window: "Radio Browser im Fenster öffnen",
+      rd_keeps: "Das Radio spielt weiter - das Symbol neben der Uhr bedient es",
       tool_pixelflop: "PixelFlop",
       windows: "Fenster",
       folder_put_menu: "In Ordner legen",
@@ -519,6 +528,15 @@
       tool_games: "Games",
       tool_youtube: "YouTube",
       tool_radio: "Radio",
+      w_radio: "Radio",
+      rd_play: "Play",
+      rd_pause: "Pause",
+      rd_stop: "Turn the radio off",
+      rd_next: "Next station",
+      rd_fav: "Add to favourites",
+      rd_unfav: "Remove from favourites",
+      rd_window: "Open Radio Browser in a window",
+      rd_keeps: "The radio plays on - the symbol next to the clock controls it",
       tool_pixelflop: "PixelFlop",
       windows: "Windows",
       folder_put_menu: "Put into folder",
@@ -830,7 +848,7 @@
   const MIN_WIDTH = 900;
   const HA_BLUE = "#18BCF2";
   const TRAY_KEYS = ["notifications", "updates", "repairs", "cpu", "ram", "user", "peek"];
-  const WIDGET_TYPES = ["system", "updates", "repairs", "entities", "clock", "camera", "card"];
+  const WIDGET_TYPES = ["system", "updates", "repairs", "entities", "clock", "camera", "radio", "card"];
   // 1.6.4: eine Groessenskala fuer alle Widgets (auch Karten) - "Mittel" ist
   // bei jedem Widget gleich breit. Alte Breiten werden darauf abgebildet.
   const WIDGET_SIZES = { s: 240, m: 320, l: 420, xl: 560 };
@@ -892,10 +910,18 @@
   const TOOL_IMAGE = { pixelflop: `${STATIC_URL}tools/pixelflop.svg` };
   // Was sich PixelFlop und Spiele merken duerfen (je Browser): erlaubte Namen
   const APP_STORE = {
-    pixelflop: /^pixelflop\.(lang|theme|unit)$/,
+    pixelflop: /^pixelflop\.(lang|theme|unit|notice)$/,
     sektornull: /^sektorNull3D$/,
   };
   const APP_STORE_KEY = "ha-style-hub-app-";
+  // Das iframe darf selbst keine Seiten oeffnen. Es nennt nur den Namen, die
+  // Adresse steht fest hier - eine fremde Adresse kann es nicht uebergeben.
+  const APP_LINKS = {
+    pixelflop: {
+      repo: "https://github.com/jayjojayson/PixelFlop",
+      releases: "https://github.com/jayjojayson/PixelFlop/releases/latest",
+    },
+  };
   const GAMES = [
     ["tetris", "🧱", "#03a9f4"],
     ["defender", "🚀", "#00f2ff"],
@@ -1145,6 +1171,10 @@
   };
 
   /* ------------------------------------------------------------- CSS */
+
+  // 1.6.5: Player, Ansicht und Styles des Radios liegen in ha-style-hub-radio.js,
+  // damit auch die Karte auf dem Dashboard sie nutzt.
+  const RADIO = window.__haStyleHubRadio || { css: "", art: () => "", radio: null, View: null };
 
   const DESKTOP_CSS = `
 :host { all: initial; display: contents; }
@@ -1924,6 +1954,7 @@ ha-icon, ha-svg-icon, ha-state-icon { --mdc-icon-size: 20px; display: inline-fle
 .toast { position: fixed; z-index: 5250; left: 50%; transform: translateX(-50%); bottom: calc(var(--dk-tb) + 16px); padding: 10px 16px; border-radius: 10px; background: var(--dk-panel); box-shadow: var(--dk-shadow); font-size: 13px; }
 .toast[hidden] { display: none; }
 .dk[data-pos="top"] .toast { bottom: 16px; }
+${RADIO.css}
 `;
 
   /** Regeln im Shadow Root von <home-assistant-main>: die echte Seite als Fenster. */
@@ -1941,7 +1972,12 @@ ha-icon, ha-svg-icon, ha-state-icon { --mdc-icon-size: 20px; display: inline-fle
   overflow: hidden !important;
   border-radius: 0 0 var(--hsd-r, 10px) var(--hsd-r, 10px);
   background: var(--primary-background-color);
-  display: block !important;
+  /* 1.6.5: Ohne Desktop rollt der Browser die ganze Seite. Im Fenster rollt
+     die Seite selbst; feste Kopfzeilen und Hintergruende bleiben stehen, denn
+     sie richten sich nach dem Fenster darum. Als Rasterfeld bekommt jede Seite
+     die Hoehe des Fensters, auch wenn ihr Element sonst "inline" ist. */
+  display: grid !important;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr) !important;
   /* Im Fenster gibt es keine Seitenleiste daneben: Kopfzeilen (Dashboard)
      ueber die ganze Breite des Fensters */
   --ha-sidebar-width: 0px !important;
@@ -1951,9 +1987,20 @@ ha-icon, ha-svg-icon, ha-state-icon { --mdc-icon-size: 20px; display: inline-fle
   /* Panels mit fester Hoehe (z. B. HA Style Hub) nehmen die des Fensters */
   --hsh-panel-height: var(--hsd-h, 100vh);
 }
+:host([data-hsd]) partial-panel-resolver > * {
+  min-width: 0 !important;
+  min-height: 0 !important;
+  height: 100% !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain;
+}
 :host([data-hsd="hidden"]) partial-panel-resolver { visibility: hidden !important; pointer-events: none !important; }
 :host([data-hsd][data-hsd-drag]) partial-panel-resolver { pointer-events: none !important; }
 `;
+
+  // Diese Teile einer Seite haben keine Hoehe, die vom Fenster abhaengt
+  const PAGE_SKIP = /^(hui-view|hui-card|ha-card|ha-data-table|ha-svg-icon|ha-icon|ha-icon-button|ha-button|ha-dialog|ha-dropdown|ha-dropdown-item|ha-menu-button|ha-list-item|lit-virtualizer|style|ha-style-hub-panel)$/;
 
   /** Regeln fuer Home Assistant in einem weiteren Fenster (iframe). */
   const FRAME_DRAWER_CSS = `
@@ -2532,6 +2579,9 @@ ha-icon { --mdc-icon-size: 20px; display: inline-flex; }
       this.active = false;
       this.wins = [];
       this.zTop = 20;
+      this.radio = RADIO.radio;
+      this.radio.desk = this;
+      this.radio.join({ paint: () => this.radioPaintNow(), alive: () => true, visible: () => this.active });
       this.intentUntil = 0;
       this.catalog = this.readCatalog();
       this.notifications = 0;
@@ -2552,7 +2602,12 @@ ha-icon { --mdc-icon-size: 20px; display: inline-flex; }
         path: "",
         ...this.readGeometry("main"),
       };
-      this.onRoute = () => this.routeChanged();
+      this.onRoute = (event) => {
+        this.wentBack = !!event && event.type === "popstate";
+        this.routeChanged();
+        this.fitPage();
+        this.wentBack = false;
+      };
       this.onResize = () => {
         window.clearTimeout(this.resizeTimer);
         this.resizeTimer = window.setTimeout(() => this.sync(), 80);
@@ -2709,6 +2764,7 @@ ha-icon { --mdc-icon-size: 20px; display: inline-flex; }
         return;
       }
       this.routeChanged();
+      this.fitPage();
       if (this.active) {
         this.layout();
       }
@@ -2809,6 +2865,10 @@ ha-icon { --mdc-icon-size: 20px; display: inline-flex; }
       this.mainStyle.setAttribute("data-hsd-style", "");
       this.mainStyle.textContent = MAIN_CSS;
       root.appendChild(this.mainStyle);
+      this.pageTops = new Map();
+      this.pagePath = "";
+      this.onPageScroll = (event) => this.pageScrolled(event);
+      root.addEventListener("scroll", this.onPageScroll, { capture: true, passive: true });
       this.host = document.createElement("div");
       this.host.setAttribute("data-hsd-host", "");
       this.host.style.display = "contents";
@@ -2825,6 +2885,7 @@ ha-icon { --mdc-icon-size: 20px; display: inline-flex; }
           </nav>
           <div class="pop sm" role="dialog" hidden></div>
           <div class="pop cal" hidden></div>
+          <div class="pop rad" role="dialog" aria-label="${esc(this.t.w_radio)}" hidden></div>
           <div class="pop ctx" role="menu" hidden></div>
           <div class="tip" role="tooltip" hidden></div>
           <div class="toast" role="status" hidden></div>
@@ -2844,6 +2905,7 @@ ha-icon { --mdc-icon-size: 20px; display: inline-flex; }
         tray: this.shadow.querySelector(".tb-tray"),
         sm: this.shadow.querySelector(".sm"),
         cal: this.shadow.querySelector(".cal"),
+        rad: this.shadow.querySelector(".rad"),
         ctx: this.shadow.querySelector(".ctx"),
         toast: this.shadow.querySelector(".toast"),
         tip: this.shadow.querySelector(".tip"),
@@ -2863,6 +2925,7 @@ ha-icon { --mdc-icon-size: 20px; display: inline-flex; }
         // Waechst oder schrumpft ein Widget, ruecken die darunter mit
         this.wgObserver = new window.ResizeObserver(() => this.scheduleWidgetLayout());
       }
+      this.radioPaint();
       this.hub.log && this.hub.log("desktop on");
     }
 
@@ -2873,6 +2936,7 @@ ha-icon { --mdc-icon-size: 20px; display: inline-flex; }
       if (typeof this.dragEnd === "function") this.dragEnd();
       window.clearTimeout(this.sessionTimer);
       this.saveSession();
+      this.radio.leave();
       closeCards();
       this.active = false;
       window.clearInterval(this.tick);
@@ -2897,6 +2961,9 @@ ha-icon { --mdc-icon-size: 20px; display: inline-flex; }
       this.mainWin.open = false;
       if (this.host) this.host.remove();
       if (this.mainStyle) this.mainStyle.remove();
+      window.clearTimeout(this.fitTimer);
+      window.cancelAnimationFrame(this.pageFrame);
+      if (this.main && this.main.shadowRoot && this.onPageScroll) this.main.shadowRoot.removeEventListener("scroll", this.onPageScroll, true);
       this.host = null;
       this.shadow = null;
       this.el = null;
@@ -2905,6 +2972,9 @@ ha-icon { --mdc-icon-size: 20px; display: inline-flex; }
         ["data-hsd", "data-hsd-drag"].forEach((name) => this.main.removeAttribute(name));
         ["--hsd-x", "--hsd-y", "--hsd-w", "--hsd-h", "--hsd-z", "--hsd-r"].forEach((name) => this.main.style.removeProperty(name));
       }
+      this.rdPop = null;
+      this.rdTray = "";
+      this.radioPaint();
       this.hub.log && this.hub.log("desktop off");
     }
 
@@ -2917,6 +2987,101 @@ ha-icon { --mdc-icon-size: 20px; display: inline-flex; }
     }
 
     /* -------------------------------------------------- Navigation */
+
+    /* -------------------------------- Seite im Hauptfenster (1.6.5) */
+
+    /** Die Seite im Hauptfenster - sie rollt dort selbst. */
+    pageEl() {
+      const ppr = this.main && this.main.shadowRoot && this.main.shadowRoot.querySelector("partial-panel-resolver");
+      return (ppr && ppr.lastElementChild) || null;
+    }
+
+    /**
+     * Viele Seiten rechnen mit der Hoehe des Bildschirms (100vh). Im Fenster
+     * waere ihr unteres Ende abgeschnitten. Die Regeln nehmen deshalb die Hoehe
+     * des Fensters; ohne Desktop gibt es die Variable nicht und es bleibt bei
+     * 100vh. Karten und Tabellen selbst werden nicht durchsucht.
+     */
+    fitHeights() {
+      const page = this.pageEl();
+      if (!page) return;
+      this.fitted = this.fitted || new WeakSet();
+      const inner = (rules) => {
+        for (const rule of rules) {
+          if (rule.cssRules && rule.cssRules.length) inner(rule.cssRules);
+          if (!rule.style || rule.style.length === 0) continue;
+          ["height", "min-height", "max-height"].forEach((name) => {
+            const value = rule.style.getPropertyValue(name);
+            if (!/\b100d?vh\b/.test(value) || /--hs[dh]-/.test(value)) return;
+            rule.style.setProperty(name, value.replace(/\b100(d?)vh\b/g, "var(--hsd-h, 100$1vh)"), rule.style.getPropertyPriority(name));
+          });
+        }
+      };
+      const walk = (el, depth) => {
+        const tag = el.localName;
+        if (depth > 10 || PAGE_SKIP.test(tag)) return;
+        const root = el.shadowRoot;
+        if (root) {
+          [...(root.adoptedStyleSheets || []), ...root.styleSheets].forEach((sheet) => {
+            if (this.fitted.has(sheet)) return;
+            try {
+              inner(sheet.cssRules);
+              this.fitted.add(sheet);
+            } catch (err) {
+              /* fremdes Stylesheet: bleibt, wie es ist */
+            }
+          });
+          for (const child of root.children) walk(child, depth + 1);
+        }
+        for (const child of el.children) walk(child, depth + 1);
+      };
+      walk(page, 0);
+    }
+
+    /** Nach einem Seitenwechsel: Hoehen anpassen und an die richtige Stelle rollen. */
+    fitPage() {
+      if (!this.active || !this.mainWin.open) return;
+      const path = window.location.pathname;
+      if (path !== this.pagePath) {
+        this.pagePath = path;
+        // Neue Ansicht oben beginnen, mit "Zurueck" dort, wo man war
+        const top = this.wentBack ? this.pageTops.get(path) || 0 : 0;
+        const until = Date.now() + 1500;
+        window.cancelAnimationFrame(this.pageFrame);
+        const place = () => {
+          const page = this.pageEl();
+          if (page) page.scrollTop = top;
+          // Beim Zurueck erst rollen, wenn der Inhalt wieder hoch genug ist
+          this.pageHold = top > 0 && Date.now() < until && !(page && page.scrollTop >= top - 1);
+          if (this.pageHold) this.pageFrame = window.requestAnimationFrame(place);
+        };
+        place();
+      }
+      window.clearTimeout(this.fitTimer);
+      this.fitHeights();
+      // Seiten laden ihre Teile nach
+      let left = 6;
+      const again = () => {
+        if (!this.active) return;
+        this.fitHeights();
+        left -= 1;
+        if (left > 0) this.fitTimer = window.setTimeout(again, 250);
+      };
+      this.fitTimer = window.setTimeout(again, 120);
+    }
+
+    /** Beim Rollen: Stelle merken und der Kopfzeile Bescheid geben. */
+    pageScrolled(event) {
+      const page = event.target;
+      if (page !== this.pageEl()) return;
+      if (!this.pageHold && this.pagePath === window.location.pathname) {
+        this.pageTops.delete(this.pagePath);
+        this.pageTops.set(this.pagePath, page.scrollTop);
+        if (this.pageTops.size > 40) this.pageTops.delete(this.pageTops.keys().next().value);
+      }
+      const root = page.shadowRoot && page.shadowRoot.querySelector("hui-root");
+      if (root) root.toggleAttribute("scrolled", page.scrollTop > 0);
+    }
 
     /** Eine Seite im Hauptfenster zeigen (Router von Home Assistant). */
     navigate(path, plain) {
@@ -3652,6 +3817,7 @@ ha-icon { --mdc-icon-size: 20px; display: inline-flex; }
         clock: ["mdi:clock-outline", t.w_clock],
         card: ["mdi:cards-outline", t.w_card],
         camera: ["mdi:cctv", t.w_camera],
+        radio: ["mdi:radio", t.w_radio],
       }[type];
     }
 
@@ -3664,7 +3830,7 @@ ha-icon { --mdc-icon-size: 20px; display: inline-flex; }
           w.type === "card" ? `<button class="wg-tool" data-wg-act="edit" title="${esc(this.t.card_edit)}" aria-label="${esc(this.t.card_edit)}"><ha-icon icon="mdi:pencil"></ha-icon></button>` : ""
         }${
           camera ? `<button class="wg-tool" data-wg-act="camera" title="${esc(this.t.cam_window)}" aria-label="${esc(this.t.cam_window)}"><ha-icon icon="mdi:open-in-new"></ha-icon></button>` : ""
-        }<button class="wg-tool" data-wg-act="fold"><ha-icon icon="mdi:chevron-up"></ha-icon></button></span></header>
+        }${w.type === "radio" ? '<button class="wg-tool" data-wg-act="radio"><ha-icon icon="mdi:play"></ha-icon></button>' : ""}<button class="wg-tool" data-wg-act="fold"><ha-icon icon="mdi:chevron-up"></ha-icon></button></span></header>
         <div class="wg-body${w.type === "card" || w.type === "camera" ? " wg-card" : ""}${w.type === "camera" ? " wg-cam" : ""}"></div>`;
     }
 
@@ -3674,6 +3840,10 @@ ha-icon { --mdc-icon-size: 20px; display: inline-flex; }
     }
 
     fillWidget(node, w) {
+      if (w.type === "radio") {
+        this.fillRadio(node, w);
+        return;
+      }
       if (w.type === "camera") {
         const body = node.querySelector(".wg-body");
         // Eingeklappt laeuft kein Video
@@ -4062,7 +4232,7 @@ ha-icon { --mdc-icon-size: 20px; display: inline-flex; }
       const focused = this.focused();
       const keep = new Set(wins.map((win) => win.id));
       this.el.wins.querySelectorAll(".win").forEach((node) => {
-        if (!keep.has(node.dataset.id)) node.remove();
+        if (!keep.has(node.dataset.id) && !node.hasAttribute("data-leaving")) node.remove();
       });
       wins.forEach((win) => {
         let node = this.el.wins.querySelector(`.win[data-id="${win.id}"]`);
@@ -4397,6 +4567,8 @@ ha-icon { --mdc-icon-size: 20px; display: inline-flex; }
       }
       if (win.kind === "main") {
         this.saveGeometry(win);
+        this.radio.takeOver(win);
+        this.radioNote();
         win.open = false;
         this.navigate("/config/dashboard");
         return;
@@ -4424,7 +4596,22 @@ ha-icon { --mdc-icon-size: 20px; display: inline-flex; }
           win.edFrame = null;
         }
       }
-      this.dropFrame(win);
+      // 1.6.5: Radio im Fenster spielt weiter; das Fenster bleibt unsichtbar
+      // stehen, bis der Ton des Desktops da ist
+      const node = win.kind === "frame" ? this.el.wins.querySelector(`.win[data-id="${win.id}"]`) : null;
+      const later =
+        node &&
+        this.radio.takeOver(win, () => {
+          this.dropFrame(win);
+          node.remove();
+        });
+      if (later) {
+        node.setAttribute("data-leaving", "");
+        node.hidden = true;
+      } else {
+        this.dropFrame(win);
+      }
+      if (node) this.radioNote();
       this.wins = this.wins.filter((one) => one !== win);
       this.renderWindows();
       this.renderTaskbar();
@@ -7035,6 +7222,11 @@ ha-icon { --mdc-icon-size: 20px; display: inline-flex; }
           win.appDirty = data.on === true;
           return;
         }
+        if (data.hsh === "link") {
+          const links = APP_LINKS[id] || {};
+          if (typeof data.to === "string" && Object.prototype.hasOwnProperty.call(links, data.to)) window.open(links[data.to], "_blank", "noopener,noreferrer");
+          return;
+        }
         if (data.hsh !== "store" || typeof data.k !== "string" || !test.test(data.k)) return;
         const all = read();
         if (data.v === null) delete all[data.k];
@@ -7047,6 +7239,108 @@ ha-icon { --mdc-icon-size: 20px; display: inline-flex; }
         win.appStop = null;
         win.appDirty = false;
       };
+    }
+
+    /* --------------------------------------------- Radio (1.6.5) */
+
+    /** Alle Ansichten des Radios auf den Stand bringen. */
+    radioPaint() {
+      this.radio.changed();
+    }
+
+    radioPaintNow() {
+      if (this.active && this.el) {
+        this.el.widgets.querySelectorAll('.wg[data-type="radio"]').forEach((node) => {
+          const w = this.cfg.widgets.find((one) => one.id === node.dataset.id);
+          if (w) this.fillRadio(node, w);
+        });
+        if (!this.el.rad.hidden && this.rdPop) this.rdPop.paint();
+        const v = this.radio.view();
+        const sig = JSON.stringify([v.session, v.state === "playing", v.station]);
+        if (this.rdTray !== sig) {
+          this.rdTray = sig;
+          this.renderTray();
+        }
+      }
+    }
+
+    fillRadio(node, w) {
+      const body = node.querySelector(".wg-body");
+      if (!body.__radio) {
+        body.__radio = new RADIO.View(this.radio, body, { onResize: () => this.radioResized() });
+      } else {
+        body.__radio.paint();
+      }
+      node.toggleAttribute("data-narrow", w.w < 300);
+      node.toggleAttribute("data-wide", w.w >= 400);
+      const v = this.radio.view();
+      const busy = v.state === "playing" || v.state === "loading";
+      const button = node.querySelector('[data-wg-act="radio"]');
+      const icon = busy ? "mdi:pause" : "mdi:play";
+      if (button.firstElementChild.getAttribute("icon") !== icon) button.firstElementChild.setAttribute("icon", icon);
+      button.title = busy ? this.t.rd_pause : this.t.rd_play;
+      button.setAttribute("aria-label", button.title);
+      const title = w.title || (w.collapsed && v.station ? v.station.n : this.t.w_radio);
+      const span = node.querySelector(".ttl");
+      if (span.textContent !== title) span.textContent = title;
+    }
+
+    /** Nach dem Schliessen kurz sagen, wo das Radio jetzt bedient wird. */
+    radioNote() {
+      const v = this.radio.view();
+      if (!this.radio.target && this.radio.session && !this.radio.lent && (v.state === "playing" || v.state === "loading") && this.radio.moved) this.toast(this.t.rd_keeps);
+      this.radio.moved = false;
+    }
+
+    radioResized() {
+      this.scheduleWidgetLayout();
+      if (!this.el.rad.hidden) this.placeRadio();
+    }
+
+    /** Symbol neben der Uhr, solange das Radio laeuft oder angehalten ist. */
+    radioChip() {
+      const v = this.radio.view();
+      if (!v.session || !v.station) return "";
+      return `<button class="chip rd-chip" data-radio aria-haspopup="dialog" data-tip="${esc(v.station.n)}" aria-label="${esc(`${this.t.w_radio}: ${v.station.n}`)}">${RADIO.art(v.station, "")}<span class="rd-mini-eq"${v.state === "playing" ? " data-run" : ""}><i></i><i></i><i></i></span></button>`;
+    }
+
+    toggleRadio() {
+      const pop = this.el.rad;
+      if (!pop.hidden) {
+        this.closePops();
+        return;
+      }
+      this.closePops();
+      if (!this.rdPop || this.rdPop.root.parentNode !== pop) this.rdPop = new RADIO.View(this.radio, pop, { onResize: () => this.radioResized() });
+      else this.rdPop.open("");
+      pop.hidden = false;
+      this.placeRadio();
+      this.rdPop.paint();
+    }
+
+    placeRadio() {
+      const pop = this.el.rad;
+      const cfg = this.cfg;
+      const chip = this.el.tray.querySelector("[data-radio]");
+      const at = chip ? chip.getBoundingClientRect() : { left: window.innerWidth, right: window.innerWidth };
+      pop.style.left = `${Math.round(clamp((at.left + at.right) / 2 - pop.offsetWidth / 2, (this.left || 0) + 8, window.innerWidth - pop.offsetWidth - 8))}px`;
+      pop.style.top = cfg.position === "top" ? `${cfg.size + 8}px` : "auto";
+      pop.style.bottom = cfg.position === "top" ? "auto" : `${cfg.size + 8}px`;
+    }
+
+    radioMenu(x, y) {
+      const t = this.t;
+      const r = this.radio;
+      const v = r.view();
+      const busy = v.state === "playing" || v.state === "loading";
+      this.menu(x, y, [
+        { label: busy ? t.rd_pause : t.rd_play, icon: busy ? "mdi:pause" : "mdi:play", run: () => r.toggle() },
+        { label: t.rd_next, icon: "mdi:skip-next", run: () => r.step(1) },
+        { label: r.isFav(v.station) ? t.rd_unfav : t.rd_fav, icon: r.isFav(v.station) ? "mdi:heart-off-outline" : "mdi:heart-outline", run: () => r.toggleFav(v.station) },
+        "-",
+        { label: t.rd_window, icon: "mdi:open-in-new", run: () => this.openApp(RADIO_PATH), disabled: !r.installed },
+        { label: t.rd_stop, icon: "mdi:stop", run: () => r.stop() },
+      ]);
     }
 
     /* --- Kamera (1.6.5): Live-Bild als Widget und im Fenster */
@@ -10068,6 +10362,7 @@ ha-icon { --mdc-icon-size: 20px; display: inline-flex; }
           parts.push(`<button class="chip" data-open="/profile" data-tip="${esc(t.profile)}" aria-label="${esc(t.profile)}">${this.avatarHtml()}</button>`);
         }
       });
+      parts.push(this.radioChip());
       parts.push(`<button class="clock" data-clock aria-haspopup="dialog"><span class="tm"></span>${cfg.clockDate ? '<span class="dt"></span>' : ""}</button>`);
       if (cfg.tray.indexOf("peek") >= 0) {
         parts.push(`<button class="peek" data-peek data-tip="${esc(t.show_desktop)}" aria-label="${esc(t.show_desktop)}"></button>`);
@@ -10134,8 +10429,11 @@ ha-icon { --mdc-icon-size: 20px; display: inline-flex; }
         return;
       }
       this.paintClock();
+      this.radio.look();
+      if (this.mainWin.open && !this.mainWin.min) this.fitHeights();
       const hass = this.hass;
       if (hass && hass !== this.lastHass) {
+        if (this.radio.target && hass.states !== this.lastStates) this.radioPaint();
         const darkChanged = !this.lastHass || !this.lastHass.themes || this.lastHass.themes.darkMode !== (hass.themes && hass.themes.darkMode);
         const langChanged = !this.lastHass || this.lastHass.language !== hass.language;
         const statesChanged = hass.states !== this.lastStates;
@@ -10868,6 +11166,11 @@ ha-icon { --mdc-icon-size: 20px; display: inline-flex; }
           "-"
         );
       }
+      if (w.type === "radio") {
+        items.push({ label: t.rd_window, icon: "mdi:open-in-new", run: () => this.openApp(RADIO_PATH), disabled: !this.radio.installed });
+        if (this.radio.session) items.push({ label: t.rd_stop, icon: "mdi:stop", run: () => this.radio.stop() });
+        items.push("-");
+      }
       if (w.type === "card") items.push({ label: t.card_edit, icon: "mdi:card-bulleted-settings-outline", run: () => this.openCardDialog(id) });
       if (w.type === "system") {
         // 1.6.4: Verlauf unter den Werten ein- oder ausblenden
@@ -10920,7 +11223,7 @@ ha-icon { --mdc-icon-size: 20px; display: inline-flex; }
     closePops() {
       if (!this.el) return;
       if (this.smDrag && typeof this.dragEnd === "function") this.dragEnd();
-      ["sm", "cal", "ctx"].forEach((key) => {
+      ["sm", "cal", "ctx", "rad"].forEach((key) => {
         this.el[key].hidden = true;
       });
       const start = this.el.apps.querySelector("[data-start]");
@@ -10989,6 +11292,9 @@ ha-icon { --mdc-icon-size: 20px; display: inline-flex; }
         true
       );
       sh.addEventListener("pointerdown", (event) => this.pointerDown(event));
+      // Logo des Senders neben der Uhr: zeigen, sobald es geladen ist
+      this.el.tray.addEventListener("load", (event) => event.target.matches(".rd-pic img") && event.target.setAttribute("data-ok", ""), true);
+      this.el.tray.addEventListener("error", (event) => event.target.matches(".rd-pic img") && event.target.remove(), true);
       // 1.6.4: Dateien vom Rechner auf ein Ordner-Symbol ziehen = hochladen
       const folderIcon = (event) => {
         const el = this.own(event);
@@ -11066,7 +11372,7 @@ ha-icon { --mdc-icon-size: 20px; display: inline-flex; }
           const start = { x: event.clientX, y: event.clientY };
           const target = this.own(event);
           // Auf Karten (eigenes Halten) kein Kontextmenue
-          if (target && target.closest && target.closest(".wg-card")) return;
+          if (target && target.closest && target.closest(".wg-card, [data-no-press]")) return;
           window.clearTimeout(this.pressTimer);
           const cancel = () => {
             window.clearTimeout(this.pressTimer);
@@ -11150,7 +11456,7 @@ ha-icon { --mdc-icon-size: 20px; display: inline-flex; }
         this.dragWidget(event, handle.closest(".wg"));
         return;
       }
-      if (!el.closest(".pop") && !el.closest(".tip") && !el.closest("[data-start]") && !el.closest("[data-clock]")) {
+      if (!el.closest(".pop") && !el.closest(".tip") && !el.closest("[data-start]") && !el.closest("[data-clock]") && !el.closest("[data-radio]")) {
         this.closePops();
       } else if (!this.el.ctx.hidden && !el.closest(".ctx")) {
         // Klick ins offene Startmenue: nur das Kontextmenue schliesst
@@ -11232,6 +11538,7 @@ ha-icon { --mdc-icon-size: 20px; display: inline-flex; }
         const wid = hit.closest(".wg") && hit.closest(".wg").dataset.id;
         if (!wid) return;
         if (hit.dataset.wgAct === "fold") this.toggleWidget(wid);
+        else if (hit.dataset.wgAct === "radio") this.radio.toggle();
         else if (hit.dataset.wgAct === "edit") this.openCardDialog(wid);
         else if (hit.dataset.wgAct === "camera") {
           const one = this.cfg.widgets.find((w) => w.id === wid);
@@ -11273,6 +11580,10 @@ ha-icon { --mdc-icon-size: 20px; display: inline-flex; }
         const now = new Date();
         this.calMonth = step === 0 ? new Date(now.getFullYear(), now.getMonth(), 1) : new Date(this.calMonth.getFullYear(), this.calMonth.getMonth() + step, 1);
         this.renderCalendar();
+        return;
+      }
+      if (t("[data-radio]")) {
+        this.toggleRadio();
         return;
       }
       if (t("[data-clock]")) {
@@ -11376,6 +11687,10 @@ ha-icon { --mdc-icon-size: 20px; display: inline-flex; }
         this.appMenu(x, y, hit.dataset.path, "icon");
         return;
       }
+      if (el.closest("[data-radio]")) {
+        this.radioMenu(x, y);
+        return;
+      }
       if ((hit = el.closest(".wg"))) {
         this.widgetMenu(x, y, hit.dataset.id);
         return;
@@ -11446,7 +11761,7 @@ ha-icon { --mdc-icon-size: 20px; display: inline-flex; }
         }
       }
       if (event.key === "Escape") {
-        const open = !this.el.sm.hidden || !this.el.cal.hidden || !this.el.ctx.hidden;
+        const open = !this.el.sm.hidden || !this.el.cal.hidden || !this.el.ctx.hidden || !this.el.rad.hidden;
         if (open) {
           event.stopPropagation();
           this.closePops();

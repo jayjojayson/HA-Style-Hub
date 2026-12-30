@@ -606,6 +606,7 @@ def _clean_desktop(settings: dict[str, Any]) -> None:
         "desktop_taskbar_preview",
         "desktop_sidebar",
         "desktop_multi_window",
+        "desktop_radio_keep",
         "desktop_clock_date",
         "desktop_clock_seconds",
         "desktop_logo",

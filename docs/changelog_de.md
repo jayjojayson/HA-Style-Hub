@@ -33,6 +33,18 @@ Nebenversion (1.2.9 → 1.3.0 → 1.3.1 → 1.3.2 → 1.3.3 → 1.3.4 → 1.3.5 
   Formen, Filtern, Projektdateien mit allen Ebenen und Export als PNG oder JPG
   in einem eigenen Fenster. Läuft abgeschottet in einer Sandbox und ohne
   Internet.
+* **PixelFlop: einfache 3D-Objekte.** Der Umschalter *Bild | 3D* öffnet einen
+  Bereich mit Quader, Zylinder, Kugel, Halbkugel, Kegel, Pyramide, Keil, Rohr,
+  Ring und Text. Verschieben, Drehen und Skalieren mit Griffen oder genauen
+  Zahlen, Körper verbinden, ausschneiden oder als Schnittmenge, Export als STL
+  oder die Ansicht als Bildebene. Der Umriss einer Bildebene wird zum Körper und
+  STL-Dateien lassen sich öffnen.
+* **PixelFlop: fünf Themes.** *Dark*, *Light*, *Lite*, *Lite Dark* und *Modern*
+  wie im Programm PixelFlop - über den Paletten-Knopf oder im Menü *Ansicht*.
+* **PixelFlop: Hinweis auf die Lite-Version.** Das Tool im HA Style Hub ist eine
+  reduzierte Version. Der Start und das Menü *Hilfe* verweisen auf das
+  vollständige Programm für macOS, Windows und Linux auf
+  [GitHub](https://github.com/jayjojayson/PixelFlop).
 * **Neu: eigene Reihenfolge im Startmenü.** Programme in ihrer Kategorie an
   einen anderen Platz ziehen - mit der Maus oder nach langem Druck mit dem
   Finger. Das Rechtsklick-Menü bietet *Reihenfolge* mit dem Weg zurück zur
@@ -61,7 +73,29 @@ Nebenversion (1.2.9 → 1.3.0 → 1.3.1 → 1.3.2 → 1.3.3 → 1.3.4 → 1.3.5 
   Ursprung ohne Zugriff auf Home Assistant; andere Webseiten lassen sich nicht
   öffnen.
 * **Neu: Radio in den Tools.** Öffnet den *Radio Browser* im Medienbrowser von
-  Home Assistant (wenn die Integration eingerichtet ist).
+  Home Assistant (wenn die Integration eingerichtet ist). **Es spielt weiter,
+  wenn das Fenster zugeht** oder du den Desktop verlässt: ein Symbol neben der
+  Uhr bedient es, außerhalb des Desktops ein kleiner schwebender Player.
+  Abschaltbar mit *Radio spielt weiter* unter *HA-Settings › Desktop*.
+* **Neu: Radio als Widget.** Ein Player mit Senderskala für deine Favoriten,
+  dem *Radio Browser* samt Suche direkt im Widget, Lautstärke, Einschlaftimer
+  und Medientasten. Spielt in diesem Browser oder auf einem Medienplayer von
+  Home Assistant. Die Farben richten sich nach dem Logo des Senders.
+* **Neu: die Karte HA-Style-Hub-Radio für Dashboards.** Das Radio mit
+  Senderskala, Suche und Favoriten als Karte mit eigenem Editor - fest im
+  Dashboard oder **schwebend über der Seite**, mit Maus oder Finger verschiebbar
+  und einklappbar zu einer schmalen Leiste. Im Editor stehen Startposition,
+  Breite, Hintergrund, erste Liste, Medienplayer und welche Teile zu sehen sind.
+  Karte, Widget und schwebender Player bedienen dasselbe Radio.
+* **Radio: der kleine Player schwebt.** Auf Seiten ohne die Karte lässt er sich
+  an jede Stelle ziehen und öffnet sich mit einem Tipp zum ganzen Player. Der
+  Name darin wird nicht mehr als Text markiert.
+* **Radio: Interpret und Titel.** Zu sehen in Karte, Widget, kleinem Player und
+  in der Mediensteuerung des Systems, wenn der Sender sie mitschickt. Home
+  Assistant liest sie aus dem Stream, nur von öffentlichen Adressen und nur
+  solange du hörst.
+* **Radio: die Leiste mit den Listen rollt.** Wischen, mit der Maus ziehen oder
+  das Mausrad benutzen.
 * **Rechtsklick-Menüs mit Untermenüs.** Das Menü des Desktops ist jetzt kurz:
   *Widget hinzufügen*, *Tools* und *Fenster* klappen wie in einem
   Betriebssystem neben dem Eintrag auf - ebenso die Größe eines Widgets, die
@@ -95,12 +129,22 @@ Nebenversion (1.2.9 → 1.3.0 → 1.3.1 → 1.3.2 → 1.3.3 → 1.3.4 → 1.3.5 
   das Fenster sie gelesen hat (meist wenige Hundert Millisekunden), danach
   wird sie wieder entfernt und das Fenster schreibt sie nicht mehr dorthin
   zurück. Mit *Angemeldet bleiben* ändert sich nichts.
+* **Behoben: lange Seiten waren im Fenster des Desktops abgeschnitten.** Ein
+  Dashboard, das höher ist als sein Fenster, lässt sich jetzt bis zum Ende
+  rollen - mit dem Mausrad, mit dem Finger oder am Balken am Rand, Kopfzeile und
+  Hintergrund bleiben stehen. Seiten von Home Assistant, die mit der Höhe des
+  Bildschirms rechnen (Verlauf, Aktivität, Kalender, Medien, To-do-Listen,
+  Werkzeuge und große Tabellen), nehmen jetzt die Höhe des Fensters. Ein neuer
+  Reiter eines Dashboards beginnt oben.
 * **Behoben: graues Symbol für *Updates* auf einem frischen Desktop.** Beim
   ersten Öffnen in einem Browser zeigte der Desktop für *Updates* ein
   neutrales Symbol, bis die Seite neu geladen wurde. Symbole und Taskleiste
   ziehen jetzt nach, sobald die Systemseiten bekannt sind.
 * **Dokumentation:** Ein kurzer Clip in der Readme zeigt den Weg zur
   Desktop-Ansicht und was sie kann.
+  Dazu gibt es ein Animationsvideo mit eigenem Song: *HA Style: Be creative,
+  just one more pixel!* - zum Aufklappen oben auf der Webseite und in der
+  Readme.
 
 ## 1.6.4
 
